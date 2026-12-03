@@ -21,6 +21,7 @@ import tempfile
 import zipfile
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -341,9 +342,46 @@ def headings(page: str, lines: int = 2) -> list[str]:
     return [ln for ln in found if not _noise(ln)][:lines]
 
 
-def repeats(pages: list[str], similar: float = 0.9) -> dict[int, int]:
+# "Account # 123-456", "Acct No. XXXX1234": the number a letter is about, which masking hides
+ACCOUNT = re.compile(r"\b(?:account|acct)\.?[ \t]*(?:#|no\.|number)[ \t]*:?[ \t]*([0-9Xx*]+(?:[- ]?[0-9Xx*]+)*)", re.I)
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december")
+# "November 5, 2026" (a scan may leave a speck after the month: "November_ 5, 2026") or "11/05/2026"
+DATE = re.compile(rf"(?<![A-Za-z])(?P<month>{'|'.join(MONTHS)})[\s._]{{1,3}}(?P<day>\d{{1,2}})\s?[,.]?\s*"
+                  r"(?P<year>\d{4})(?!\d)|(?<![\d/])(?P<m>\d{1,2})/(?P<d>\d{1,2})/(?P<y>\d{4})(?!\d)", re.I)
+BIRTH = re.compile(r"birth|\bDOB\b|\bborn\b", re.I)
+
+
+def account_numbers(page: str) -> set[str]:
+    """The account numbers a page names after "Account #" and the like, without their dashes and spaces."""
+    return {re.sub(r"[- ]", "", found).upper() for found in ACCOUNT.findall(page) if re.search(r"\d", found)}
+
+
+def dates(page: str, first_year: int, last_year: int) -> list[tuple[date, str]]:
+    """The dates a page prints whose year is within `first_year`..`last_year`, each with its line (column gaps closed
+    up). A line that speaks of a birth is left out whole, and the window keeps out an older birth date elsewhere."""
+    found = []
+    for line in page.splitlines():
+        if BIRTH.search(line):
+            continue
+        for m in DATE.finditer(line):
+            year = int(m["year"] or m["y"])
+            month = MONTHS.index(m["month"].lower()) + 1 if m["month"] else int(m["m"])
+            if not first_year <= year <= last_year:
+                continue
+            try:
+                when = date(year, month, int(m["day"] or m["d"]))
+            except ValueError:  # an OCR slip: 13/45/2026
+                continue
+            found.append((when, " ".join(line.split())))
+    return found
+
+
+def repeats(pages: list[str], similar: float = 0.9, accounts: list[set[str]] | None = None) -> dict[int, int]:
     """Each page (from 1) whose text repeats an earlier page's, with that page: a stack scanned twice, or a form
-    printed again. OCR reads the same sheet a little differently each time, so a likeness of `similar` counts."""
+    printed again. OCR reads the same sheet a little differently each time, so a likeness of `similar` counts.
+    `accounts` holds each page's account numbers (read before masking): pages naming different ones are the same
+    form letter about two accounts, not a repeat."""
     from difflib import SequenceMatcher
 
     seen: list[tuple[int, str]] = []
@@ -355,6 +393,8 @@ def repeats(pages: list[str], similar: float = 0.9) -> dict[int, int]:
         if len(flat) < OCR_MIN_CHARS:
             continue
         for earlier, other in seen:
+            if accounts and accounts[n - 1] and accounts[earlier - 1] and not accounts[n - 1] & accounts[earlier - 1]:
+                continue
             # a long dense table reads less alike each time it is scanned: the bar drops with its length
             bar = similar if min(len(flat), len(other)) < 1500 else similar - 0.1
             m = SequenceMatcher(None, flat, other, autojunk=False)

@@ -138,9 +138,32 @@ def cmd_outline(args: argparse.Namespace) -> int:
             if not args.match or args.match.search(line):
                 print(f"  p{n}{' (rotated)' if n in turned else ''}: {line}")
         if not args.match:
-            for line in _repeat_runs(text.repeats([redact.redact(p, terms).text for p in pages])):
+            for line in _repeat_runs(text.repeats([redact.redact(p, terms).text for p in pages],
+                                                  accounts=[text.account_numbers(p) for p in pages])):
                 print(f"  {line}")
     return 0
+
+
+def cmd_dates(args: argparse.Namespace) -> int:
+    """Each page's dates, with the masked line each one stands on: when a letter was written, what takes effect when,
+    what is due. Dates are the one thing shown as printed. Only last year's through five years on are listed, and no
+    line that speaks of a birth, so a birth date stays masked."""
+    terms = workspace.redact_terms()
+    year = date.today().year
+    status = 0
+    for doc in _documents(args):
+        name = redact.redact(doc.name, terms, bare_years=True).text
+        try:
+            pages = _open(doc)
+        except text.UnsupportedDocument as err:
+            print(f"{name}: skipped, {err}")
+            status = 1
+            continue
+        print(f"{name}: {len(pages)} pages")
+        for n, page in enumerate(pages, 1):
+            for when, line in text.dates(page, year - 1, year + 5):
+                print(f"  p{n} {when.isoformat()}: {redact.redact(line, terms).text}")
+    return status
 
 
 def _repeat_runs(repeats: dict[int, int]) -> list[str]:
@@ -2544,6 +2567,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--match", type=_pattern, metavar="REGEX",
                    help="only the pages whose masked heading matches, ignoring case (e.g. '1116|8582|4562')")
     p.set_defaults(func=cmd_outline)
+    p = sub.add_parser("dates", help="list each page's dates beside their masked lines", description=cmd_dates.__doc__)
+    p.add_argument("paths", nargs="*", help=PATHS_HELP)
+    p.set_defaults(func=cmd_dates)
     p = sub.add_parser("show", help="open a document in Chrome at a page, for you to read",
                        description=cmd_show.__doc__)
     p.add_argument("path", help="a path, or a pattern in the workspace that matches one file")

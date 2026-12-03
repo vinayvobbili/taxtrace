@@ -8,6 +8,8 @@ Early. What works today:
   and towns go without anyone listing them.
 - `taxtrace import`, `outline` and `unlock`: sort a preparer's export into the workspace, list the forms
   in each document, and check passwords kept in the Keychain.
+- `taxtrace dates`: each page's dates beside their masked lines, birth dates kept out (see
+  [Install, workspace and documents](https://github.com/vinayvobbili/taxtrace/blob/main/docs/workspace.md)).
 - `taxtrace prior`: reads a filed return's carryforwards (see [Carryforwards](https://github.com/vinayvobbili/taxtrace/blob/main/docs/carryforwards.md#carryforwards)).
 - `taxtrace k1`: reads each Schedule K-1 (Form 1065) face, every box and code, its statements, the Schedule
   K-3, and North Carolina's D-403 NC K-1 (see [K-1s](https://github.com/vinayvobbili/taxtrace/blob/main/docs/k1.md#k-1s)).

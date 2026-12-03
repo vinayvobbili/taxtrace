@@ -27,7 +27,9 @@ A path that isn't one from where you are is looked up in the workspace: `taxtrac
 `taxtrace outline <files>` lists each page's masked heading: which forms a document holds, in order (`--match
 '1116|4562'` lists only the pages naming them). The heading skips scanner and barcode noise (lines of `#`, `*` and
 punctuation), and the outline ends with the pages that repeat earlier ones (`p5-p8 repeat p1-p4`, allowing small OCR
-differences). A scanned page that reads as garbage (a sheet fed upside down) is read again turned 180 degrees and kept
+differences; the same form letter about two account numbers isn't a repeat). `taxtrace dates <files>` lists each
+page's dates, as printed, beside their masked lines: when a letter was written, what takes effect or falls due. Only
+last year's through five years on are listed, and no line that speaks of a birth. A scanned page that reads as garbage (a sheet fed upside down) is read again turned 180 degrees and kept
 if that reads better, in `outline`, `redact` and every other command; the outline marks it (`p8 (rotated)`).
 `taxtrace words <pdf> --page 2 --rows` shows a page's words, masked,
 with where each one sits (`--x 300:450` and `--top 70:240` narrow it to a region): the geometry of a printed form, for
