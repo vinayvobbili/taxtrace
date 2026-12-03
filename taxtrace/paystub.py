@@ -1,6 +1,6 @@
 """A pay stub: the pay period, the payment date and the income tax withheld, this paycheck and the year so far.
 
-A payroll system's payslip (Oracle's, Workday's, ADP's) prints a header row of labels with the values on the row
+A payroll system's payslip prints a header row of labels with the values on the row
 under it ("Period Date ... Payment Date", then "01-OCT-2026 - 15-OCT-2026 ... 15-OCT-2026"), and a table of taxes,
 one row each, its label then this paycheck's amount and the year to date's ("FIT Withheld 412.50 9,876.54"). Dates
 print as 15-OCT-2026, 10/15/2026 or 2026-10-15. Federal income tax is "FIT" or "Federal Income Tax", the state's

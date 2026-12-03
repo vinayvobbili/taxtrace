@@ -16,7 +16,7 @@ from pathlib import Path
 
 SKIPPED = ("ko-fi.com", "linkedin.com", "giscus.app")
 URL = re.compile(r"""https?://[^\s)<>"'`\]]+""")
-UA = "Mozilla/5.0 (link check)"
+UA = "taxtrace-link-check/1.0"
 
 
 def links(root: Path) -> dict[str, list[str]]:
