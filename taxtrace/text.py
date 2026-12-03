@@ -19,8 +19,10 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from xml.etree import ElementTree
@@ -403,6 +405,56 @@ def repeats(pages: list[str], similar: float = 0.9, accounts: list[set[str]] | N
                 break
         else:
             seen.append((n, flat))
+    return found
+
+
+@dataclass
+class Counterpart:
+    """One page of a reference copy and the page of another copy that stands for it (`other` None: none does), with
+    the shares of the reference page's words and figures found there (None: the page prints none) and their counts."""
+
+    page: int
+    other: int | None
+    words: float | None
+    figures: float | None
+    word_count: int
+    figure_count: int
+
+
+def _tokens(page: str) -> tuple[Counter, Counter]:
+    """A page's words (three letters or more, any case) and its figures (two digits or more, commas dropped)."""
+    words = Counter(w.lower() for w in re.findall(r"[A-Za-z]{3,}", page))
+    figures = Counter(f.replace(",", "") for f in re.findall(r"\d[\d,]*(?:\.\d+)?", page))
+    return words, Counter({f: n for f, n in figures.items() if sum(c.isdigit() for c in f) >= 2})
+
+
+def counterparts(reference: list[str], copy: list[str], least: float = 0.5) -> list[Counterpart]:
+    """Each reference page's counterpart in `copy`, one page to one page, the likeliest pairs first: how a scan of a
+    mailed packet is checked against the same packet received by email, whatever order its sheets were scanned in.
+    Pages pair on the words and figures they share (both ways, so a long page doesn't claim a short one), and a pair
+    stands only when at least `least` of those, counted over both pages, are shared."""
+    theirs = [_tokens(p) for p in reference]
+    ours = [_tokens(p) for p in copy]
+    scored = []
+    for n, (words, figures) in enumerate(theirs, 1):
+        for m, (other_words, other_figures) in enumerate(ours, 1):
+            total = sum(c.total() for c in (words, figures, other_words, other_figures))
+            if total:
+                shared = (words & other_words).total() + (figures & other_figures).total()
+                scored.append((2 * shared / total, -abs(n - m), n, m))
+    paired: dict[int, int] = {}
+    for score, _, n, m in sorted(scored, reverse=True):
+        if score >= least and n not in paired and m not in paired.values():
+            paired[n] = m
+    found = []
+    for n, (words, figures) in enumerate(theirs, 1):
+        m = paired.get(n)
+        other_words, other_figures = ours[m - 1] if m else (Counter(), Counter())
+        found.append(Counterpart(
+            n, m,
+            (words & other_words).total() / words.total() if m and words else None,
+            (figures & other_figures).total() / figures.total() if m and figures else None,
+            words.total(), figures.total()))
     return found
 
 

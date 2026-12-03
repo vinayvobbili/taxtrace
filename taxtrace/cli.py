@@ -166,6 +166,33 @@ def cmd_dates(args: argparse.Namespace) -> int:
     return status
 
 
+def cmd_pairs(args: argparse.Namespace) -> int:
+    """Check one copy of a packet against another page by page: a scan of the mailed paper against the emailed file.
+
+    Each page of REFERENCE gets its counterpart in COPY, with the share of its words and figures found there; pages
+    with none, and pages only COPY has, are listed. Only page numbers, counts and shares are printed. Exit 1 when a
+    reference page has no counterpart."""
+    reference, copy = (_open(Path(p)) for p in (args.reference, args.copy))
+    found = text.counterparts(reference, copy, args.least)
+    print(f"reference: {len(reference)} pages, copy: {len(copy)} pages")
+
+    def share(part: float | None, count: int, what: str) -> str:
+        return f"no {what}" if part is None else f"{what} {part:.0%} of {count}"
+
+    for pair in found:
+        if pair.other is None:
+            print(f"  p{pair.page}: NO COUNTERPART ({pair.word_count} words, {pair.figure_count} figures)")
+        else:
+            print(f"  p{pair.page} -> copy p{pair.other}: {share(pair.words, pair.word_count, 'words')}, "
+                  f"{share(pair.figures, pair.figure_count, 'figures')}")
+    extra = sorted(set(range(1, len(copy) + 1)) - {pair.other for pair in found})
+    if extra:
+        print(f"  only in the copy: {', '.join(f'p{n}' for n in extra)}")
+    missing = sum(pair.other is None for pair in found)
+    print(f"{len(found) - missing} of {len(found)} reference pages have a counterpart")
+    return 1 if missing else 0
+
+
 def _repeat_runs(repeats: dict[int, int]) -> list[str]:
     """Pages that repeat earlier ones as runs, 'p5-p8 repeat p1-p4': consecutive pages of consecutive pages."""
     runs: list[list[int]] = []  # [first page, last page, the earlier page the first repeats]
@@ -2570,6 +2597,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("dates", help="list each page's dates beside their masked lines", description=cmd_dates.__doc__)
     p.add_argument("paths", nargs="*", help=PATHS_HELP)
     p.set_defaults(func=cmd_dates)
+    p = sub.add_parser("pairs", help="check one copy of a packet against another, page by page",
+                       description=cmd_pairs.__doc__)
+    p.add_argument("reference", help="the copy that is complete, such as the emailed PDF")
+    p.add_argument("copy", help="the copy to check, such as a scan of the mailed paper")
+    p.add_argument("--least", type=float, default=0.5,
+                   help="how much two pages must share to be counterparts, 0 to 1 (default: 0.5)")
+    p.set_defaults(func=cmd_pairs)
     p = sub.add_parser("show", help="open a document in Chrome at a page, for you to read",
                        description=cmd_show.__doc__)
     p.add_argument("path", help="a path, or a pattern in the workspace that matches one file")
