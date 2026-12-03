@@ -88,16 +88,28 @@ def _unlocked(doc: Path, keychain: bool = True) -> tuple[list[str], str | None]:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
-    """The documents' names, masked, by folder: what's there to read, without opening anything (no Keychain ask)."""
+    """The documents' names, masked, by folder: what's there to read, without opening anything (no Keychain ask).
+
+    --match filters the lines as printed, so what is masked can't be searched for; --offset and --limit take a
+    stretch of them. With any of these, a count goes to stderr."""
     terms = workspace.redact_terms()
     home = workspace.home()
+    lines = []
     for doc in _documents(args):
         try:
             where = doc.parent.relative_to(home).as_posix()
         except ValueError:
             where = ""
         name = redact.redact(doc.name, terms, bare_years=True).text
-        print(f"{where + '/' if where and where != '.' else ''}{name}")
+        lines.append(f"{where + '/' if where and where != '.' else ''}{name}")
+    found = [line for line in lines if not args.match or args.match.search(line)]
+    shown = found[args.offset:][:args.limit]
+    for line in shown:
+        print(line)
+    if args.match or args.offset or args.limit is not None:
+        span = f", from number {args.offset + 1}" if args.offset and shown else ""
+        matching = f" matching, of {len(lines)} documents" if args.match else " documents"
+        print(f"listed {len(shown)} of {len(found)}{matching}{span}", file=sys.stderr)
     return 0
 
 
@@ -284,6 +296,12 @@ def _pattern(spec: str) -> re.Pattern:
         return re.compile(spec, re.I)
     except re.error as err:
         raise argparse.ArgumentTypeError(f"not a regular expression: {err}") from None
+
+
+def _count(spec: str) -> int:
+    if not spec.isdecimal():
+        raise argparse.ArgumentTypeError(f"not a count, 0 or more: {spec}")
+    return int(spec)
 
 
 def _range(spec: str) -> tuple[float, float]:
@@ -2587,6 +2605,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_unlock)
     p = sub.add_parser("list", help="the documents' names, masked, without opening them", description=cmd_list.__doc__)
     p.add_argument("paths", nargs="*", help=PATHS_HELP)
+    p.add_argument("--match", type=_pattern, metavar="REGEX",
+                   help="only the documents whose masked folder and name match, ignoring case (e.g. '1099|K-1')")
+    p.add_argument("--offset", type=_count, default=0, metavar="N", help="skip the first N of them")
+    p.add_argument("--limit", type=_count, metavar="N", help="list at most N")
     p.set_defaults(func=cmd_list)
     p = sub.add_parser("outline", help="list each page's masked heading", description=cmd_outline.__doc__)
     p.add_argument("paths", nargs="*", help=PATHS_HELP)

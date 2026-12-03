@@ -24,6 +24,9 @@ taxtrace redact ~/TaxData/prior-returns        # writes ~/TaxData/redacted/*.txt
 A path that isn't one from where you are is looked up in the workspace: `taxtrace k1 2025` reads
 `<workspace>/2025`.
 
+`taxtrace list` names the documents, masked, without opening them. `--match '1099|brokerage'` keeps the lines that
+match as printed (what is masked can't be searched for), and `--offset 40 --limit 20` takes a stretch of a long list.
+
 `taxtrace outline <files>` lists each page's masked heading: which forms a document holds, in order (`--match
 '1116|4562'` lists only the pages naming them). The heading skips scanner and barcode noise (lines of `#`, `*` and
 punctuation), and the outline ends with the pages that repeat earlier ones (`p5-p8 repeat p1-p4`, allowing small OCR
