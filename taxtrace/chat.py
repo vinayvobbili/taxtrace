@@ -45,6 +45,14 @@ LOCAL_URL = "http://127.0.0.1:8010/v1"  # the local model server, unless LOCAL_L
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}  # the local model gets unmasked data, so its server must be here
 # Where agy's installer and Homebrew put it: a launchd service's PATH has neither.
 AGY_PLACES = ("~/.local/bin/agy", "/opt/homebrew/bin/agy", "/usr/local/bin/agy")
+# What agy may do while it answers: nothing. What it reads (the conversation, the document list) can carry someone
+# else's words that try to instruct it. --sandbox and an empty folder alone don't stop that: whatever your own agy
+# settings allow (`cat`, say) would still run and could read any file, your unmasked documents among them. A deny
+# rule beats every allow rule, and --settings holds for this call only (nothing is saved).
+# scripts/agy_isolation.py checks it on your machine with a made-up code word.
+AGY_DENIED = ("command", "unsandboxed", "read_file", "write_file", "read_url", "execute_url", "mcp")
+AGY_LOCKDOWN = {"permissions": {"allow": [], "deny": [f"{action}(*)" for action in AGY_DENIED]},
+                "enableTerminalSandbox": True}
 MAX_MESSAGE = 8000
 MAX_LISTED = 200  # documents named in the instructions; the rest are counted
 
@@ -252,12 +260,16 @@ def transcript(system: str, messages: list[dict]) -> str:
     return f"{system}\n\n---\n\n{turns}\n\nAssistant:"
 
 
-def _agy(system: str, messages: list[dict], settings: Settings) -> Iterator[str | dict]:
+def _agy(system: str, messages: list[dict], settings: Settings,
+         lockdown: dict | None = AGY_LOCKDOWN) -> Iterator[str | dict]:
+    """`lockdown` is None only for the isolation check's comparison run."""
     exe = find_agy()
     if not exe:
         raise Unavailable("the Antigravity CLI (agy) isn't installed")
     args = [exe, "-p", transcript(system, messages), "--output-format", "json", "--model", settings.agy_model,
             "--sandbox", "--disable-slash-commands", "--print-timeout", f"{max(int(settings.agy_timeout) - 10, 10)}s"]
+    if lockdown:
+        args += ["--settings", json.dumps(lockdown)]
     with tempfile.TemporaryDirectory(prefix="agy-") as empty:  # nothing of the user's for it to read
         try:
             done = subprocess.run(args, cwd=empty, stdin=subprocess.DEVNULL, capture_output=True, text=True,

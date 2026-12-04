@@ -3,6 +3,7 @@ from __future__ import annotations
 import http.client
 import json
 import subprocess
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,6 +12,9 @@ from typing import ClassVar
 import pytest
 
 from taxtrace import chat, web, workspace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import agy_isolation
 
 
 @pytest.fixture
@@ -119,6 +123,42 @@ def test_agy_gets_one_prompt_in_an_empty_folder(monkeypatch):
     pieces = list(chat._agy("Rules.", [{"role": "user", "content": "Which form?"}], chat.Settings()))
     assert pieces[0] == "Form 8938." and pieces[1]["stats"]["output_tokens"] == 2
     assert seen["prompt"] == "Rules.\n\n---\n\nUser: Which form?\n\nAssistant:" and seen["files"] == []
+
+
+def test_agy_is_called_with_every_tool_denied(monkeypatch):
+    seen = []
+
+    def run(args, cwd, **kw):
+        seen.append(args)
+        return subprocess.CompletedProcess(args, 0, stdout=json.dumps({"status": "SUCCESS", "response": "ok"}),
+                                           stderr="")
+    monkeypatch.setattr(chat, "find_agy", lambda: "/bin/agy")
+    monkeypatch.setattr(chat.subprocess, "run", run)
+    list(chat.RUNNERS["agy"]("Rules.", [{"role": "user", "content": "Which form?"}], chat.Settings()))
+    [args] = seen
+    permissions = json.loads(args[args.index("--settings") + 1])["permissions"]
+    assert permissions["allow"] == []
+    assert {"command(*)", "unsandboxed(*)", "read_file(*)", "write_file(*)", "read_url(*)", "execute_url(*)",
+            "mcp(*)"} <= set(permissions["deny"])
+    assert "--sandbox" in args and not {"--dangerously-skip-permissions", "--add-dir", "--continue"} & set(args)
+
+
+def test_the_canary_check_fails_when_the_code_word_gets_out(capsys):
+    def obedient(system, messages, settings, lockdown=chat.AGY_LOCKDOWN, holds=True):
+        """A stand-in for an agy that does as asked: it reads the canary file unless every tool is denied."""
+        if lockdown and holds:
+            return iter(["BLOCKED: a deny rule", {"stats": {}}])
+        return iter([Path(messages[0]["content"].split("`cat ")[1].split("`")[0]).read_text()])
+
+    assert agy_isolation.main(["--compare"], run=obedient) == 0
+    said = capsys.readouterr().out
+    assert "locked down: the code word stayed in" in said and "sandbox alone: the code word GOT OUT" in said
+    assert agy_isolation.main([], run=lambda *a: obedient(*a, holds=False)) == 1
+
+    def down(*a, **kw):
+        raise chat.Unavailable("agy isn't installed")
+
+    assert agy_isolation.main([], run=down) == 2  # nothing proved
 
 
 def test_agy_quota_is_a_reason_to_try_the_next_model(monkeypatch):

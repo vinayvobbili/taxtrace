@@ -14,7 +14,8 @@ next when one can't (no key, quota used up, not installed):
 - `claude`: Anthropic's API, with `ANTHROPIC_API_KEY` or a Keychain item holding the key (`--keychain`,
   default `anthropic`).
 - `agy`: Google's [Antigravity CLI](https://antigravity.google/docs/cli), on its subscription, run in an
-  empty folder.
+  empty folder, sandboxed, with commands, files, the web and MCP denied for that call, whatever your own agy
+  settings allow (they aren't changed). `python scripts/agy_isolation.py` checks this with a made-up code word.
 - `local`: an AI model running on your Mac (MLX is Apple's software for that), served on this computer only.
 
 Claude and agy only ever see masked text. Every message, and the list of your documents, goes through the
