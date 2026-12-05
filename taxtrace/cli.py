@@ -2411,8 +2411,8 @@ def _chat_order(models: str) -> tuple[str, ...] | None:
     from . import chat
 
     order = tuple(b.strip() for b in models.split(",") if b.strip())
-    if unknown := [b for b in order if b not in chat.BACKENDS]:
-        print(f"unknown model {', '.join(unknown)}: choose from {', '.join(chat.BACKENDS)}", file=sys.stderr)
+    if unknown := [b for b in order if b not in chat.KNOWN]:
+        print(f"unknown model {', '.join(unknown)}: choose from {', '.join(chat.KNOWN)}", file=sys.stderr)
         return None
     return order
 
@@ -2916,7 +2916,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8766, help="port on 127.0.0.1 (default: 8766)")
     p.add_argument("--no-open", action="store_true", help="don't open the browser")
     p.add_argument("--models", default="claude,agy,local",
-                   help="the chat's models, tried in this order (default: claude,agy,local)")
+                   help="the chat's models, tried in this order (default: claude,agy,local; also gemini: agy with "
+                        "a Gemini model)")
     p.add_argument("--keychain", default="anthropic",
                    help="Keychain item with the Anthropic API key, if ANTHROPIC_API_KEY isn't set (default: anthropic)")
     p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked",

@@ -17,6 +17,8 @@ next when one can't (no key, quota used up, not installed):
 - `agy`: Google's [Antigravity CLI](https://antigravity.google/docs/cli), on its subscription, run in an
   empty folder, sandboxed, with commands, files, the web and MCP denied for that call, whatever your own agy
   settings allow (they aren't changed). `python scripts/agy_isolation.py` checks this with a made-up code word.
+- `gemini`: the same agy call, with the same lockdown, on a Gemini model: a fallback for when agy's Claude quota
+  is used up (`--models claude,agy,gemini,local`). Not in the default order.
 - `local`: an AI model running on your Mac (MLX is Apple's software for that), served on this computer only.
 
 Claude and agy only ever see masked text. Every message, and the list of your documents, goes through the
@@ -42,7 +44,8 @@ Masked text keeps your data safe but makes for vaguer answers. `--privacy amount
 - The document list stays fully masked: a file name can carry an account number.
 - Added to each question: what taxtrace already worked out and saved, through the same masking: the open to-dos,
   the year's tax-saving moves, the job-change comparison and the stock-sales summary (the views the MCP server
-  gives, with amounts kept). No document's text is sent.
+  gives, with amounts kept). No document's text is sent, to any model: the local one doesn't get it either, and
+  OCR'd text with names the vocabulary doesn't know can't be masked reliably enough to send.
 - A question that still holds an identifier (a number that isn't money, or a listed name) goes only to the
   model on your Mac, as in the default mode.
 

@@ -193,13 +193,27 @@ def test_agy_is_called_with_every_tool_denied(monkeypatch):
                                            stderr="")
     monkeypatch.setattr(chat, "find_agy", lambda: "/bin/agy")
     monkeypatch.setattr(chat.subprocess, "run", run)
-    list(chat.RUNNERS["agy"]("Rules.", [{"role": "user", "content": "Which form?"}], chat.Settings()))
-    [args] = seen
-    permissions = json.loads(args[args.index("--settings") + 1])["permissions"]
-    assert permissions["allow"] == []
-    assert {"command(*)", "unsandboxed(*)", "read_file(*)", "write_file(*)", "read_url(*)", "execute_url(*)",
-            "mcp(*)"} <= set(permissions["deny"])
-    assert "--sandbox" in args and not {"--dangerously-skip-permissions", "--add-dir", "--continue"} & set(args)
+    for backend in ("agy", "gemini"):  # the Gemini fallback is the same agy call with another model
+        list(chat.RUNNERS[backend]("Rules.", [{"role": "user", "content": "Which form?"}], chat.Settings()))
+    for args, model in zip(seen, (chat.Settings.agy_model, chat.Settings.gemini_model), strict=True):
+        assert args[args.index("--model") + 1] == model
+        permissions = json.loads(args[args.index("--settings") + 1])["permissions"]
+        assert permissions["allow"] == []
+        assert {"command(*)", "unsandboxed(*)", "read_file(*)", "write_file(*)", "read_url(*)", "execute_url(*)",
+                "mcp(*)"} <= set(permissions["deny"])
+        assert "--sandbox" in args and not {"--dangerously-skip-permissions", "--add-dir", "--continue"} & set(args)
+
+
+def test_the_gemini_fallback_is_a_cloud_model_tried_after_agy(docs, runners, monkeypatch):
+    calls, fail = runners
+    monkeypatch.setitem(chat.RUNNERS, "gemini", lambda system, messages, settings: calls.update(
+        gemini=(system, messages)) or iter(["answer from gemini"]))
+    fail.update({"claude", "agy"})
+    out = list(chat.answer(chat.clean([{"role": "user", "content": "What does Quillfeather send?"}]),
+                           chat.Settings(order=("claude", "agy", "gemini", "local"))))
+    assert list(calls) == ["gemini"] and "Quillfeather" not in json.dumps(calls["gemini"])
+    assert "answer from gemini" in out
+    assert cli._chat_order("claude,agy,gemini,local") == ("claude", "agy", "gemini", "local")
 
 
 def test_the_canary_check_fails_when_the_code_word_gets_out(capsys):

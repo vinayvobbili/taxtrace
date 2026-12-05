@@ -48,8 +48,11 @@ BACKENDS = ("claude", "agy", "local")  # the default order: the strongest model 
 PRIVACY = ("masked", "amounts")
 MAX_FIGURES = 12000  # characters of saved figures sent with a question in the amounts mode
 MAX_TODO = 60
-LABELS = {"claude": "Claude", "agy": "Antigravity (agy)", "local": "On this Mac"}
-CLOUD = {"claude", "agy"}
+# Every model the order may name: "gemini" is agy again with a Gemini model, a fallback when agy's Claude quota is
+# used up (`--models claude,agy,gemini,local`).
+KNOWN = ("claude", "agy", "gemini", "local")
+LABELS = {"claude": "Claude", "agy": "Antigravity (agy)", "gemini": "Antigravity (Gemini)", "local": "On this Mac"}
+CLOUD = {"claude", "agy", "gemini"}
 KEYCHAIN = "anthropic"  # the Keychain item (its service name) holding the Anthropic API key
 LOCAL_URL = "http://127.0.0.1:8010/v1"  # the local model server, unless LOCAL_LLM_URL names another
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}  # the local model gets unmasked data, so its server must be here
@@ -109,6 +112,7 @@ class Settings:
     keychain: str = KEYCHAIN
     claude_model: str = "claude-sonnet-5-5"  # quick, conversational replies
     agy_model: str = "claude-sonnet-5-5-medium"  # `agy models` lists the ids
+    gemini_model: str = "gemini-4-neon-medium"  # the "gemini" model: agy with this one
     local_url: str = ""  # "": LOCAL_LLM_URL, or LOCAL_URL. The server picks the model.
     max_tokens: int = 1500
     max_turns: int = 24  # the most recent messages sent with each question
@@ -125,7 +129,8 @@ class Settings:
         return self.privacy == "amounts"
 
     def model(self, backend: str) -> str:
-        return {"claude": self.claude_model, "agy": self.agy_model, "local": "the local model server"}[backend]
+        return {"claude": self.claude_model, "agy": self.agy_model, "gemini": self.gemini_model,
+                "local": "the local model server"}[backend]
 
     def server(self) -> str:
         return (self.local_url or os.environ.get("LOCAL_LLM_URL") or LOCAL_URL).rstrip("/")
@@ -322,13 +327,18 @@ def transcript(system: str, messages: list[dict]) -> str:
     return f"{system}\n\n---\n\n{turns}\n\nAssistant:"
 
 
+def _gemini(system: str, messages: list[dict], settings: Settings) -> Iterator[str | dict]:
+    """agy with its Gemini model: the same call, the same lockdown."""
+    return _agy(system, messages, settings, model=settings.gemini_model)
+
+
 def _agy(system: str, messages: list[dict], settings: Settings,
-         lockdown: dict | None = AGY_LOCKDOWN) -> Iterator[str | dict]:
+         lockdown: dict | None = AGY_LOCKDOWN, model: str = "") -> Iterator[str | dict]:
     """`lockdown` is None only for the isolation check's comparison run."""
     exe = find_agy()
     if not exe:
         raise Unavailable("the Antigravity CLI (agy) isn't installed")
-    args = [exe, "-p", transcript(system, messages), "--output-format", "json", "--model", settings.agy_model,
+    args = [exe, "-p", transcript(system, messages), "--output-format", "json", "--model", model or settings.agy_model,
             "--sandbox", "--disable-slash-commands", "--print-timeout", f"{max(int(settings.agy_timeout) - 10, 10)}s"]
     if lockdown:
         args += ["--settings", json.dumps(lockdown)]
@@ -430,7 +440,7 @@ def _local_pieces(reply, began: float) -> Iterator[str | dict]:
 
 
 RUNNERS: dict[str, Callable[[str, list[dict], Settings], Iterator[str | dict]]] = {
-    "claude": _claude, "agy": _agy, "local": _local}
+    "claude": _claude, "agy": _agy, "gemini": _gemini, "local": _local}
 
 
 def status(settings: Settings | None = None) -> list[dict]:
@@ -445,7 +455,7 @@ def status(settings: Settings | None = None) -> list[dict]:
                 why = "needs: pip install 'taxtrace[chat]'"
             elif not os.environ.get("ANTHROPIC_API_KEY") and not keychain_has(settings.keychain):
                 why = f"no ANTHROPIC_API_KEY, and no Keychain item {settings.keychain!r}"
-        elif backend == "agy":
+        elif backend in ("agy", "gemini"):
             why = "" if find_agy() else "the Antigravity CLI (agy) isn't installed"
         elif backend == "local":
             url = settings.server()
