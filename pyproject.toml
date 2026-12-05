@@ -34,6 +34,14 @@ mcp = ["mcp>=2.2"]
 video = ["slidecast[mlx,playwright]>=0.5.1", "playwright>=1.49"]
 dev = ["pytest>=8", "pytest-xdist", "ruff>=0.14", "reportlab>=4", "hatchling"]
 
+# A checkout often runs the page itself (`taxtrace service install`): `uv sync` and `uv run` there keep the chat's
+# SDK instead of removing it as something nobody asked for. Not part of the published package.
+[dependency-groups]
+checkout = ["anthropic>=0.40"]
+
+[tool.uv]
+default-groups = ["checkout"]
+
 [project.scripts]
 taxtrace = "taxtrace.cli:main"
 taxtrace-mcp = "taxtrace.mcp_server:main"

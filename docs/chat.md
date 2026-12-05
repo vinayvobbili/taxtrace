@@ -3,7 +3,8 @@
 ## Chat
 
 ```bash
-pip install -e ".[chat,local]"   # Claude's SDK, and the model that runs on your Mac
+pip install -e ".[chat]"         # Claude's SDK (in a checkout, `uv sync` installs it too)
+taxtrace models                  # which models are ready, and why one isn't
 taxtrace ui                      # opens http://taxtrace.localhost:8766/
 ```
 

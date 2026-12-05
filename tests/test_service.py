@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from taxtrace import cli, service
+from taxtrace import chat, cli, service
 
 SECRET = "sk-ant-made-up-key-0000"
 
@@ -64,6 +64,14 @@ def test_the_path_finds_agy_homebrew_and_the_install_shells_tools(launchd, tmp_p
     assert dirs[:3] == [str(tmp_path / ".local" / "bin"), "/opt/homebrew/bin", "/usr/local/bin"]
     assert "/made/up/bin" in dirs and "/bin" in dirs
     assert len(dirs) == len(set(dirs))
+
+
+def test_install_says_when_claude_lacks_its_sdk(launchd, monkeypatch, capsys):
+    monkeypatch.setattr(chat, "importlib_missing", lambda module: True)
+    assert cli.main(["service", "install"]) == 0
+    assert "taxtrace[chat]" in capsys.readouterr().err
+    assert cli.main(["service", "install", "--models", "local"]) == 0
+    assert capsys.readouterr().err == ""
 
 
 def test_uninstall_when_not_installed(launchd, capsys):

@@ -2404,13 +2404,37 @@ def cmd_passive(args: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def _chat_order(models: str) -> tuple[str, ...] | None:
+    """The chat's models from a --models value, or None (and why, on stderr) when it names one there isn't."""
+    from . import chat
+
+    order = tuple(b.strip() for b in models.split(",") if b.strip())
+    if unknown := [b for b in order if b not in chat.BACKENDS]:
+        print(f"unknown model {', '.join(unknown)}: choose from {', '.join(chat.BACKENDS)}", file=sys.stderr)
+        return None
+    return order
+
+
+def cmd_models(args: argparse.Namespace) -> int:
+    """Which of the chat's models are ready, in the order they're tried, and why one isn't. Opens no document, reads
+    no key and asks no model anything. Run it with the Python the page runs on. Exit 0 if all are ready, else 1."""
+    from . import chat
+
+    if (order := _chat_order(args.models)) is None:
+        return 2
+    found = chat.status(chat.Settings(order=order, keychain=args.keychain))
+    for number, m in enumerate(found, 1):
+        sees = "masked" if m["cloud"] else "unmasked"
+        state = "ready" if m["ready"] else f"not ready: {m['why']}"
+        print(f"{number} {m['label']} ({sees}, {m['model']}): {state}")
+    return 0 if all(m["ready"] for m in found) else 1
+
+
 def cmd_ui(args: argparse.Namespace) -> int:
     """Open the workspace and a chat in the browser, at http://taxtrace.localhost:8766/."""
     from . import chat, web
 
-    order = tuple(b.strip() for b in args.models.split(",") if b.strip())
-    if unknown := [b for b in order if b not in chat.BACKENDS]:
-        print(f"unknown model {', '.join(unknown)}: choose from {', '.join(chat.BACKENDS)}", file=sys.stderr)
+    if (order := _chat_order(args.models)) is None:
         return 2
     server = web.serve(args.port, open_browser=not args.no_open, settings=chat.Settings(order=order,
                                                                                         keychain=args.keychain))
@@ -2447,6 +2471,11 @@ def cmd_service(args: argparse.Namespace) -> int:
             print(f"taxtrace ui now starts when you log in and restarts if it stops: {url}\n"
                   f"Workspace: {workspace.home()}. Log: {service.log_path()}. "
                   "Undo with `taxtrace service uninstall`.")
+            from . import chat
+
+            if "claude" in args.models and chat.importlib_missing("anthropic"):
+                print(f"Claude won't answer until the chat extra is in {sys.executable}'s environment: "
+                      "pip install 'taxtrace[chat]' (`taxtrace models` shows what's ready).", file=sys.stderr)
         elif args.action == "uninstall":
             print("Removed: taxtrace ui no longer starts at login." if service.uninstall() else "Not installed.")
         else:
@@ -2889,6 +2918,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--keychain", default="anthropic",
                    help="Keychain item with the Anthropic API key, if ANTHROPIC_API_KEY isn't set (default: anthropic)")
     p.set_defaults(func=cmd_ui)
+    p = sub.add_parser("models", help="which of the chat's models are ready, and why one isn't",
+                       description=cmd_models.__doc__)
+    p.add_argument("--models", default="claude,agy,local", help="the models to look at, as for `ui`")
+    p.add_argument("--keychain", default="anthropic", help="Keychain item with the Anthropic API key, as for `ui`")
+    p.set_defaults(func=cmd_models)
     p = sub.add_parser("mcp", help="run the MCP server (the same as `taxtrace-mcp`): masked workspace views for "
                                    "Claude or another assistant", description=cmd_mcp.__doc__)
     p.set_defaults(func=cmd_mcp)

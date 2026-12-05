@@ -5,13 +5,15 @@ import json
 import subprocess
 import sys
 import threading
+import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from typing import ClassVar
 
 import pytest
 
-from taxtrace import chat, web, workspace
+from taxtrace import chat, cli, web, workspace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import agy_isolation
@@ -96,6 +98,63 @@ def test_a_local_answer_is_masked_before_a_later_question_goes_to_the_cloud(docs
     ask("And which form reports interest?", history)
     sent = calls["claude"][1]
     assert all("1,234" not in m["content"] and "Brambleworth" not in m["content"] for m in sent)
+
+
+def test_claude_gets_only_masked_text_and_no_tools(docs, monkeypatch):
+    """The whole request to the API, with the SDK faked: no tools, files, MCP servers or anything else that would
+    let the model read or do something, and nothing unmasked in what it does get."""
+    seen = {}
+
+    class Stream:
+        text_stream = ("ok",)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def get_final_message(self):
+            return SimpleNamespace(usage=SimpleNamespace(input_tokens=5, output_tokens=1))
+
+    def client(**kwargs):
+        seen["client"] = kwargs
+        return SimpleNamespace(messages=SimpleNamespace(stream=lambda **kw: seen.update(request=kw) or Stream()))
+    monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=client))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-made-up-key-0000")
+    history = [{"role": "user", "content": "What was my 2023 interest of $1,234.56 for?", "file": "/made/up.pdf"},
+               {"role": "assistant", "content": "The $1,234.56 came from Brambleworth Savings."}]
+    assert "ok" in ask("And which form reports interest?", history)
+    assert set(seen["client"]) == {"api_key"}
+    request = seen["request"]
+    assert set(request) == {"model", "max_tokens", "system", "messages"}
+    assert all(set(m) == {"role", "content"} and isinstance(m["content"], str) for m in request["messages"])
+    everything = json.dumps([request["system"], request["messages"]])
+    assert not any(word in everything for word in ("1,234", "Brambleworth", "Quillfeather", "made/up.pdf"))
+
+
+def test_models_says_what_is_ready_without_opening_the_workspace(monkeypatch, capsys):
+    def never(*a, **kw):
+        raise AssertionError("readiness must not look at the workspace")
+    for name in ("home", "sources", "redact_terms"):
+        monkeypatch.setattr(workspace, name, never)
+    monkeypatch.setattr(chat, "importlib_missing", lambda module: False)
+    monkeypatch.setattr(chat, "keychain_has", lambda item: True)
+    monkeypatch.setattr(chat, "local_answering", lambda url: False)
+    monkeypatch.delenv("LOCAL_LLM_URL", raising=False)
+    assert cli.main(["models", "--models", "claude"]) == 0
+    assert capsys.readouterr().out == "1 Claude (masked, claude-sonnet-5-5): ready\n"
+    assert cli.main(["models", "--models", "local,claude"]) == 1
+    first, second = capsys.readouterr().out.splitlines()
+    assert first.startswith("1 On this Mac (unmasked, ") and "not ready: no local model server" in first
+    assert second.startswith("2 Claude") and second.endswith(": ready")
+    assert cli.main(["models", "--models", "clippy"]) == 2
+
+
+def test_a_checkout_keeps_the_chat_sdk_through_uv_sync():
+    project = tomllib.loads((Path(__file__).resolve().parent.parent / "pyproject.toml").read_text(encoding="utf-8"))
+    kept = {d for group in project["tool"]["uv"]["default-groups"] for d in project["dependency-groups"][group]}
+    assert set(project["project"]["optional-dependencies"]["chat"]) <= kept
 
 
 def test_the_document_list_never_holds_what_taxtrace_derived(docs):
