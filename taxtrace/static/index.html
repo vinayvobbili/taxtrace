@@ -25,6 +25,9 @@
   /* the budget's four groups (fixed bills, daily essentials, family, discretionary) and its donuts' three states */
   --b-fixed: #3b82f6; --b-essentials: #0d9488; --b-family: #8b5cf6; --b-discretionary: #f97316;
   --b-ok: #10b981; --b-spent: #f59e0b; --b-over: #ef4444; --b-track: rgba(16, 185, 129, .16);
+  /* Filbert, the mascot: cinnamon fur, a cream belly, an accountant's green eyeshade */
+  --fb-fur: #c8783a; --fb-dark: #9d5a24; --fb-line: #6b3b17; --fb-cream: #fde9cc; --fb-stripe: #eaa868; --fb-pink: #f2a29b;
+  --fb-ink: #2b1a10; --fb-visor: rgba(16, 185, 129, .78); --fb-band: #0f766e; --fb-paper: #fff; --fb-rule: #c5d0d8;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -38,6 +41,8 @@
     --shadow-hover: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 22px 48px -20px rgba(45, 212, 191, .35);
     --b-fixed: #60a5fa; --b-essentials: #2dd4bf; --b-family: #a78bfa; --b-discretionary: #fb923c;
     --b-ok: #34d399; --b-spent: #fbbf24; --b-over: #f87171; --b-track: rgba(52, 211, 153, .18);
+    --fb-fur: #d98a46; --fb-dark: #b36a2e; --fb-line: #3d1f09; --fb-cream: #f6e2c3; --fb-stripe: #f0b67c; --fb-visor: rgba(52, 211, 153, .8);
+    --fb-band: #14b8a6; --fb-paper: #f4f7f9; --fb-rule: #9fb0bc;
     color-scheme: dark;
   }
 }
@@ -51,6 +56,8 @@
   --shadow-hover: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 22px 48px -20px rgba(45, 212, 191, .35);
   --b-fixed: #60a5fa; --b-essentials: #2dd4bf; --b-family: #a78bfa; --b-discretionary: #fb923c;
   --b-ok: #34d399; --b-spent: #fbbf24; --b-over: #f87171; --b-track: rgba(52, 211, 153, .18);
+  --fb-fur: #d98a46; --fb-dark: #b36a2e; --fb-line: #3d1f09; --fb-cream: #f6e2c3; --fb-stripe: #f0b67c; --fb-visor: rgba(52, 211, 153, .8);
+  --fb-band: #14b8a6; --fb-paper: #f4f7f9; --fb-rule: #9fb0bc;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -597,6 +604,107 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 .bempty ol b { color: var(--text); }
 @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--b-over) 22%, transparent); } }
 
+/* Filbert, the mascot (filbert() in the script): a squirrel who files things. He shows up only where nothing else is
+   (empty states, the loading panel, a finished to-do, the chat), never over figures or tables. The squirrel button in
+   the header hides him (data-mascot="off", kept in this browser); the plain labels show then. */
+.fb { display: inline-block; flex: none; line-height: 0; }
+.fb svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fb-fur { fill: var(--fb-fur); stroke: var(--fb-line); stroke-width: 2; stroke-linejoin: round; }
+.fb-dark { fill: var(--fb-dark); stroke: var(--fb-line); stroke-width: 2; }
+.fb-cream { fill: var(--fb-cream); }
+.fb-pink { fill: var(--fb-pink); }
+.fb-ink { fill: var(--fb-ink); }
+.fb-glint, .fb-tooth { fill: #fff; }
+.fb-tooth { stroke: var(--fb-line); stroke-width: 1; }
+.fb-stroke { fill: none; stroke: var(--fb-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fb-cheek { fill: #f472b6; opacity: .35; }
+.fb-tuft { fill: none; stroke: var(--fb-dark); stroke-width: 3; stroke-linecap: round; }
+.fb-tail-o, .fb-tail-f, .fb-tail-s { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fb-tail-o { stroke: var(--fb-line); stroke-width: 25; } .fb-tail-f { stroke: var(--fb-dark); stroke-width: 21; }
+.fb-tail-s { stroke: var(--fb-stripe); stroke-width: 7; opacity: .85; }
+.fb-visor { fill: var(--fb-visor); stroke: var(--fb-band); stroke-width: 1.2; stroke-linejoin: round; }
+.fb-band { fill: none; stroke: var(--fb-band); stroke-width: 3.4; stroke-linecap: round; }
+.fb-pencil { fill: #fbbf24; stroke: var(--fb-line); stroke-width: 1; } .fb-eraser { fill: #f472b6; } .fb-lead { fill: var(--fb-ink); }
+.fb-paper { fill: var(--fb-paper); stroke: var(--fb-rule); stroke-width: 1.2; stroke-linejoin: round; }
+.fb-rule { fill: none; stroke: var(--fb-rule); stroke-width: 2; stroke-linecap: round; }
+.fb-tick { fill: none; stroke: var(--good); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fb-nut { fill: #b7793f; stroke: var(--fb-line); stroke-width: 1.6; } .fb-cap { fill: #7a4a22; stroke: var(--fb-line); stroke-width: 1.6; stroke-linejoin: round; }
+.fb-z { fill: var(--accent-2); font: 800 13px system-ui, sans-serif; }
+.fb-drop { fill: #7dd3fc; stroke: #0284c7; stroke-width: 1; }
+.fb-conf .c1 { fill: var(--accent); } .fb-conf .c2 { fill: var(--accent-2); } .fb-conf .c3 { fill: var(--warn); } .fb-conf .c4 { fill: #ec4899; }
+.fb-coin { fill: #fbbf24; stroke: #b45309; stroke-width: 1.6; } .fb-coin-s { fill: #92400e; font: 900 11px system-ui, sans-serif; }
+/* gentle motion: a breath, a tail swish, a blink; a wave, reading along, a hop, a doze. Off with reduced motion. */
+.fb-me { animation: fb-breathe 3.8s ease-in-out infinite; transform-box: view-box; transform-origin: 56px 112px; }
+.fb-tail { animation: fb-swish 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 70px 100px; }
+.fb-eyes { animation: fb-blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+.fb-wave { animation: fb-wave 1.6s ease-in-out infinite; transform-box: view-box; transform-origin: 74px 74px; }
+.fb-read { animation: fb-read 3.4s ease-in-out infinite; }
+.fb-hop { animation: fb-hop 1.1s cubic-bezier(.3, .7, .4, 1) infinite; transform-box: view-box; transform-origin: 56px 112px; }
+.fb-conf > * { animation: fb-pop 1.1s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.fb-conf > :nth-child(2n) { animation-delay: .25s; } .fb-conf > :nth-child(3n) { animation-delay: .5s; }
+.fb-z { animation: fb-z 3s ease-in-out infinite; } .fb-z + .fb-z { animation-delay: 1.5s; }
+@keyframes fb-breathe { 50% { transform: scale(1.015, .985); } }
+@keyframes fb-swish { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes fb-blink { 0%, 92%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+@keyframes fb-wave { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(16deg); } }
+@keyframes fb-read { 0%, 100% { transform: translateX(-2.5px); } 55%, 70% { transform: translateX(2.5px); } }
+@keyframes fb-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-7px) scale(.98, 1.03); } 70% { transform: translateY(0) scale(1.03, .97); } }
+@keyframes fb-pop { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: translateY(-6px) scale(.8); } }
+@keyframes fb-z { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+:root[data-mascot="off"] :is(.fb, .fb-only) { display: none !important; }
+:root:not([data-mascot="off"]) .fb-off { display: none !important; }
+/* the header's switch: Filbert's head, greyed and struck through while he is hidden */
+.theme.fb-switch svg { width: 24px; height: 24px; }
+.fab .fb-head { width: 30px; margin: -7px 0 -7px -5px; }
+.fab .fb-head svg, .spark.fb-only svg { width: 100%; height: auto; display: block; }
+.spark.fb-only { padding: 3px; }
+.hello .fb { width: 104px; margin: 0 auto 8px; }
+.theme.fb-switch { position: relative; }
+:root[data-mascot="off"] .fb-switch svg { filter: grayscale(1); opacity: .45; }
+:root[data-mascot="off"] .fb-switch::after { content: ""; position: absolute; width: 24px; height: 2px; border-radius: 1px; background: var(--muted); transform: rotate(-45deg); }
+/* an empty state with Filbert beside its words; without him, the words stand alone */
+.card.fb-empty { display: flex; align-items: center; justify-content: center; gap: 22px; text-align: left; padding: 26px 30px; }
+.fb-empty .fb { width: 108px; }
+.fb-empty .t { display: grid; gap: 6px; max-width: 560px; min-width: 0; }
+.fb-empty .t b { color: var(--text); font-size: 16.5px; }
+.fb-empty .t p { margin: 0; }
+.fb-empty .t .fb-only { color: var(--text); }
+.fb-empty .t .btn { justify-self: start; margin-top: 4px; text-decoration: none; }
+.folders > .fb-empty, .folders > .wait { grid-column: 1 / -1; }
+:root:not([data-mascot="off"]) .bempty { padding-right: 180px; }
+.bempty > .fb { position: absolute; right: 34px; top: 26px; width: 118px; }
+.bempty .fb-only { margin: -6px 0 0; color: var(--text); }
+/* a finished to-do: Filbert cheers in the card's own space, then it goes */
+.fb-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 14px;
+  background: color-mix(in srgb, var(--good) 12%, var(--panel-solid)); animation: rise .3s cubic-bezier(.2, .7, .2, 1) both; }
+.fb-done .fb { width: 56px; }
+.fb-done b { color: var(--good); font-size: 15.5px; }
+.fb-banner { display: flex; align-items: center; gap: 16px; padding: 12px 20px; margin-bottom: 16px; border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.fb-banner .fb { width: 58px; }
+.fb-banner b { color: var(--good); }
+/* the loading panel: Filbert reads along on its top edge, the line he says is what the eye lands on, the bar under it */
+.wait { position: relative; margin: 46px auto 10px; max-width: 620px; padding: 26px 28px 20px; display: grid; gap: 14px;
+  border: 2px solid transparent; background: linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box, var(--grad) border-box;
+  box-shadow: 0 24px 60px -24px rgba(16, 32, 42, .45); animation: rise .4s cubic-bezier(.2, .7, .2, 1) both; }
+.wait > .fb { position: absolute; right: 26px; bottom: calc(100% - 22px); width: 86px; }
+.wait .what { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-right: 100px; }
+.fb-say { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.45; min-height: 3em; animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+.fb-say .ico { flex: none; color: var(--c); margin-top: 2px; }
+.fb-say b { color: var(--c); }
+.wait-bar { height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.wait-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--grad); transition: width .5s linear; }
+.wait.long .wait-bar i { width: 35% !important; animation: wait-slide 1.4s ease-in-out infinite; }
+@keyframes wait-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.wait .secs { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 22ch; }
+:root[data-mascot="off"] .wait { margin-top: 20px; }
+:root[data-mascot="off"] .wait .what { padding-right: 0; }
+/* print: plain and low ink, no mascot, no buttons floating over the sheet */
+@media print {
+  body { background: #fff; color: #000; }
+  header, .fab, .pop, .wait, .fb, .fb-only, .fb-done, .fb-banner { display: none !important; }
+  .card, .stat { box-shadow: none !important; background: #fff !important; animation: none !important; }
+  .stat.lead { color: #000; border: 1px solid #ccc; } .stat.lead .lbl { color: #555; } .stat.lead::after { display: none; }
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 7px color-mix(in srgb, var(--accent) 55%, transparent); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
@@ -639,6 +747,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
     <div class="widths" id="widths" role="group" aria-label="Page width">
       <button type="button" data-w="">Standard</button><button type="button" data-w="wide">Wide</button><button type="button" data-w="full">Full</button>
     </div>
+    <button class="theme fb-switch" id="mascot" type="button" aria-pressed="true" title="Filbert, the squirrel" aria-label="Show Filbert, the squirrel"></button>
     <button class="theme" id="theme" type="button" title="Light or dark" aria-label="Switch light or dark">◐</button>
   </div>
 </header>
@@ -666,6 +775,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
       <button class="btn" id="import-clear" type="button" disabled>Clear</button>
       <button class="btn go" id="import-go" type="button" disabled>File them</button>
     </div>
+    <div id="import-cheer" aria-live="polite"></div>
     <div class="hero imp-stats" id="import-stats" hidden></div>
     <div class="results" id="import-results" aria-live="polite"></div>
     <p class="how imp-note" id="import-how">A document's form, year and owner come from its name and the folder it sat in, the same way <code>taxtrace import</code> sorts them.
@@ -747,10 +857,11 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
   </div>
 </main>
 
-<button class="fab" id="fab" type="button"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Ask taxtrace</button>
+<button class="fab" id="fab" type="button"><svg class="ico fb-off" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="fb-head fb-only" id="fab-head"></span><span class="fb-off">Ask taxtrace</span><span class="fb-only">Ask Filbert</span></button>
 <div class="pop" id="pop" hidden role="dialog" aria-label="Ask taxtrace">
   <div class="pop-head">
-    <div class="spark"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg></div>
+    <div class="spark fb-only" id="pop-head"></div>
+    <div class="spark fb-off"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg></div>
     <div class="t"><b>Ask about your return</b><span id="who">Tax rules, forms, what a document is for</span></div>
     <button class="icon-btn" id="clear" type="button" title="Start over">New</button>
     <button class="icon-btn" id="close" type="button" title="Close" aria-label="Close">✕</button>
@@ -811,6 +922,149 @@ $("widths").addEventListener("click", e => {
   try { localStorage.setItem("taxtrace-width", w); } catch { /* fine */ }
 });
 
+// -- Filbert, the mascot: an original squirrel who files things, drawn here in the theme's colours. Moods: hello (waves),
+// reading (a receipt, eyes following the lines), cheer (hops, confetti), rest (dozes on an acorn), oops (a worried look),
+// head (the face alone, for buttons). He goes where nothing else is: empty states, the loading panel, a finished to-do.
+// -- Filbert's drawing (pure: tested on its own)
+function filbertSvg(mood = "hello") {
+  const head = mood === "head";
+  const eyes = mood === "cheer" ? '<path class="fb-stroke" d="M43 47 Q47 41.5 51 47"/><path class="fb-stroke" d="M61 47 Q65 41.5 69 47"/>'
+    : mood === "rest" ? '<path class="fb-stroke" d="M43 45.5 Q47 49.5 51 45.5"/><path class="fb-stroke" d="M61 45.5 Q65 49.5 69 45.5"/>'
+    : `<g class="fb-eyes${mood === "reading" ? " fb-read" : ""}">` + (mood === "reading"
+      ? '<ellipse class="fb-ink" cx="47" cy="47.5" rx="4" ry="4.4"/><ellipse class="fb-ink" cx="65" cy="47.5" rx="4" ry="4.4"/>'
+        + '<circle class="fb-glint" cx="48.3" cy="46.2" r="1.3"/><circle class="fb-glint" cx="66.3" cy="46.2" r="1.3"/>'
+      : '<ellipse class="fb-ink" cx="47" cy="46" rx="4" ry="5"/><ellipse class="fb-ink" cx="65" cy="46" rx="4" ry="5"/>'
+        + '<circle class="fb-glint" cx="48.5" cy="44.2" r="1.6"/><circle class="fb-glint" cx="66.5" cy="44.2" r="1.6"/>') + "</g>";
+  const mouth = mood === "cheer" ? '<path class="fb-ink" d="M50 58.5 Q56 69 62 58.5 Z"/><rect class="fb-tooth" x="53.8" y="58.4" width="4.4" height="3.2" rx=".8"/>'
+    : mood === "oops" ? '<path class="fb-stroke" d="M50.5 62 Q53.25 59.5 56 62 Q58.75 64.5 61.5 62"/>'
+    : '<rect class="fb-tooth" x="53.8" y="59.4" width="4.4" height="3.6" rx=".8"/><path class="fb-stroke" d="M50 58.6 Q53 61.6 56 58.6 Q59 61.6 62 58.6"/>';
+  const face = '<path class="fb-fur" d="M38 41 L35 19 L52 30 Z"/><path class="fb-pink" d="M40 36 L38.5 25 L48 31 Z"/>'
+    + '<path class="fb-fur" d="M74 41 L77 19 L60 30 Z"/><path class="fb-pink" d="M72 36 L73.5 25 L64 31 Z"/>'
+    + '<path class="fb-tuft" d="M35 20 q-3 -3 -2 -6 M35 20 q1 -3.5 3 -5 M77 20 q3 -3 2 -6 M77 20 q-1 -3.5 -3 -5"/>'
+    + '<circle class="fb-fur" cx="56" cy="48" r="22"/>'
+    + '<g transform="rotate(-38 80 31)"><rect class="fb-pencil" x="72" y="29" width="16" height="4.2" rx="1"/><path class="fb-pencil" d="M88 29 L93 31.1 L88 33.2 Z"/>'
+    + '<path class="fb-lead" d="M91.4 30.4 L93 31.1 L91.4 31.8 Z"/><rect class="fb-eraser" x="69.6" y="29" width="3" height="4.2" rx="1"/></g>'
+    + '<path class="fb-visor" d="M33.5 37.5 Q56 23 78.5 37.5 L81.5 42.5 Q56 30 30.5 42.5 Z"/><path class="fb-band" d="M35.5 36.5 Q56 23.5 76.5 36.5"/>'
+    + '<ellipse class="fb-cream" cx="56" cy="57" rx="11.5" ry="8"/><circle class="fb-cheek" cx="40" cy="55" r="3.8"/><circle class="fb-cheek" cx="72" cy="55" r="3.8"/>'
+    + eyes + (mood === "oops" ? '<path class="fb-stroke" d="M42.5 41.5 L50 39.5 M62 39.5 L69.5 41.5"/>' : "")
+    + '<ellipse class="fb-ink" cx="56" cy="52.6" rx="3.3" ry="2.4"/>' + mouth;
+  if (head) return `<svg viewBox="27 12 66 62" aria-hidden="true">${face}</svg>`;
+  const paws = { hello: '<ellipse class="fb-fur" cx="43" cy="81" rx="5" ry="8" transform="rotate(25 43 81)"/>'
+      + '<g class="fb-wave"><ellipse class="fb-fur" cx="81" cy="63" rx="5.2" ry="10.5" transform="rotate(38 81 63)"/></g>',
+    reading: '<path class="fb-paper" d="M41 69 h30 v27 l-3.75 3 -3.75 -3 -3.75 3 -3.75 -3 -3.75 3 -3.75 -3 -3.75 3 -3.75 -3 Z"/>'
+      + '<path class="fb-rule" d="M46 76 h20 M46 81.5 h13 M46 87 h17"/><path class="fb-tick" d="M47 92 l2.2 2.2 4.4 -4.6"/>'
+      + '<circle class="fb-fur" cx="41.5" cy="84" r="5"/><circle class="fb-fur" cx="70.5" cy="84" r="5"/>',
+    cheer: '<ellipse class="fb-fur" cx="31" cy="63" rx="5.2" ry="10.5" transform="rotate(-38 31 63)"/>'
+      + '<ellipse class="fb-fur" cx="81" cy="63" rx="5.2" ry="10.5" transform="rotate(38 81 63)"/>',
+    rest: '<ellipse class="fb-nut" cx="56" cy="89" rx="9" ry="10"/><path class="fb-cap" d="M45.5 85 Q56 72 66.5 85 Z"/><path class="fb-stroke" d="M56 75.5 v-3.5"/>'
+      + '<circle class="fb-fur" cx="46" cy="88" r="5"/><circle class="fb-fur" cx="66" cy="88" r="5"/>',
+    oops: '<ellipse class="fb-fur" cx="38" cy="66" rx="5" ry="7.5" transform="rotate(-20 38 66)"/>'
+      + '<ellipse class="fb-fur" cx="74" cy="66" rx="5" ry="7.5" transform="rotate(20 74 66)"/>' };
+  const extra = mood === "cheer" ? '<g class="fb-conf"><rect class="c1" x="14" y="28" width="7" height="3.4" rx="1" transform="rotate(-24 17 30)"/>'
+      + '<circle class="c2" cx="98" cy="22" r="2.8"/><rect class="c3" x="100" y="76" width="7" height="3.4" rx="1" transform="rotate(30 103 78)"/>'
+      + '<circle class="c4" cx="16" cy="76" r="2.6"/><path class="c3" d="M24 12 l1.8 3.8 4 .8 -4 .8 -1.8 3.8 -1.8 -3.8 -4 -.8 4 -.8 z"/>'
+      + '<circle class="fb-coin" cx="108" cy="46" r="7"/><text class="fb-coin-s" x="104.8" y="50">$</text></g>'
+    : mood === "rest" ? '<text class="fb-z" x="84" y="26">z</text><text class="fb-z" x="92" y="16">z</text>'
+    : mood === "oops" ? '<path class="fb-drop" d="M84 40 q3.5 5 0 7.5 q-3.5 -2.5 0 -7.5 z"/>' : "";
+  const tail = "M70 99 C97 99 111 78 105 56 C100 37 82 29 76 42 C72 51 83 55 87 47";
+  return '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="56" cy="113" rx="34" ry="4.5" fill="currentColor" opacity=".1"/>'
+    + `<g class="${mood === "cheer" ? "fb-hop" : "fb-me"}"><g class="fb-tail"><path class="fb-tail-o" d="${tail}"/><path class="fb-tail-f" d="${tail}"/><path class="fb-tail-s" d="${tail}"/></g>`
+    + '<ellipse class="fb-dark" cx="44" cy="108" rx="9" ry="4.6"/><ellipse class="fb-dark" cx="68" cy="108" rx="9" ry="4.6"/>'
+    + '<ellipse class="fb-fur" cx="56" cy="84" rx="24" ry="25"/><ellipse class="fb-cream" cx="56" cy="89" rx="15" ry="17"/>'
+    + face + (paws[mood] || paws.hello) + `</g>${extra}</svg>`;
+}
+// -- end of Filbert's drawing
+function filbert(mood = "hello", width = 108) {
+  return Object.assign(h("span", { class: `fb fb-${mood}`, style: `width:${width}px` }), { innerHTML: filbertSvg(mood) });
+}
+const mascotOn = () => document.documentElement.dataset.mascot !== "off";
+function setMascot(on) {
+  if (on) delete document.documentElement.dataset.mascot; else document.documentElement.dataset.mascot = "off";
+  const b = $("mascot");
+  b.setAttribute("aria-pressed", String(on));
+  b.title = on ? "Filbert, the squirrel: in empty states, waits and finished to-dos (click to hide him)" : "Filbert is hidden (click to bring him back)";
+  b.ariaLabel = on ? "Hide Filbert, the squirrel" : "Show Filbert, the squirrel";
+}
+for (const id of ["mascot", "fab-head", "pop-head"]) $(id).innerHTML = filbertSvg("head");
+try { setMascot(localStorage.getItem("taxtrace-mascot") !== "off"); } catch { setMascot(true); }
+$("mascot").addEventListener("click", () => {
+  setMascot(!mascotOn());
+  try { localStorage.setItem("taxtrace-mascot", mascotOn() ? "on" : "off"); } catch { /* fine */ }
+});
+// -- Filbert's lines (pure: tested on their own)
+// What Filbert says while the page waits: short, made up, about taxes and money. [icon, accent, line with its **key phrase**]
+const FB_LINES = [
+  ["acorn", "var(--accent)", "I **squirrel away** every receipt. You never know which one counts!"],
+  ["receipt", "var(--accent-2)", "Every number gets **its page and its quote** — no guessing, not even a little."],
+  ["coin", "var(--warn)", "A penny saved is a penny… **traced to its source**!"],
+  ["calendar", "var(--b-fixed)", "Estimated tax comes **four times a year** — I set acorn alarms for each one."],
+  ["acorn", "var(--good)", "Deductions are like acorns: **bury them where you'll find them** in April."],
+  ["check", "var(--accent)", "Checking the math twice — **once for you, once for the form**."],
+  ["star", "var(--b-discretionary)", "My green eyeshade? **Pure accountant chic.**"],
+  ["coin", "var(--accent-2)", "Interest compounds. So do acorn piles — **patience pays**!"],
+  ["calendar", "var(--good)", "Hold a stock **more than a year** and the gain is long-term. Squirrels are great at waiting."],
+  ["receipt", "var(--warn)", "Sold at a loss? Wait **30 days** before buying it back — the wash-sale rule is watching."],
+  ["star", "var(--accent)", "W-2, 1099, 1098 — I **count forms** the way other squirrels count nuts."],
+  ["check", "var(--b-fixed)", "Tidy folders, calm April. **One year per folder** is my whole secret."],
+  ["acorn", "var(--b-discretionary)", "Keep your records **at least three years**. I keep mine for winter, too."],
+  ["coin", "var(--good)", "Rounding? Never. I **round up documents** instead."],
+];
+const FB_DONE = ["Done and dusted!", "Filed and filed away!", "One less acorn to carry!", "Crossed off — happy tail flick!", "Nutty good work!",
+  "That's one for the books!"];
+const ICONS = {
+  acorn: '<path d="M5 10h14"/><path d="M6.5 10c0 5.5 2.8 9.4 5.5 10.5 2.7-1.1 5.5-5 5.5-10.5"/><path d="M5 10c1-3.6 3.8-5.6 7-5.6s6 2 7 5.6"/><path d="M12 4.4V2"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.1 0-2.1-.5-2.6-1.4M12 6.5V8M12 16v1.5"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8L16 9.5"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z"/>',
+};
+const icon = name => `<svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+let fbLast = -1;
+function nextLine(lines = FB_LINES) {  // a random one, never the one just shown
+  let i = Math.floor(Math.random() * lines.length);
+  if (i === fbLast && lines.length > 1) i = (i + 1) % lines.length;
+  fbLast = i;
+  return lines[i];
+}
+// -- end of Filbert's lines
+function sayEl([ico, color, text]) { return html("div", { class: "fb-say", style: `--c:${color}` }, icon(ico) + `<span>${inline(text)}</span>`); }
+const pick = list => list[Math.floor(Math.random() * list.length)];
+// An empty state: Filbert (in a mood) beside a title, his own line (shown only with him) and the plain words.
+function fbEmpty(mood, title, says, ...body) {
+  return h("div", { class: "card empty fb-empty" }, filbert(mood), h("div", { class: "t" }, h("b", {}, title),
+    says ? h("p", { class: "fb-only" }, says) : null, body.length ? h("p", {}, ...body) : null));
+}
+function oops(message) { return fbEmpty("oops", "Something went sideways", "Hm, that didn't work. Nothing was changed.", message); }
+// -- the loading panel: a wait past 0.7 s shows Filbert reading along, the seconds against the last run's (kept in this
+// browser; a default the first time), then "still working" past it, and a new line every 10 s. Only into an empty spot:
+// data already on screen stays there while it refreshes. Call the function it returns when the content is in.
+function waiting(spot, key, what, guess = 4) {
+  if (spot.childElementCount) return () => {};
+  const t0 = Date.now(), store = `taxtrace-wait-${key}`;
+  let expected = guess, panel = null, tick = null, turn = null;
+  try { expected = Number(localStorage.getItem(store)) || guess; } catch { /* fine */ }
+  const start = setTimeout(() => {
+    const bar = h("i"), secs = h("div", { class: "secs" }), say = h("div", {});
+    panel = h("div", { class: "card wait", role: "status" }, filbert("reading", 86), h("div", { class: "what" }, what), say, h("div", { class: "wait-bar" }, bar), secs);
+    const step = () => {
+      const s = (Date.now() - t0) / 1000;
+      panel.classList.toggle("long", s > expected);
+      if (s <= expected) bar.style.width = `${Math.min(s / expected * 100, 96).toFixed(1)}%`;
+      secs.textContent = s > expected ? `Still working, ${Math.floor(s)} s` : `${Math.floor(s)} s of about ${Math.max(1, Math.round(expected))} s`;
+    };
+    const rotate = () => say.replaceChildren(sayEl(nextLine()));
+    step(); rotate();
+    tick = setInterval(step, 500); turn = setInterval(rotate, 10000);
+    spot.replaceChildren(panel);
+  }, 700);
+  return () => {
+    clearTimeout(start); clearInterval(tick); clearInterval(turn);
+    panel?.remove();
+    try { localStorage.setItem(store, ((Date.now() - t0) / 1000).toFixed(1)); } catch { /* fine */ }
+  };
+}
+
 // -- the page: totals, the workspace's folders and the models in order
 const SHOWN = 7;
 const HUES = ["linear-gradient(135deg,#14b8a6,#0ea5e9)", "linear-gradient(135deg,#6366f1,#a855f7)", "linear-gradient(135deg,#f59e0b,#ec4899)",
@@ -837,8 +1091,10 @@ function folderCard(f, i) {
 }
 function stat(num, lbl, cls = "") { return h("div", { class: "stat " + cls }, h("div", { class: "num" }, num), h("div", { class: "lbl" }, lbl)); }
 async function load() {
+  const done = waiting($("folders"), "status", "Looking through the workspace");
   try {
     const s = await api("/api/status");
+    done();
     const w = s.workspace, years = w.folders.filter(f => /^\d{4}$/.test(f.name)).map(f => f.name).sort();
     const returns = w.folders.find(f => f.name === "prior-returns")?.documents.length || 0, ready = s.models.filter(m => m.ready).length;
     $("where").textContent = w.path;
@@ -846,12 +1102,14 @@ async function load() {
       stat(years.length ? `${years[0]}–${years.at(-1).slice(2)}` : "—", years.length ? `${years.length} tax years` : "no tax years yet"),
       stat(returns, "filed returns to carry forward from", returns ? "good" : "warn"),
       stat(`${ready}/${s.models.length}`, "chat models ready", ready ? "good" : "warn"));
-    $("folders").replaceChildren(...(w.folders.length ? w.folders.map(folderCard) : [h("div", { class: "card empty" },
-      w.exists ? "No documents yet. Add some with " : "No workspace yet. Create it with ", h("code", {}, "taxtrace import <folder or zip>"))]));
+    $("folders").replaceChildren(...(w.folders.length ? w.folders.map(folderCard) : [fbEmpty("hello", w.exists ? "No documents yet" : "Welcome to taxtrace",
+      "Hi, I'm Filbert! Bring your tax documents in and I'll file them by year, then trace every number back to its page.",
+      w.exists ? "Add some on the Import screen, or with " : "Create the workspace on the Import screen, or with ", h("code", {}, "taxtrace import <folder or zip>"), ".",
+      h("br"), h("a", { class: "btn go", href: "#import", style: "display:inline-block;margin-top:10px" }, "Import documents"))]));
     $("models").replaceChildren(...s.models.map((m, i) => h("li", { class: m.ready ? "" : "off" }, h("span", { class: "num" }, i + 1),
       h("div", {}, h("div", { class: "name" }, m.label, h("span", { class: "pill " + (m.cloud ? "cloud" : "mine") }, m.cloud ? "masked" : "unmasked · this Mac")),
         h("div", { class: "why" }, m.ready ? m.model : m.why)))));
-  } catch (e) { $("where").textContent = `Couldn't load the workspace: ${e.message}`; }
+  } catch (e) { done(); $("where").textContent = `Couldn't load the workspace: ${e.message}`; }
 }
 
 // -- the to-do list: counts, then cards grouped by when they're due; a checkbox marks one done in todo.md
@@ -884,8 +1142,11 @@ function todoCard(t, i) {
         box.disabled = true;
         try {
           await api("/api/todo/done", { line: t.line, text: t.raw });
-          card.classList.add("gone");
-          setTimeout(loadTodo, 320);
+          todoJustDone = true;
+          const cheer = mascotOn() ? 1400 : 0;  // Filbert cheers in the card's place, then it goes
+          if (cheer) card.append(h("div", { class: "fb-done", role: "status" }, filbert("cheer", 56), h("b", {}, pick(FB_DONE))));
+          setTimeout(() => card.classList.add("gone"), cheer);
+          setTimeout(loadTodo, cheer + 320);
         } catch (x) { box.checked = false; box.disabled = false; err.textContent = x.message; err.hidden = false; setTimeout(loadTodo, 2500); }
       } }),
       h("div", { class: "body" },
@@ -899,14 +1160,18 @@ function todoCard(t, i) {
         err)));
   return card;
 }
+let todoJustDone = false;  // the last open item was just ticked: Filbert cheers instead of dozing
 async function loadTodo() {
   try {
     const d = await api("/api/todo");
+    const last = todoJustDone; todoJustDone = false;
     if (!d.exists || !d.items.length) {
       $("todo-stats").replaceChildren();
-      $("todo-groups").replaceChildren(h("div", { class: "card empty" }, d.exists ? "Nothing open in " : "No to-do list yet. Create ",
-        h("code", {}, "todo.md"), d.exists ? "." : " in the workspace, with ", d.exists ? null : h("code", {}, "## Section"),
-        d.exists ? null : " headings and ", d.exists ? null : h("code", {}, "- [ ] text"), d.exists ? null : " items."));
+      $("todo-groups").replaceChildren(d.exists
+        ? fbEmpty(last ? "cheer" : "rest", "All clear", last ? "That was the last one — done and dusted! I'm off to bury an acorn."
+          : "Nothing open. I'm napping on my acorn pile until the next deadline.", "Nothing open in ", h("code", {}, "todo.md"), ".")
+        : fbEmpty("hello", "No to-do list yet", "Deadlines are calmer with a list. Write one and I'll sort it by due date.",
+          "Create ", h("code", {}, "todo.md"), " in the workspace, with ", h("code", {}, "## Section"), " headings and ", h("code", {}, "- [ ] text"), " items."));
       return;
     }
     const by = Object.fromEntries(TODO_GROUPS.map(([k]) => [k, d.items.filter(t => t.group === k)]));
@@ -916,7 +1181,7 @@ async function loadTodo() {
     $("todo-groups").replaceChildren(...TODO_GROUPS.filter(([k]) => by[k].length).map(([k, label]) =>
       h("div", { class: `tgroup g-${k}` }, h("h3", {}, label, h("span", { class: "n" }, by[k].length)),
         h("div", { class: "tcards" }, by[k].map(todoCard)))));
-  } catch (e) { $("todo-groups").replaceChildren(h("div", { class: "card empty" }, `Couldn't load the to-do list: ${e.message}`)); }
+  } catch (e) { $("todo-groups").replaceChildren(oops(`Couldn't load the to-do list: ${e.message}`)); }
 }
 
 // -- the year's moves, ranked by what each saves, then the job change and stock sales, as those commands saved them
@@ -965,7 +1230,7 @@ async function loadPlan() {
     $("plan-facts").replaceChildren(
       ...(d.moves && d.moves.questions.length ? [factsCard("What the moves still need", [], d.moves.questions)] : []),
       ...(d.jobchange ? d.jobchange.cases.map(caseCard) : []), ...(d.sales ? [salesCard(d.sales)] : []));
-  } catch (e) { $("plan").hidden = false; $("plan-moves").replaceChildren(h("div", { class: "card empty" }, `Couldn't load the moves: ${e.message}`)); }
+  } catch (e) { $("plan").hidden = false; $("plan-moves").replaceChildren(oops(`Couldn't load the moves: ${e.message}`)); }
 }
 
 // -- screens: the hash picks one (#import, #entry), anything else is the overview; #todo-<line> scrolls to that to-do card
@@ -1012,6 +1277,7 @@ function addFiles(found) {
   const fresh = found.filter(f => !queue.some(q => q.rel === f.rel && q.file.size === f.file.size));
   const items = fresh.map(f => ({ ...f, results: null, error: null, filed: false }));
   queue.push(...items);
+  $("import-cheer").replaceChildren();
   renderImport();
   preview(items);
 }
@@ -1042,15 +1308,18 @@ function renderImport() {
   $("import-clear").disabled = importing || !queue.length;
 }
 async function fileThem() {
-  importing = true; renderImport();
+  importing = true; $("import-cheer").replaceChildren(); renderImport();
   for (const item of queue.filter(q => q.results && !q.filed)) {
     try { item.results = await send(item, false); item.filed = true; } catch (e) { item.error = e.message; }
     renderImport();
   }
   importing = false; renderImport(); load();
+  const filed = queue.flatMap(q => q.filed ? q.results : []).filter(r => r.filed).length;
+  if (filed) $("import-cheer").replaceChildren(h("div", { class: "card fb-banner" }, filbert("cheer", 58),
+    h("div", {}, h("b", {}, `Filed ${filed} document${filed > 1 ? "s" : ""}.`), h("span", { class: "fb-only" }, " Tucked away by year, like acorns for winter!"))));
 }
 $("import-go").addEventListener("click", fileThem);
-$("import-clear").addEventListener("click", () => { queue.length = 0; renderImport(); });
+$("import-clear").addEventListener("click", () => { queue.length = 0; $("import-cheer").replaceChildren(); renderImport(); });
 $("import-year").addEventListener("change", () => { if (!importing) preview(queue.filter(q => q.file instanceof File && !q.filed)); });
 $("choose-files").addEventListener("click", () => $("pick-files").click());
 $("choose-folder").addEventListener("click", () => $("pick-folder").click());
@@ -1125,10 +1394,12 @@ function renderEntry(d) {
 }
 let entryData = null;
 async function loadEntry(year) {
+  const done = waiting($("entry-sections"), "entry", "Building the entry sheet");
   try {
     entryData = await api("/api/entry" + (year ? `?year=${year}` : ""));
+    done();
     renderEntry(entryData);
-  } catch (e) { entryLoaded = false; $("entry-sections").replaceChildren(h("div", { class: "card empty" }, `Couldn't load the entry sheet: ${e.message}`)); }
+  } catch (e) { done(); entryLoaded = false; $("entry-sections").replaceChildren(oops(`Couldn't load the entry sheet: ${e.message}`)); }
 }
 $("entry-year").addEventListener("change", e => loadEntry(e.target.value));
 $("entry-filter").addEventListener("click", e => {
@@ -1345,7 +1616,8 @@ function otherCards(o) {
 function budgetEmpty(d) {
   $("budget-stats").replaceChildren();
   $("budget-where").textContent = `No budget yet in ${d.folder}.`;
-  $("budget-body").replaceChildren(h("div", { class: "card bempty" }, h("h3", {}, "Set up your budget"),
+  $("budget-body").replaceChildren(h("div", { class: "card bempty" }, filbert("hello", 118), h("h3", {}, "Set up your budget"),
+    h("p", { class: "fb-only" }, "A budget is just receipts with a plan. Try the made-up household first — no real acorns needed."),
     h("ol", {}, h("li", {}, h("b", {}, "Try the made-up one: "), h("code", {}, "taxtrace budget init"), " writes a sample plan, rules and a month to a sample folder."),
       h("li", {}, h("b", {}, "Make it yours: "), "copy its ", h("code", {}, "budget-<year>.toml"), " and ", h("code", {}, "rules.toml"), " into ", h("code", {}, d.folder), " and put in your own lines and payees."),
       h("li", {}, h("b", {}, "Each month: "), "export your bank and card transactions as CSV and run ", h("code", {}, "taxtrace budget import <file> --month YYYY-MM"), "."),
@@ -1571,8 +1843,9 @@ $("budget-sheet").addEventListener("click", () => { if (sheetData) openModal({ t
 $("budget-sheet-demo").addEventListener("click", () => { sheetDemoDiffers = !sheetDemoDiffers; loadSheetCheck(); });
 async function loadBudget() {
   loadSheetCheck();  // not awaited: the badge fills in when it can
-  try { renderBudget(await api("/api/budget?" + budgetQuery())); }
-  catch (e) { budgetLoaded = false; $("budget-body").replaceChildren(h("div", { class: "card empty" }, `Couldn't load the budget: ${e.message}`)); }
+  const done = waiting($("budget-body"), "budget", "Adding up the budget");
+  try { renderBudget(await api("/api/budget?" + budgetQuery()).finally(done)); }
+  catch (e) { budgetLoaded = false; $("budget-body").replaceChildren(oops(`Couldn't load the budget: ${e.message}`)); }
 }
 function setDemo(on) {
   budgetDemo = on; budgetView = "";
@@ -1615,8 +1888,9 @@ function render(md) {  // a little Markdown: paragraphs, bullets, numbered lists
   return out.join("");
 }
 function hello() {
-  const spark = h("div", { class: "spark" }); spark.innerHTML = SPARK;
-  return h("div", { class: "hello" }, spark, h("div", { class: "lead" }, "Ask about your return"),
+  const spark = h("div", { class: "spark fb-off" }); spark.innerHTML = SPARK;
+  return h("div", { class: "hello" }, spark, filbert("hello", 104), h("div", { class: "lead" }, "Ask about your return"),
+    h("div", { class: "fb-only" }, "Hi, I'm Filbert, the squirrel for your paperwork."),
     h("div", {}, "Tax rules, forms, what a document is for."),
     h("div", { class: "ask" }, SUGGESTED.map(q => h("button", { type: "button", onclick: () => ask(q) }, q))));
 }

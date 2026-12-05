@@ -61,6 +61,8 @@ taxtrace --help                                 # every command
 
 Start by putting your documents in a workspace folder, one subfolder per tax year (`~/TaxData/2026`, or under `$TAXTRACE_HOME`): `import` does that for a preparer's export, or copy the files in yourself. taxtrace refuses to place the workspace inside a git repository.
 
+The page has a guide, Filbert: a squirrel in an accountant's green eyeshade who turns up in empty states, while a screen loads (with a progress bar and a tax joke or two) and when a to-do is ticked off. The squirrel button in the header hides him, and the browser remembers it; he never prints.
+
 ## Limits
 
 - Not tax advice, and not a filing tool: you type the entry sheet into your own tax software, and a preparer should review the result.
