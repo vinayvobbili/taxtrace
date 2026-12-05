@@ -6,6 +6,7 @@ question with an amount answered on this Mac with the offer to ask Claude masked
 Builds the demo workspace (demo.py) in a temporary folder, serves `taxtrace ui` on a free port with the pretend
 models (common.pretend_models), and writes, light and dark, at 1440 wide:
 
+  chat-button-rest-THEME.png, chat-button-hover-THEME.png   the floating button, resting and rolled out
   chat-greeting-THEME.png   the window just opened
   chat-cloud-THEME.png      a question Claude answered, its "What Claude was sent" open
   chat-local-THEME.png      a question with an amount: the note, the local answer and the offer
@@ -55,6 +56,15 @@ def shoot(out: Path) -> list[Path]:
             page = context.new_page()
             page.goto(run.url)
             page.wait_for_selector("#tab-entry")
+            corner = {"x": 1080, "y": 780, "width": 360, "height": 120}
+            page.wait_for_timeout(900)
+            for state in ("rest", "hover"):
+                if state == "hover":
+                    page.hover(FAB)
+                    page.wait_for_timeout(1100)  # the label has rolled out
+                path = out / f"chat-button-{state}-{scheme}.png"
+                page.screenshot(path=str(path), clip=corner)
+                wrote.append(path)
             page.click(FAB)
             page.wait_for_timeout(700)  # the window's pop-in has played
             save(page, f"chat-greeting-{scheme}.png")
