@@ -1,4 +1,4 @@
-"""Filbert, the page's mascot: an original squirrel drawn inline, in a few moods, who can be hidden and never prints."""
+"""Tuck, the page's mascot: an original squirrel drawn inline, in a few moods, who can be hidden and never prints."""
 
 import itertools
 import json
@@ -12,8 +12,8 @@ import pytest
 from taxtrace import web
 
 MOODS = ["hello", "reading", "cheer", "rest", "oops", "head"]
-DRAWING = ("// -- Filbert's drawing", "// -- end of Filbert's drawing")
-LINES = ("// -- Filbert's lines", "// -- end of Filbert's lines")
+DRAWING = ("// -- Tuck's drawing", "// -- end of Tuck's drawing")
+LINES = ("// -- Tuck's lines", "// -- end of Tuck's lines")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node isn't installed")
 
 
@@ -33,21 +33,22 @@ def _node(code: str, probe: str):
 
 @needs_node
 def test_every_mood_is_a_whole_svg_of_its_own():
-    drawn = _node(_block(DRAWING), f"{json.dumps(MOODS)}.map(m => filbertSvg(m))")
+    drawn = _node(_block(DRAWING), f"{json.dumps(MOODS)}.map(m => tuckSvg(m))")
     by = dict(zip(MOODS, drawn, strict=True))
     for mood, svg in by.items():
         root = ET.fromstring(svg)  # well formed, or this raises
         assert root.tag == "svg" and root.get("aria-hidden") == "true", mood
     assert len(set(drawn)) == len(MOODS)
     assert 'viewBox="0 0 120 120"' in by["hello"] and 'viewBox="0 0 120 120"' not in by["head"]
-    assert "fb-tail" not in by["head"] and "fb-visor" in by["head"]  # the face alone, eyeshade and all
-    assert "fb-wave" in by["hello"] and "fb-paper" in by["reading"] and "fb-conf" in by["cheer"]
-    assert "fb-z" in by["rest"] and "fb-drop" in by["oops"]
+    assert "tk-tail" not in by["head"] and "tk-visor" in by["head"]  # the face alone, eyeshade and all
+    assert "tk-wave" in by["hello"] and "tk-paper" in by["reading"] and "tk-conf" in by["cheer"]
+    assert "tk-z" in by["rest"] and "tk-drop" in by["oops"]
 
 
 @needs_node
 def test_the_lines_are_short_each_with_one_key_phrase_and_never_the_same_twice_running():
-    lines, done, picks = _node(_block(LINES), "[FB_LINES, FB_DONE, Array.from({ length: 300 }, () => nextLine()[2])]")
+    probe = "[TUCK_LINES, TUCK_DONE, Array.from({ length: 300 }, () => nextLine()[2])]"
+    lines, done, picks = _node(_block(LINES), probe)
     assert len(lines) >= 10 and len(done) >= 4
     for _icon, color, text in lines:
         assert text.count("**") == 2 and len(text.replace("**", "")) <= 100, text
@@ -67,22 +68,22 @@ def test_the_switch_hides_him_and_is_remembered():
     page = _page()
     assert 'id="mascot"' in page and 'aria-pressed="true"' in page
     assert 'localStorage.getItem("taxtrace-mascot")' in page and 'localStorage.setItem("taxtrace-mascot"' in page
-    assert ':root[data-mascot="off"] :is(.fb, .fb-only) { display: none !important; }' in page
-    assert ':root:not([data-mascot="off"]) .fb-off { display: none !important; }' in page
+    assert ':root[data-mascot="off"] :is(.tk, .tk-only) { display: none !important; }' in page
+    assert ':root:not([data-mascot="off"]) .tk-off { display: none !important; }' in page
     # the chat button keeps a plain label without him
-    assert '<span class="fb-off">Ask taxtrace</span><span class="fb-only">Ask Filbert</span>' in page
+    assert '<span class="tk-off">Ask taxtrace</span><span class="tk-only">Ask Tuck</span>' in page
 
 
 def test_he_stays_off_the_printout_and_still_with_reduced_motion():
     page = _page()
     printed = page.split("@media print {")[1].split("\n}\n")[0]
-    assert ".fb," in printed and ".wait" in printed and ".fab" in printed and "display: none !important" in printed
+    assert ".tk," in printed and ".wait" in printed and ".fab" in printed and "display: none !important" in printed
     assert "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important;" in page
 
 
 def test_each_theme_gives_him_his_colours():
     page = _page()
-    assert page.count("--fb-fur:") == 3  # light, dark by the system, dark by choice
+    assert page.count("--tk-fur:") == 3  # light, dark by the system, dark by choice
 
 
 def test_the_loading_panel_only_fills_an_empty_spot_and_remembers_how_long_it_took():
