@@ -10,6 +10,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#14b8a6">
 <meta name="apple-mobile-web-app-title" content="taxtrace">
+<!-- the chat window, shared with other apps: copied in from chatdock (static/chatdock/chatdock.json says which) -->
+<link rel="stylesheet" href="/chatdock/chatdock.css">
 <style>
 :root {
   --bg: #f2f6f8; --glow-1: rgba(20, 184, 166, .17); --glow-2: rgba(99, 102, 241, .13); --glow-3: rgba(236, 72, 153, .07);
@@ -218,43 +220,10 @@ h2::before { content: ""; width: 14px; height: 3px; border-radius: 2px; backgrou
   border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)); }
 .how b { color: var(--text); }
 
-/* chat */
-.fab { position: fixed; right: 28px; bottom: 28px; z-index: 9; display: inline-flex; gap: 9px; align-items: center; padding: 13px 20px 13px 17px;
-  border: 0; border-radius: 999px; color: #fff; background: var(--grad); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
-  box-shadow: 0 14px 34px -10px rgba(20, 150, 170, .7); transition: transform .2s; animation: pop .4s .3s cubic-bezier(.2, .8, .2, 1) both; }
-.fab:hover { transform: translateY(-2px) scale(1.03); }
-.fab .ico { animation: twinkle 2.8s ease-in-out infinite; }
-.pop { position: fixed; right: 28px; bottom: 28px; z-index: 10; width: min(460px, calc(100vw - 32px)); height: min(700px, calc(100vh - 56px));
-  display: flex; flex-direction: column; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 20px;
-  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .45); overflow: hidden; animation: pop .25s cubic-bezier(.2, .8, .2, 1) both; }
-.pop[hidden] { display: none; }
-.pop-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--line);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--panel-solid)), color-mix(in srgb, var(--accent-2) 9%, var(--panel-solid))); }
-.spark { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--grad); }
-.pop-head .t { flex: 1; min-width: 0; line-height: 1.25; }
-.pop-head .t b { display: block; font-size: 15px; }
-.pop-head .t span { font-size: 12.5px; color: var(--muted); }
-.icon-btn { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px 8px; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 600; }
-.icon-btn:hover { background: var(--chip); color: var(--text); }
-.log { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
-.hello { margin: auto 0; text-align: center; color: var(--muted); font-size: 14px; padding: 0 8px; }
-.hello .spark { width: 50px; height: 50px; border-radius: 16px; margin: 0 auto 12px; animation: float 3.2s ease-in-out infinite;
-  box-shadow: 0 14px 30px -12px rgba(20, 150, 170, .8); }
-.hello .lead { color: var(--text); font-weight: 650; font-size: 15.5px; margin-bottom: 4px; }
-.hello .ask { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.hello button { border: 1px solid var(--line); background: var(--panel-solid); color: var(--text); border-radius: 12px; padding: 9px 12px; font: inherit;
-  font-size: 13.5px; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s, box-shadow .15s; }
-.hello button:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); transform: translateY(-1px); box-shadow: var(--shadow); }
-.msg { max-width: 90%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; animation: rise .25s ease-out both; }
-.msg.user { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 5px; white-space: pre-wrap; }
-.msg.bot { align-self: flex-start; background: var(--chip); border-bottom-left-radius: 5px; }
-.msg.bot p { margin: 0 0 7px; } .msg.bot > :last-child { margin-bottom: 0; }
-.msg.bot ul, .msg.bot ol { margin: 3px 0 7px; padding-left: 20px; } .msg.bot li { margin: 3px 0; }
-.msg.bot code { background: color-mix(in srgb, var(--text) 8%, transparent); color: inherit; }
-.msg.err { align-self: stretch; max-width: 100%; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
-.meta { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 4px; }
-.meta.left { align-self: flex-start; } .meta:empty { display: none; }
-.meta .pill.warn { white-space: normal; border-radius: 10px; font-weight: 550; padding: 4px 10px; }
+/* chat: the window is chatdock's (/chatdock/chatdock.css, copied in by `chatdock vendor`); these are taxtrace's own
+   parts of it: the notes above a reply, what a cloud model was sent, and the offer to ask Claude masked */
+.tt-notes { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-notes .pill.warn { white-space: normal; border-radius: 10px; font-weight: 550; padding: 4px 10px; }
 .offer { align-self: stretch; padding: 10px 12px; border-radius: 14px; font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 8px;
   border: 1px dashed color-mix(in srgb, var(--cloud) 40%, var(--line)); background: var(--cloud-soft); animation: rise .25s ease-out both; }
 .offer button { align-self: flex-start; border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 700; color: #fff;
@@ -262,20 +231,11 @@ h2::before { content: ""; width: 14px; height: 3px; border-radius: 2px; backgrou
 .offer button:hover { transform: translateY(-1px); }
 .offer button:disabled { opacity: .5; cursor: default; transform: none; }
 .offer .as { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--text); opacity: .75; }
-details.sent { font-size: 11.5px; color: var(--muted); align-self: flex-end; max-width: 90%; }
+details.sent { font-size: 11.5px; color: var(--muted); align-self: flex-end; max-width: 100%; }
 details.sent summary { cursor: pointer; text-align: right; list-style: none; }
 details.sent summary::before { content: "🔒 "; }
 details.sent div { margin-top: 4px; padding: 8px 10px; border: 1px dashed color-mix(in srgb, var(--cloud) 40%, var(--line)); border-radius: 10px;
   white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; background: var(--cloud-soft); color: var(--text); }
-.typing { display: inline-flex; gap: 4px; padding: 3px 0; } .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 1.2s infinite; }
-.typing i:nth-child(2) { animation-delay: .15s; background: color-mix(in srgb, var(--accent) 50%, var(--accent-2)); }
-.typing i:nth-child(3) { animation-delay: .3s; background: var(--accent-2); }
-form.input { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
-form.input textarea { flex: 1; min-height: 44px; max-height: 160px; resize: none; border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px;
-  font: inherit; font-size: 14.5px; line-height: 1.4; background: var(--bg); color: var(--text); transition: border-color .15s, box-shadow .15s; }
-form.input textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-form.input button { border: 0; border-radius: 13px; background: var(--grad); color: #fff; font: inherit; font-weight: 700; padding: 11px 16px; cursor: pointer; }
-.foot { font-size: 11.5px; color: var(--muted); padding: 0 14px 10px; text-align: center; }
 
 /* screens: Overview, Import (and the entry sheet) share the header's tabs */
 .tabs { display: flex; gap: 4px; padding: 3px; background: var(--chip); border-radius: 12px; }
@@ -658,10 +618,8 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 :root:not([data-mascot="off"]) .tk-off { display: none !important; }
 /* the header's switch: Tuck's head, greyed and struck through while he is hidden */
 .theme.tk-switch svg { width: 24px; height: 24px; }
-.fab .tk-head { width: 30px; margin: -7px 0 -7px -5px; }
-.fab .tk-head svg, .spark.tk-only svg { width: 100%; height: auto; display: block; }
-.spark.tk-only { padding: 3px; }
-.hello .tk { width: 104px; margin: 0 auto 8px; }
+/* in the chat (chatdock hides its mascot parts by the same data-mascot="off") */
+.cd-hello-art .tk { width: 104px; }
 .theme.tk-switch { position: relative; }
 :root[data-mascot="off"] .tk-switch svg { filter: grayscale(1); opacity: .45; }
 :root[data-mascot="off"] .tk-switch::after { content: ""; position: absolute; width: 24px; height: 2px; border-radius: 1px; background: var(--muted); transform: rotate(-45deg); }
@@ -739,7 +697,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 /* print: plain and low ink, no mascot, no buttons floating over the sheet */
 @media print {
   body { background: #fff; color: #000; }
-  header, .fab, .pop, .wait, .wait-wrap, .skel-card, .skel-grid, .tk, .tk-only, .tk-done, .tk-banner { display: none !important; }
+  header, .cd-fab, .cd-pop, .cd-zoom, .wait, .wait-wrap, .skel-card, .skel-grid, .tk, .tk-only, .tk-done, .tk-banner { display: none !important; }
   .pagehead.tk-head { padding-right: 0 !important; min-height: 0 !important; }
   .card, .stat { box-shadow: none !important; background: #fff !important; animation: none !important; }
   .stat.lead { color: #000; border: 1px solid #ccc; } .stat.lead .lbl { color: #555; } .stat.lead::after { display: none; }
@@ -765,7 +723,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
   .etable td { display: block; padding: 0; border: 0; } .etable td.what { grid-column: 1; } .etable td.val { grid-column: 2; grid-row: 1; }
   .etable td.st { grid-column: 1; } .etable td.src { grid-column: 1 / -1; } .etable tr:last-child { border-bottom: 0; }
   .sec-head, .sec-foot { padding-left: 16px; padding-right: 16px; } .sec-notes { padding-left: 16px; padding-right: 16px; }
-  .fab { right: 16px; bottom: 16px; } .pop { right: 16px; bottom: 16px; height: calc(100vh - 32px); }
+  .cd-fab { right: 16px; bottom: 16px; } .cd-pop { right: 16px; bottom: 16px; }
 }
 </style>
 </head>
@@ -902,23 +860,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
   </div>
 </main>
 
-<button class="fab" id="fab" type="button"><svg class="ico tk-off" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="tk-head tk-only" id="fab-head"></span><span class="tk-off">Ask taxtrace</span><span class="tk-only">Ask Tuck</span></button>
-<div class="pop" id="pop" hidden role="dialog" aria-label="Ask taxtrace">
-  <div class="pop-head">
-    <div class="spark tk-only" id="pop-head"></div>
-    <div class="spark tk-off"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg></div>
-    <div class="t"><b>Ask about your return</b><span id="who">Tax rules, forms, what a document is for</span></div>
-    <button class="icon-btn" id="clear" type="button" title="Start over">New</button>
-    <button class="icon-btn" id="close" type="button" title="Close" aria-label="Close">✕</button>
-  </div>
-  <div class="log" id="log" aria-live="polite"></div>
-  <form class="input" id="form">
-    <textarea id="input" rows="1" placeholder="Ask a question…" aria-label="Your question"></textarea>
-    <button type="submit" id="send">Send</button>
-  </form>
-  <div class="foot">It reads only the document list and what you type. It can't open files or file anything.</div>
-</div>
-
+<script src="/chatdock/chatdock.js"></script>
 <script>
 const TOKEN = "__TAXTRACE_TOKEN__";
 const $ = id => document.getElementById(id);
@@ -972,8 +914,9 @@ $("widths").addEventListener("click", e => {
 // folder (carries one in), coin (holds a gold coin), clipboard (ticks a list), head (the face alone, for buttons). He goes
 // where nothing else is: empty states, the loading panel, a finished to-do, and each screen's headline, beside it.
 // -- Tuck's drawing (pure: tested on its own)
-function tuckSvg(mood = "hello") {
-  const head = mood === "head", looksDown = mood === "reading" || mood === "clipboard";
+// headOnly: the face alone, in the mood's look (the chat's header and replies: reading while he thinks, cheer after)
+function tuckSvg(mood = "hello", headOnly = false) {
+  const head = mood === "head" || headOnly, looksDown = mood === "reading" || mood === "clipboard";
   const eyes = mood === "cheer" ? '<path class="tk-stroke" d="M43 47 Q47 41.5 51 47"/><path class="tk-stroke" d="M61 47 Q65 41.5 69 47"/>'
     : mood === "rest" ? '<path class="tk-stroke" d="M43 45.5 Q47 49.5 51 45.5"/><path class="tk-stroke" d="M61 45.5 Q65 49.5 69 45.5"/>'
     : `<g class="tk-eyes${looksDown ? " tk-read" : ""}">` + (looksDown
@@ -1041,7 +984,7 @@ function setMascot(on) {
   b.title = on ? "Tuck, the squirrel: in empty states, waits and finished to-dos (click to hide him)" : "Tuck is hidden (click to bring him back)";
   b.ariaLabel = on ? "Hide Tuck, the squirrel" : "Show Tuck, the squirrel";
 }
-for (const id of ["mascot", "fab-head", "pop-head"]) $(id).innerHTML = tuckSvg("head");
+$("mascot").innerHTML = tuckSvg("head");
 // each screen's headline gets a small Tuck at its right, in the screen's pose
 const HEAD_POSES = { home: "reading", import: "folder", entry: "clipboard", budget: "coin" };
 for (const [view, mood] of Object.entries(HEAD_POSES)) $("view-" + view).querySelector(".pagehead").append(tuck(mood, 84));
@@ -1973,41 +1916,67 @@ $("budget-span").addEventListener("click", e => {
 });
 $("budget-month").addEventListener("change", e => { budgetView = e.target.value; loadBudget(); });
 
-// -- the chat
-const history = [];  // [{role, content}], kept while the page is open
-let busy = null;
+// -- the chat's request (pure: tested on its own)
+// All the page sends: the conversation's words and, for the offer's second try, masked. The server masks them for the
+// cloud models and keeps a question with an identifier in it on this Mac (chat.py); nothing else of the page goes.
+function chatBody(messages, extra = {}) {
+  return JSON.stringify({ messages: messages.map(({ role, content }) => ({ role, content })), masked: !!extra.masked });
+}
+// -- end of the chat's request
+
+// -- the chat: chatdock's window (/chatdock/chatdock.js), with Tuck, taxtrace's words and /api/chat
 const SUGGESTED = ["What carries forward from last year's return into this one?",
   "Which documents should I expect for a rental property?",
   "When do I need to file an FBAR, and what goes on it?"];
-const SPARK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>';
-
-function render(md) {  // a little Markdown: paragraphs, bullets, numbered lists, **bold**, `code`
-  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  const out = []; let list = null;
-  for (const raw of md.split("\n")) {
-    const line = raw.trimEnd(), bullet = line.match(/^\s*[-*•]\s+(.*)/), num = line.match(/^\s*\d+[.)]\s+(.*)/);
-    if (bullet || num) {
-      const kind = bullet ? "ul" : "ol";
-      if (list !== kind) { if (list) out.push(`</${list}>`); out.push(`<${kind}>`); list = kind; }
-      out.push(`<li>${inline((bullet || num)[1])}</li>`);
-      continue;
-    }
-    if (list) { out.push(`</${list}>`); list = null; }
-    if (line.trim()) out.push(`<p>${inline(line.replace(/^#+\s*/, ""))}</p>`);
+const CHAT_SUB = "Tax rules, forms, what a document is for";
+const CHAT_MOODS = { idle: "hello", thinking: "reading", happy: "cheer" };  // Tuck's face for the window's moods
+let chatSub = null;  // the line under the chat's name: what it's for, then who is answering
+function chatTip() {  // the waiting bubble's rotating line, from Tuck's
+  const [kind, ico, color, text] = nextLine();
+  return { icon: icon(ico, 24), color, label: TUCK_KINDS[kind], text: text.replace(/\*\*/g, ""), em: (text.match(/\*\*(.+?)\*\*/) || [])[1] };
+}
+// Above a reply: what its model was sent (a cloud one: masked), and why it went where it did.
+function chatAbove(entry) {
+  return [entry.sent !== undefined ? h("details", { class: "sent" }, h("summary", {}, `What ${entry.by} was sent`), h("div", {}, entry.sent)) : null,
+    entry.notes?.length ? h("div", { class: "tt-notes" }, entry.notes.map(n => h("span", { class: "pill warn" }, n))) : null];
+}
+// Under it: who answered, and after the model on this Mac, the offer to ask Claude with the values masked.
+function chatMeta(entry, box) {
+  const by = entry.by ? h("div", { class: "tt-notes" }, h("span", { class: "pill " + (entry.local ? "mine" : "cloud") }, entry.by)) : null;
+  if (!(entry.offer && entry.local)) return by;
+  return [by, h("div", { class: "offer" },
+    h("div", { class: "why" }, "The model on this Mac is much smaller than Claude: check its answer against the IRS instructions before acting on it."),
+    h("button", { type: "button", title: `Claude gets: ${entry.offer}`, disabled: !!entry.offered,
+      onclick: e => { entry.offered = true; e.currentTarget.disabled = true; box.ask(entry.question, { masked: true }); } },
+    privacy === "amounts" ? "✦ Ask Claude, identifiers masked" : "✦ Ask Claude, amounts masked"), h("div", { class: "as" }, entry.offer))];
+}
+function chatEvent(ev, entry, box) {
+  if (ev.note) (entry.notes ||= []).push(ev.note);
+  if (ev.offer) entry.offer = ev.offer;
+  if (ev.answering) {
+    const a = ev.answering;
+    Object.assign(entry, { local: a.local, by: a.label }, a.sent !== undefined ? { sent: a.sent } : {});
+    entry.stats = { ...entry.stats, model: a.model };
+    box.setWhere(`Answering: ${a.label}`);
   }
-  if (list) out.push(`</${list}>`);
-  return out.join("");
 }
-function hello() {
-  const spark = h("div", { class: "spark tk-off" }); spark.innerHTML = SPARK;
-  return h("div", { class: "hello" }, spark, tuck("hello", 104), h("div", { class: "lead" }, "Ask about your return"),
-    h("div", { class: "tk-only" }, "Hi, I'm Tuck, the squirrel for your paperwork."),
-    h("div", {}, "Tax rules, forms, what a document is for."),
-    h("div", { class: "ask" }, SUGGESTED.map(q => h("button", { type: "button", onclick: () => ask(q) }, q))));
-}
-function scroll() { const log = $("log"); log.scrollTop = log.scrollHeight; }
-function reset() { if (busy) busy.abort(); history.length = 0; $("log").replaceChildren(hello()); $("who").textContent = "Tax rules, forms, what a document is for"; }
+ChatDock.dock({
+  names: { mascot: "Tuck", plain: "taxtrace" }, storageKey: "taxtrace-chat-",
+  face: (mood, size) => Object.assign(h("span", { class: "tk", style: `width:${Math.round(size * .86)}px` }),
+    { innerHTML: tuckSvg(CHAT_MOODS[mood] || "hello", true) }),
+  greetArt: () => tuck("hello", 104),
+  hello: () => {
+    if (chatSub) chatSub.textContent = CHAT_SUB;
+    return { intro: [h("b", {}, "Ask about your return"), h("br"), h("span", { class: "tk-only" }, "Hi, I'm Tuck, the squirrel for your paperwork. "),
+      "Tax rules, forms, what a document is for."], suggestions: SUGGESTED };
+  },
+  where: el => { chatSub = el; el.textContent = CHAT_SUB; },
+  titleTip: () => "Ask about your return: tax rules, forms, what a document is for",
+  tip: chatTip, onEvent: chatEvent, above: chatAbove, meta: chatMeta,
+  placeholder: "Ask a question…", footer: "It reads only the document list and what you type. It can't open files or file anything.",
+  request: ({ messages, extra, signal }) => fetch("/api/chat", { method: "POST", signal,
+    headers: { "X-Taxtrace-Token": TOKEN, "Content-Type": "application/json" }, body: chatBody(messages, extra) }),
+});
 
 // which privacy mode the server runs in: "masked" (the default) or "amounts" (money kept, identifiers masked)
 let privacy = "masked";
@@ -2022,73 +1991,7 @@ function showPrivacy(mode) {
   $("how-amounts").hidden = !amounts;
 }
 
-// masked: ask Claude (and the rest of the order) about a question that holds your values, with them masked
-async function ask(question, masked = false) {
-  question = question.trim();
-  if (!question || busy) return;
-  const log = $("log");
-  log.querySelector(".hello")?.remove();
-  history.push({ role: "user", content: question });
-  log.append(h("div", { class: "msg user" }, question));
-  $("input").value = ""; grow();
-  const notes = h("div", { class: "meta left" });
-  const bubble = h("div", { class: "msg bot" }, h("span", { class: "typing" }, h("i"), h("i"), h("i")));
-  const meta = h("div", { class: "meta left" });
-  log.append(notes, bubble, meta); scroll();
-  busy = new AbortController(); $("send").textContent = "Stop";
-  let text = "", offer = null, local = false;
-  try {
-    const r = await fetch("/api/chat", { method: "POST", signal: busy.signal,
-      headers: { "X-Taxtrace-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, masked }) });
-    if (!r.ok) throw new Error((await r.json()).error || r.statusText);
-    const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let nl;
-      while ((nl = buf.indexOf("\n")) >= 0) {
-        const ev = JSON.parse(buf.slice(0, nl)); buf = buf.slice(nl + 1);
-        if (ev.note) notes.append(h("span", { class: "pill warn" }, ev.note));
-        if (ev.offer) offer = ev.offer;
-        if (ev.answering) {
-          const a = ev.answering;
-          local = a.local;
-          $("who").textContent = `Answering: ${a.label}`;
-          meta.append(h("span", { class: "pill " + (a.local ? "mine" : "cloud") }, a.label), h("span", {}, a.model));
-          if (a.sent !== undefined) log.insertBefore(h("details", { class: "sent" }, h("summary", {}, `What ${a.label} was sent`),
-            h("div", {}, a.sent)), notes);
-        }
-        if (ev.text) { text += ev.text; bubble.innerHTML = render(text); scroll(); }
-        if (ev.done) {
-          const s = ev.stats || {};
-          meta.append(h("span", {}, [s.seconds != null ? `${s.seconds}s` : "", s.output_tokens ? `${s.output_tokens} tokens` : ""].filter(Boolean).join(" · ")));
-        }
-        if (ev.error) throw new Error(ev.error);
-      }
-    }
-    history.push({ role: "assistant", content: text });
-    if (!text) bubble.textContent = "(no answer)";
-    if (offer && local) log.append(h("div", { class: "offer" },
-      h("div", { class: "why" }, "The model on this Mac is much smaller than Claude: check its answer against the IRS instructions before acting on it."),
-      h("button", { type: "button", title: `Claude gets: ${offer}`, onclick: e => { e.currentTarget.disabled = true; ask(question, true); } },
-        privacy === "amounts" ? "✦ Ask Claude, identifiers masked" : "✦ Ask Claude, amounts masked"), h("div", { class: "as" }, offer)));
-  } catch (e) {
-    if (e.name === "AbortError") { bubble.innerHTML = render(text || "(stopped)"); if (text) history.push({ role: "assistant", content: text }); }
-    else { bubble.replaceWith(h("div", { class: "msg err" }, e.message)); history.pop(); }
-  } finally { busy = null; $("send").textContent = "Send"; scroll(); }
-}
-
-function grow() { const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
-$("input").addEventListener("input", grow);
-$("input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask($("input").value); } });
-$("form").addEventListener("submit", e => { e.preventDefault(); busy ? busy.abort() : ask($("input").value); });
-$("fab").addEventListener("click", () => { $("pop").hidden = false; $("fab").style.visibility = "hidden"; $("input").focus(); });
-$("close").addEventListener("click", () => { $("pop").hidden = true; $("fab").style.visibility = ""; });
-$("clear").addEventListener("click", reset);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pop").hidden) $("close").click(); });
-reset(); load(); loadTodo(); loadPlan(); route();
+load(); loadTodo(); loadPlan(); route();
 </script>
 </body>
 </html>

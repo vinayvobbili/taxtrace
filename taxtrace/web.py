@@ -32,7 +32,9 @@ MAX_UPLOAD = 200_000_000  # one document (or a portal's zip) sent to /api/import
 # What the page links to besides itself, for the tab and for installing it as an app (see scripts/make_icons.py)
 STATIC = {"icon.svg": "image/svg+xml", "icon-192.png": "image/png", "icon-512.png": "image/png",
           "icon-maskable-512.png": "image/png", "apple-touch-icon.png": "image/png",
-          "manifest.webmanifest": "application/manifest+json"}
+          "manifest.webmanifest": "application/manifest+json",
+          # the chat window, shared with other apps (copied in from chatdock: static/chatdock/chatdock.json says which)
+          "chatdock/chatdock.js": "text/javascript; charset=utf-8", "chatdock/chatdock.css": "text/css; charset=utf-8"}
 
 
 def page(token: str) -> bytes:

@@ -450,5 +450,10 @@ def test_every_screen_shares_the_polish_the_active_tab_and_hover_lift():
 
 
 def test_the_page_loads_nothing_from_the_network():
+    """Its one script and stylesheet besides its own (the chat window, chatdock's) come from this server too."""
+    import re
+
     html = web.page("t0ken").decode()
-    assert "<script src" not in html and "https://" not in html.split("<style>")[1].split("</style>")[0]
+    loaded = re.findall(r'<script src="([^"]*)"', html) + re.findall(r'<link rel="stylesheet" href="([^"]*)"', html)
+    assert loaded == ["/chatdock/chatdock.js", "/chatdock/chatdock.css"]
+    assert "https://" not in html.split("<style>")[1].split("</style>")[0]

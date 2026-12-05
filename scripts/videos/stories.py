@@ -33,7 +33,7 @@ def section(rec, title: str):
 
 def hide_fab(rec) -> None:
     """The chat button floats over the page's bottom-right corner: out of the way where the scene isn't about it."""
-    rec.page.evaluate("document.getElementById('fab').style.visibility = 'hidden'")
+    rec.page.evaluate("document.querySelector('.cd-fab').style.visibility = 'hidden'")
 
 
 def go(rec, view: str, *, quietly: bool = False) -> None:
@@ -244,20 +244,23 @@ def moves(rec, d: Demo) -> None:
 # -- the chat ---------------------------------------------------------------------------------------------------------
 
 def wait_for_answer(rec) -> None:
-    """The chat has finished writing its reply (the button reads Send again)."""
-    rec.page.wait_for_function("document.getElementById('send').textContent === 'Send'", timeout=20000)
+    """The chat has finished writing its reply (the button is Send again, not Stop)."""
+    rec.page.wait_for_function("!document.querySelector('.cd-stop')", timeout=20000)
     rec.hold(0.8)
 
 
+CHAT_INPUT, CHAT_SEND = ".cd-pop textarea", ".cd-pop .cd-send"
+
+
 def ask(rec, question: str) -> None:
-    rec.click("#input", after=0.3)
-    rec.type("#input", question, delay=0.03, after=0.5)
-    rec.click("#send", after=0.4)
+    rec.click(CHAT_INPUT, after=0.3)
+    rec.type(CHAT_INPUT, question, delay=0.03, after=0.5)
+    rec.click(CHAT_SEND, after=0.4)
     wait_for_answer(rec)
 
 
 def open_chat(rec) -> None:
-    rec.click("#fab", after=0.9)
+    rec.click(".cd-fab", after=0.9)
 
 
 def show_sent(rec) -> None:
@@ -273,7 +276,7 @@ def chat_cloud(rec, d: Demo) -> None:
 
 def chat_answered_by(rec, d: Demo) -> None:
     """Who answers, in order, and which of them see masked text."""
-    rec.page.evaluate("document.getElementById('fab').style.visibility = 'hidden'")  # it would sit over the notes
+    hide_fab(rec)  # it would sit over the notes
     rec.scroll_to("#models")
     rec.point_at("#models li >> nth=0")
     rec.hold(0.8)
@@ -284,7 +287,7 @@ def chat_answered_by(rec, d: Demo) -> None:
 def chat_local(rec, d: Demo) -> None:
     """A question with an amount in it: the model on this Mac answers, and the page says why."""
     open_chat(rec)
-    rec.click("#clear", after=0.6)
+    rec.click(".cd-pop [aria-label='Start over']", after=0.6)
     ask(rec, ASK_LOCAL)
     rec.point_at(".pill.warn")
     rec.hold(1.0)

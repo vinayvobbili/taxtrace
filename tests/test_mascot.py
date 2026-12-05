@@ -44,6 +44,9 @@ def test_every_mood_is_a_whole_svg_of_its_own():
     assert "tk-wave" in by["hello"] and "tk-paper" in by["reading"] and "tk-conf" in by["cheer"]
     assert "tk-z" in by["rest"] and "tk-drop" in by["oops"]
     assert "tk-folder" in by["folder"] and "tk-coin" in by["coin"] and "tk-board" in by["clipboard"]
+    # the chat's faces: the head alone, in the mood's look
+    faces = _node(_block(DRAWING), '["hello", "reading", "cheer"].map(m => tuckSvg(m, true))')
+    assert all("tk-tail" not in f and 'viewBox="27 12 66 62"' in f for f in faces) and len(set(faces)) == 3
 
 
 @needs_node
@@ -88,14 +91,17 @@ def test_the_switch_hides_him_and_is_remembered():
     assert 'localStorage.getItem("taxtrace-mascot")' in page and 'localStorage.setItem("taxtrace-mascot"' in page
     assert ':root[data-mascot="off"] :is(.tk, .tk-only) { display: none !important; }' in page
     assert ':root:not([data-mascot="off"]) .tk-off { display: none !important; }' in page
-    # the chat button keeps a plain label without him
-    assert '<span class="tk-off">Ask taxtrace</span><span class="tk-only">Ask Tuck</span>' in page
+    # the chat (chatdock's window) is Ask Tuck, with his face, and keeps a plain label without him: chatdock hides its
+    # mascot parts by the same data-mascot="off"
+    assert 'names: { mascot: "Tuck", plain: "taxtrace" }' in page
+    assert "tuckSvg(CHAT_MOODS[mood] || \"hello\", true)" in page and 'greetArt: () => tuck("hello"' in page
 
 
 def test_he_stays_off_the_printout_and_still_with_reduced_motion():
     page = _page()
     printed = page.split("@media print {")[1].split("\n}\n")[0]
-    assert ".tk," in printed and ".wait" in printed and ".fab" in printed and "display: none !important" in printed
+    assert ".tk," in printed and ".wait" in printed and ".cd-fab, .cd-pop" in printed
+    assert "display: none !important" in printed
     assert ".wait-wrap" in printed and ".skel-card" in printed and ".pagehead.tk-head { padding-right: 0" in printed
     assert "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important;" in page
 

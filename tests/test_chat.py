@@ -340,6 +340,8 @@ def test_the_page_answers_its_own_name_only_and_the_api_wants_the_token(server):
     assert status == 200 and {"192x192", "512x512"} <= {i["sizes"] for i in icons}
     for i in icons:  # every icon the manifest lists is served
         assert request(server, "GET", i["src"], token="")[0] == 200
+    for name in ("chatdock/chatdock.js", "chatdock/chatdock.css"):  # the chat window, linked from the page
+        assert request(server, "GET", f"/{name}", token="")[0] == 200 and f'"/{name}"' in html
     assert request(server, "GET", "/api/status", token="wrong")[0] == 403
 
 
