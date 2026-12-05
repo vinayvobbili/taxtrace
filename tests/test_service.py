@@ -49,13 +49,26 @@ def test_install_writes_a_login_item_for_this_workspace(launchd, tmp_path, capsy
     assert SECRET.encode() not in raw and b"ANTHROPIC_API_KEY" not in raw
     assert [c[0] for c in launchd] == ["bootout", "print", "bootstrap"]
     assert service.status() == {"installed": True, "running": True, "pid": 4242, "log": str(service.log_path()),
-                                "url": "http://taxtrace.localhost:8800/"}
+                                "url": "http://taxtrace.localhost:8800/", "privacy": "masked"}
     cli.main(["service", "status"])
     assert "running (pid 4242)" in capsys.readouterr().out
     assert cli.main(["service", "uninstall"]) == 0
     assert not service.plist_path().exists() and "Removed" in capsys.readouterr().out
     cli.main(["service", "status"])
     assert "Not installed" in capsys.readouterr().out
+
+
+def test_install_passes_the_amounts_mode_on_and_says_so(launchd, capsys):
+    assert cli.main(["service", "install", "--privacy", "amounts"]) == 0
+    assert "Cloud models see: amounts, identifiers masked" in capsys.readouterr().out
+    args = plistlib.loads(service.plist_path().read_bytes())["ProgramArguments"]
+    assert args[-4:] == ["--keychain", "anthropic", "--privacy", "amounts"]
+    assert args[args.index("--models") + 1] == "claude,agy,local"
+    assert service.status()["privacy"] == "amounts"
+    cli.main(["service", "status"])
+    assert "Cloud models see: amounts" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        cli.main(["service", "install", "--privacy", "everything"])
 
 
 def test_the_path_finds_agy_homebrew_and_the_install_shells_tools(launchd, tmp_path):

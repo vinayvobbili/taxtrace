@@ -36,12 +36,15 @@ class ReviewError(ValueError):
     """Something the assistant should be told in words: no such document, nothing to read."""
 
 
-def masker() -> Callable[..., str]:
+def masker(amounts: bool = False) -> Callable[..., str]:
     """`mask(line, names=False)`: the line with its values, names and places masked. `names=True` keeps a bare year,
-    for a file name or a folder."""
+    for a file name or a folder. With `amounts` (only the chat's opt-in mode asks for it, never the MCP server),
+    money, rates and ordinary dates are kept and every identifier is masked: `redact.redact_amounts`."""
     terms = workspace.redact_terms()
 
     def mask(line: str, names: bool = False) -> str:
+        if amounts:
+            return redact.redact_amounts(line, terms).text.strip()
         return redact.redact(line, terms, bare_years=names).text.strip()
 
     return mask
@@ -195,34 +198,37 @@ def _saved_year(folder_name: str, year: int | None, command: str) -> tuple[int, 
     return year, json.loads((folder / f"{year}.json").read_text())
 
 
-def _money(mask: Callable[..., str], value: str | None) -> str | None:
-    """A saved amount, masked, its sign too (a loss or a refund is a figure); None stays None."""
-    return None if value is None else mask(f"{abs(Decimal(value)):,.2f}")
+def _money(mask: Callable[..., str], value: str | None, amounts: bool = False) -> str | None:
+    """A saved amount, masked, its sign too (a loss or a refund is a figure); None stays None. With `amounts` the
+    sign is kept, since the amount is."""
+    if value is None:
+        return None
+    return mask(f"{Decimal(value):,.2f}" if amounts else f"{abs(Decimal(value)):,.2f}")
 
 
-def jobchange_list(year: int | None = None) -> dict:
+def jobchange_list(year: int | None = None, amounts: bool = False) -> dict:
     """The saved job-change comparison: dates, paycheck counts, quarters and flags as they are, every amount and the
-    questions masked. The latest year saved when none is given."""
-    mask = masker()
+    questions masked. The latest year saved when none is given. `amounts`: see masker."""
+    mask = masker(amounts)
     saved = _saved_year(workspace.JOBCHANGE, year, "jobchange")
     if saved is None:
         return {"exists": False, "year": year, "cases": [],
                 "message": "No job change saved yet: run `taxtrace jobchange`."}
     year, plan = saved
-    amounts = ("wages", "old_wages", "new_wages", "withheld", "social_security", "social_security_back", "deferred",
+    figures = ("wages", "old_wages", "new_wages", "withheld", "social_security", "social_security_back", "deferred",
                "room", "loan_taxed", "loan_cost", "tax", "balance")
     cases = [{"name": mask(c["name"], names=True), "paychecks": c["paychecks"], "over_limit": c["over_limit"],
-              "quarters_short": c["quarters_short"], **{k: _money(mask, c[k]) for k in amounts}}
+              "quarters_short": c["quarters_short"], **{k: _money(mask, c[k], amounts) for k in figures}}
              for c in plan["cases"]]
     return {"exists": True, "year": year, "leave": plan["leave"], "start": plan["start"],
             "after_year": plan["after_year"], "rollover_deadline": plan["rollover_deadline"], "cases": cases,
             "questions": [mask(q) for q in plan["questions"]]}
 
 
-def sales_list(year: int | None = None) -> dict:
+def sales_list(year: int | None = None, amounts: bool = False) -> dict:
     """The saved stock-sales summary: wash-sale windows with their real dates, the symbol, every amount, the accounts
-    and the questions masked. The latest year saved when none is given."""
-    mask = masker()
+    and the questions masked. The latest year saved when none is given. `amounts`: see masker."""
+    mask = masker(amounts)
     saved = _saved_year(workspace.SALES, year, "sales")
     if saved is None:
         return {"exists": False, "year": year, "windows": [],
@@ -234,15 +240,16 @@ def sales_list(year: int | None = None) -> dict:
                 "bought": [{"day": b["day"], "account": mask(b["account"]), "reinvested": b["reinvested"]}
                            for b in w["bought"]]} for w in t["windows"]]
     return {"exists": True, "year": year, "from_forms": t["from_forms"],
-            "boxes": {b: {k: _money(mask, v) for k, v in row.items()} for b, row in t["boxes"].items()},
-            **{k: _money(mask, t[k]) for k in totals}, "windows": windows,
+            "boxes": {b: {k: _money(mask, v, amounts) for k, v in row.items()} for b, row in t["boxes"].items()},
+            **{k: _money(mask, t[k], amounts) for k in totals}, "windows": windows,
             "questions": [mask(q) for q in t["questions"]]}
 
 
-def moves_list(year: int | None = None) -> dict:
+def moves_list(year: int | None = None, amounts: bool = False) -> dict:
     """The year's saved tax-saving moves in rank order: names, deadlines and done flags as they are, the amounts, the
-    saving and any figure inside the action text masked. The latest year saved when none is given."""
-    mask = masker()
+    saving and any figure inside the action text masked. The latest year saved when none is given. `amounts`: see
+    masker."""
+    mask = masker(amounts)
     saved = _saved_year(workspace.MOVES, year, "moves")
     if saved is None:
         return {"exists": False, "year": year, "moves": [], "message": "No moves saved yet: run `taxtrace moves`."}
@@ -255,9 +262,10 @@ def moves_list(year: int | None = None) -> dict:
             "questions": [mask(q) for q in plan["questions"]]}
 
 
-def todo_list(days: int | None = None) -> dict:
-    """The open to-do items by due date with their text masked; with `days`, only the overdue and those due soon."""
-    mask = masker()
+def todo_list(days: int | None = None, amounts: bool = False) -> dict:
+    """The open to-do items by due date with their text masked; with `days`, only the overdue and those due soon.
+    `amounts`: see masker."""
+    mask = masker(amounts)
     workspace.outside_git(workspace.home())
     on = todo.today()
     items = todo.load(on)

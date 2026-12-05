@@ -334,8 +334,23 @@ def test_status_lists_the_models_in_order_and_the_workspace(server):
     data = json.loads(body)
     assert status == 200
     assert [m["backend"] for m in data["models"]] == ["claude", "agy", "local"]
+    assert data["privacy"] == "masked" and [m["sees"] for m in data["models"]] == ["masked", "masked", "unmasked"]
     assert {f["name"]: f["documents"] for f in data["workspace"]["folders"]} == {
         "2024": ["W-2 Quillfeather.pdf"], "prior-returns": ["2023 Return.pdf"]}
+
+
+def test_the_page_is_told_when_the_amounts_mode_is_on(docs, runners):
+    srv = web.serve(0, open_browser=False, token="t0ken", settings=chat.Settings(privacy="amounts"))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        data = json.loads(request(srv, "GET", "/api/status")[1])
+        assert data["privacy"] == "amounts"
+        assert [m["sees"] for m in data["models"]] == ["amounts, identifiers masked"] * 2 + ["unmasked"]
+        html = request(srv, "GET", "/")[1]
+        assert 'id="how-amounts"' in html and "Amounts mode is on" in html and "showPrivacy(s.privacy)" in html
+    finally:
+        srv.shutdown()
+        srv.server_close()
 
 
 def test_the_chat_streams_one_json_object_per_line(server):

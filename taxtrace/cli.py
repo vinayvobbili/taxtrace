@@ -13,6 +13,8 @@ from pathlib import Path
 
 from . import __version__, importer, redact, text, workspace
 
+PRIVACY_CHOICES = ("masked", "amounts")  # chat.PRIVACY, named here so the parser doesn't import the chat
+
 
 def cmd_redact(args: argparse.Namespace) -> int:
     """Write each document's layout with the values, names and places masked.
@@ -2422,11 +2424,10 @@ def cmd_models(args: argparse.Namespace) -> int:
 
     if (order := _chat_order(args.models)) is None:
         return 2
-    found = chat.status(chat.Settings(order=order, keychain=args.keychain))
+    found = chat.status(chat.Settings(order=order, keychain=args.keychain, privacy=args.privacy))
     for number, m in enumerate(found, 1):
-        sees = "masked" if m["cloud"] else "unmasked"
         state = "ready" if m["ready"] else f"not ready: {m['why']}"
-        print(f"{number} {m['label']} ({sees}, {m['model']}): {state}")
+        print(f"{number} {m['label']} ({m['sees']}, {m['model']}): {state}")
     return 0 if all(m["ready"] for m in found) else 1
 
 
@@ -2436,8 +2437,8 @@ def cmd_ui(args: argparse.Namespace) -> int:
 
     if (order := _chat_order(args.models)) is None:
         return 2
-    server = web.serve(args.port, open_browser=not args.no_open, settings=chat.Settings(order=order,
-                                                                                        keychain=args.keychain))
+    server = web.serve(args.port, open_browser=not args.no_open, settings=chat.Settings(
+        order=order, keychain=args.keychain, privacy=args.privacy))
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -2467,9 +2468,10 @@ def cmd_service(args: argparse.Namespace) -> int:
 
     try:
         if args.action == "install":
-            url = service.install(args.port, args.models, args.keychain)
+            url = service.install(args.port, args.models, args.keychain, args.privacy)
             print(f"taxtrace ui now starts when you log in and restarts if it stops: {url}\n"
-                  f"Workspace: {workspace.home()}. Log: {service.log_path()}. "
+                  f"Workspace: {workspace.home()}. Log: {service.log_path()}. Cloud models see: "
+                  f"{'amounts, identifiers masked' if args.privacy == 'amounts' else 'masked text'}. "
                   "Undo with `taxtrace service uninstall`.")
             from . import chat
 
@@ -2484,7 +2486,7 @@ def cmd_service(args: argparse.Namespace) -> int:
                 print("Not installed. `taxtrace service install` starts taxtrace ui at login.")
             else:
                 state = f"running (pid {s['pid']})" if s["running"] else "installed, not running: see the log"
-                print(f"{state}\n{s['url'] or ''}\nLog: {s['log']}")
+                print(f"{state}\n{s['url'] or ''}\nCloud models see: {s['privacy']}\nLog: {s['log']}")
     except (service.ServiceError, workspace.InsideGitRepo) as err:
         print(f"taxtrace: {err}", file=sys.stderr)
         return 1
@@ -2917,11 +2919,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help="the chat's models, tried in this order (default: claude,agy,local)")
     p.add_argument("--keychain", default="anthropic",
                    help="Keychain item with the Anthropic API key, if ANTHROPIC_API_KEY isn't set (default: anthropic)")
+    p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked",
+                   help="what Claude and agy see: masked (default: every digit and name masked) or amounts (money, "
+                        "rates and ordinary dates kept, with taxtrace's saved figures; SSNs, EINs, account numbers, "
+                        "birth dates and names still masked)")
     p.set_defaults(func=cmd_ui)
     p = sub.add_parser("models", help="which of the chat's models are ready, and why one isn't",
                        description=cmd_models.__doc__)
     p.add_argument("--models", default="claude,agy,local", help="the models to look at, as for `ui`")
     p.add_argument("--keychain", default="anthropic", help="Keychain item with the Anthropic API key, as for `ui`")
+    p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked", help="as for `ui`")
     p.set_defaults(func=cmd_models)
     p = sub.add_parser("mcp", help="run the MCP server (the same as `taxtrace-mcp`): masked workspace views for "
                                    "Claude or another assistant", description=cmd_mcp.__doc__)
@@ -2932,6 +2939,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8766, help="install: port on 127.0.0.1 (default: 8766)")
     p.add_argument("--models", default="claude,agy,local", help="install: the chat's models, as for `ui`")
     p.add_argument("--keychain", default="anthropic", help="install: Keychain item with the Anthropic API key")
+    p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked",
+                   help="install: what Claude and agy see, as for `ui`")
     p.set_defaults(func=cmd_service)
     return ap
 

@@ -14,6 +14,12 @@ listing and every message of the conversation go through the same masking `taxtr
 become #, and names, streets and towns become runs of *. A question that holds one of your values (an amount,
 or a word from redact-terms.txt) isn't sent to them at all: the local model answers it, and the page says why.
 
+`--privacy amounts` (opt-in) lets amounts through: money, rates and ordinary recent dates that
+`redact.redact_amounts` positively recognises reach Claude and agy as they are, with the figures taxtrace saved
+(to-dos, moves, job change, stock sales) masked the same way. Identifiers stay masked: SSNs, EINs, account,
+routing and policy numbers, birth dates, names, places and redact-terms.txt words. A question that still holds
+one (a number that isn't money, or a listed name) goes only to the local model, as before.
+
 The chat reads only what it's given and has no tools: it can't open a document, change a file or file anything.
 """
 
@@ -35,9 +41,13 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import redact, text, workspace
+from . import redact, review, text, workspace
 
 BACKENDS = ("claude", "agy", "local")  # the default order: the strongest model first, this Mac's last
+# What a cloud model may see: "masked" (the default: every digit) or "amounts" (money kept, identifiers masked)
+PRIVACY = ("masked", "amounts")
+MAX_FIGURES = 12000  # characters of saved figures sent with a question in the amounts mode
+MAX_TODO = 60
 LABELS = {"claude": "Claude", "agy": "Antigravity (agy)", "local": "On this Mac"}
 CLOUD = {"claude", "agy"}
 KEYCHAIN = "anthropic"  # the Keychain item (its service name) holding the Anthropic API key
@@ -81,6 +91,11 @@ MASKED = ("Everything below and in the user's messages has been masked on their 
           "stands for a digit and a run of * for a word that could identify someone (a name, a street, a town). "
           "Work with what's left, and never guess what was masked. If a question needs the real values, say "
           "that the model on their Mac can answer it.")
+AMOUNTS = ("Everything below and in the user's messages has been masked on their computer before reaching you, "
+           "except amounts, percentages, tax years and ordinary dates, which are real. Identifiers are masked: # "
+           "stands for a digit (an SSN, an EIN, an account or policy number, a birth date) and a run of * for a word "
+           "that could identify someone (a name, a street, a town, a payer). Work with what's left, and never guess "
+           "what was masked.")
 UNMASKED = "The data below is the user's own and unmasked: it never leaves their computer."
 
 
@@ -99,6 +114,15 @@ class Settings:
     max_turns: int = 24  # the most recent messages sent with each question
     agy_timeout: float = 180.0
     local_timeout: float = 900.0  # a question can wait in the server's line behind other programs
+    privacy: str = "masked"  # one of PRIVACY
+
+    def __post_init__(self):
+        if self.privacy not in PRIVACY:
+            raise ValueError(f"privacy is one of {', '.join(PRIVACY)}, not {self.privacy!r}")
+
+    @property
+    def amounts(self) -> bool:
+        return self.privacy == "amounts"
 
     def model(self, backend: str) -> str:
         return {"claude": self.claude_model, "agy": self.agy_model, "local": "the local model server"}[backend]
@@ -130,15 +154,23 @@ def clean(messages, turns: int = Settings.max_turns) -> list[dict]:
     return out
 
 
-def mask(body: str, terms: list[str]) -> str:
-    """What a cloud model is sent in place of `body`. A year on its own is kept: in a question it's a tax year."""
-    return redact.redact(body, terms, bare_years=True).text
+def _masking(body: str, terms: list[str], amounts: bool) -> redact.Redaction:
+    return redact.redact_amounts(body, terms) if amounts else redact.redact(body, terms, bare_years=True)
 
 
-def private_reason(question: str, terms: list[str]) -> str:
-    """Why `question` stays on this Mac (it holds an amount or a configured name), or "" when masking it loses
-    nothing of yours."""
-    if redact.redact(question, terms, bare_years=True).numbers_masked:
+def mask(body: str, terms: list[str], amounts: bool = False) -> str:
+    """What a cloud model is sent in place of `body`. A year on its own is kept: in a question it's a tax year.
+    With `amounts`, money, rates and ordinary dates are kept too (the opt-in mode)."""
+    return _masking(body, terms, amounts).text
+
+
+def private_reason(question: str, terms: list[str], amounts: bool = False) -> str:
+    """Why `question` stays on this Mac (it holds an amount or a configured name; with `amounts`, a number that
+    isn't money), or "" when masking it loses nothing of yours."""
+    if _masking(question, terms, amounts).numbers_masked:
+        if amounts:
+            return ("Your question has a number in it that isn't an amount (an account number, an ID or a birth "
+                    "date, say), so the model on this Mac answers it.")
         return "Your question has an amount or account number in it, so the model on this Mac answers it."
     if redact.mask_terms(question, terms) != question:
         return "Your question names someone from redact-terms.txt, so the model on this Mac answers it."
@@ -161,9 +193,33 @@ def inventory(terms: list[str], masked: bool) -> str:
     return "\n".join(lines)
 
 
-def system_prompt(context: str, masked: bool, today: date | None = None) -> str:
-    return SYSTEM.format(masking=MASKED if masked else UNMASKED, today=(today or date.today()).isoformat(),
-                         context=context.strip())
+def figures() -> str:
+    """What taxtrace already worked out and saved (the to-dos, the year's moves, the job change and the stock sales),
+    for the amounts mode: review's views, with review's masking switched to keep money and dates and mask the rest.
+    Nothing is read from a document here; an empty string when nothing is saved."""
+    parts = []
+    for title, view in (("To-dos, open, by due date", review.todo_list), ("Tax-saving moves", review.moves_list),
+                        ("Job change", review.jobchange_list), ("Stock sales", review.sales_list)):
+        try:
+            found = view(amounts=True)
+        except (ValueError, KeyError, TypeError, OSError, workspace.InsideGitRepo):  # another version's file: left out
+            continue
+        if found.get("exists"):
+            if "items" in found:
+                found = {**found, "items": found["items"][:MAX_TODO]}
+            parts.append((title, found))
+    if not parts:
+        return ""
+    body = "\n\n".join(f"### {title}\n{json.dumps(data, ensure_ascii=False, separators=(',', ':'))}"
+                       for title, data in parts)
+    if len(body) > MAX_FIGURES:
+        body = body[:MAX_FIGURES] + "\n…(cut short)"
+    return ("## What taxtrace worked out (saved figures; amounts and dates real, identifiers masked)\n" + body)
+
+
+def system_prompt(context: str, masked: bool, today: date | None = None, amounts: bool = False) -> str:
+    masking = (AMOUNTS if amounts else MASKED) if masked else UNMASKED
+    return SYSTEM.format(masking=masking, today=(today or date.today()).isoformat(), context=context.strip())
 
 
 def answer(messages: list[dict], settings: Settings | None = None, masked: bool = False) -> Iterator[str | dict]:
@@ -175,19 +231,25 @@ def answer(messages: list[dict], settings: Settings | None = None, masked: bool 
     model would get it. The local model is far smaller, so the page offers to ask again with `masked`: the
     question then goes down the whole order, its values masked like everything else a cloud model is sent."""
     settings = settings or Settings()
+    amounts = settings.amounts
     terms = workspace.redact_terms()
     question = messages[-1]["content"]
-    why_local = "" if masked else private_reason(question, terms)
+    why_local = "" if masked else private_reason(question, terms, amounts)
     order = ("local",) if why_local else tuple(b for b in settings.order if b in RUNNERS)
     if why_local:
         yield {"note": why_local}
         if any(b in CLOUD for b in settings.order):
-            yield {"offer": mask(question, terms)}
+            yield {"offer": mask(question, terms, amounts)}
+    # The amounts mode adds the saved figures, identifiers masked, for every model: the local one loses nothing by it.
+    # The document list stays fully masked for a cloud model either way: a file name can carry an account number.
+    saved = figures() if amounts else ""
     skipped: list[str] = []
     for backend in order:
         cloud = backend in CLOUD
-        sent = [{"role": m["role"], "content": mask(m["content"], terms)} for m in messages] if cloud else messages
-        system = system_prompt(inventory(terms, masked=cloud), masked=cloud)  # the user's data in it: the list
+        sent = ([{"role": m["role"], "content": mask(m["content"], terms, amounts)} for m in messages] if cloud
+                else messages)
+        context = inventory(terms, masked=cloud) + (f"\n\n{saved}" if saved else "")
+        system = system_prompt(context, masked=cloud, amounts=amounts)
         try:
             pieces = RUNNERS[backend](system, sent, settings)
             first = next(pieces, "")
@@ -388,9 +450,17 @@ def status(settings: Settings | None = None) -> list[dict]:
         elif backend == "local":
             url = settings.server()
             why = local_problem(url) or ("" if local_answering(url) else f"no local model server answers at {url}")
+        cloud = backend in CLOUD
         out.append({"backend": backend, "label": LABELS[backend], "model": settings.model(backend),
-                    "cloud": backend in CLOUD, "ready": not why, "why": why})
+                    "cloud": cloud, "sees": sees(cloud, settings), "ready": not why, "why": why})
     return out
+
+
+def sees(cloud: bool, settings: Settings) -> str:
+    """What a model is shown, in a few words: for `taxtrace models` and the page."""
+    if not cloud:
+        return "unmasked"
+    return "amounts, identifiers masked" if settings.amounts else "masked"
 
 
 def importlib_missing(module: str) -> bool:

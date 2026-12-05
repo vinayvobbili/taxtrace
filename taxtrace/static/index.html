@@ -780,9 +780,9 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
       <a id="tab-budget" href="#budget" data-view="budget"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Budget</a>
     </nav>
     <div class="spacer"></div>
-    <span class="shield" title="Before a question goes to Claude or agy, its amounts become # and names become *. A question with your values in it is answered on this Mac.">
+    <span class="shield" id="shield" title="Before a question goes to Claude or agy, its amounts become # and names become *. A question with your values in it is answered on this Mac.">
       <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-      <span>Cloud models see masked text only</span></span>
+      <span id="shield-text">Cloud models see masked text only</span></span>
     <div class="widths" id="widths" role="group" aria-label="Page width">
       <button type="button" data-w="">Standard</button><button type="button" data-w="wide">Wide</button><button type="button" data-w="full">Full</button>
     </div>
@@ -888,9 +888,15 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
     <aside class="card side">
       <h2 style="margin:0">Who answers the chat</h2>
       <ol class="models" id="models"></ol>
-      <p class="how">The first ready model answers; if it can't, the next one does. <b>Claude and agy</b> get your question and
+      <p class="how" id="how-masked">The first ready model answers; if it can't, the next one does. <b>Claude and agy</b> get your question and
         the document list masked, the way <code>taxtrace redact</code> masks a document. A question with <b>an amount</b> or a name
         from <code>redact-terms.txt</code> goes only to <b>the model on this Mac</b>.</p>
+      <p class="how" id="how-amounts" hidden><b>Amounts mode is on.</b> The first ready model answers; if it can't, the next one does.
+        <b>Claude and agy</b> see your <b>amounts, rates, tax years and ordinary dates</b>, and the figures taxtrace saved (to-dos,
+        moves, job change, stock sales). <b>Identifiers stay masked</b>: SSNs, EINs, account, routing and policy numbers, birth dates,
+        names, addresses and words from <code>redact-terms.txt</code>. The document list stays fully masked. A question with an
+        identifier in it goes only to <b>the model on this Mac</b>. Turn it off with <code>taxtrace service install</code> without
+        <code>--privacy amounts</code>.</p>
     </aside>
   </div>
   </div>
@@ -1208,8 +1214,9 @@ async function load() {
       w.exists ? "Add some on the Import screen, or with " : "Create the workspace on the Import screen, or with ", h("code", {}, "taxtrace import <folder or zip>"), ".",
       h("br"), h("a", { class: "btn go", href: "#import", style: "display:inline-block;margin-top:10px" }, "Import documents"))]));
     $("models").replaceChildren(...s.models.map((m, i) => h("li", { class: m.ready ? "" : "off" }, h("span", { class: "num" }, i + 1),
-      h("div", {}, h("div", { class: "name" }, m.label, h("span", { class: "pill " + (m.cloud ? "cloud" : "mine") }, m.cloud ? "masked" : "unmasked · this Mac")),
+      h("div", {}, h("div", { class: "name" }, m.label, h("span", { class: "pill " + (m.cloud ? "cloud" : "mine") }, m.cloud ? m.sees : "unmasked · this Mac")),
         h("div", { class: "why" }, m.ready ? m.model : m.why)))));
+    showPrivacy(s.privacy);
   } catch (e) {
     done();
     if (folderSkel) $("folders").replaceChildren();
@@ -2002,6 +2009,19 @@ function hello() {
 function scroll() { const log = $("log"); log.scrollTop = log.scrollHeight; }
 function reset() { if (busy) busy.abort(); history.length = 0; $("log").replaceChildren(hello()); $("who").textContent = "Tax rules, forms, what a document is for"; }
 
+// which privacy mode the server runs in: "masked" (the default) or "amounts" (money kept, identifiers masked)
+let privacy = "masked";
+function showPrivacy(mode) {
+  privacy = mode === "amounts" ? "amounts" : "masked";
+  const amounts = privacy === "amounts";
+  $("shield-text").textContent = amounts ? "Amounts mode: cloud models see amounts, never IDs or names" : "Cloud models see masked text only";
+  $("shield").title = amounts
+    ? "Amounts mode is on: Claude and agy see your amounts, rates and ordinary dates; SSNs, EINs, account numbers, birth dates and names become # and *. A question with an identifier in it is answered on this Mac."
+    : "Before a question goes to Claude or agy, its amounts become # and names become *. A question with your values in it is answered on this Mac.";
+  $("how-masked").hidden = amounts;
+  $("how-amounts").hidden = !amounts;
+}
+
 // masked: ask Claude (and the rest of the order) about a question that holds your values, with them masked
 async function ask(question, masked = false) {
   question = question.trim();
@@ -2053,7 +2073,7 @@ async function ask(question, masked = false) {
     if (offer && local) log.append(h("div", { class: "offer" },
       h("div", { class: "why" }, "The model on this Mac is much smaller than Claude: check its answer against the IRS instructions before acting on it."),
       h("button", { type: "button", title: `Claude gets: ${offer}`, onclick: e => { e.currentTarget.disabled = true; ask(question, true); } },
-        "✦ Ask Claude, amounts masked"), h("div", { class: "as" }, offer)));
+        privacy === "amounts" ? "✦ Ask Claude, identifiers masked" : "✦ Ask Claude, amounts masked"), h("div", { class: "as" }, offer)));
   } catch (e) {
     if (e.name === "AbortError") { bubble.innerHTML = render(text || "(stopped)"); if (text) history.push({ role: "assistant", content: text }); }
     else { bubble.replaceWith(h("div", { class: "msg err" }, e.message)); history.pop(); }

@@ -26,6 +26,29 @@ the model on your Mac answers it, and the page says why. Under each question a c
 page shows exactly what it was sent. The chat reads only the document list and what you type: it can't open
 a document, change a file or file anything.
 
+### Amounts mode (opt-in)
+
+Masked text keeps your data safe but makes for vaguer answers. `--privacy amounts` (on `ui`, `models` and
+`service install`) lets your **amounts** through to Claude and agy, and keeps every **identifier** masked:
+
+- Sent as they are: money taxtrace positively recognises (`$12,480`, `$1,234.56`, `-$500`, `($2,000.00)`,
+  `12,480.00`, `523.40`, `$85k`), rates (`22%`), tax years, and dates from recent years that aren't near a word
+  like *born*, *birth*, *DOB* or *age* (`04/15/2026`, `2026-04-15`).
+- Still masked: everything else with a digit. That's an allowlist, so an SSN or ITIN in any spacing
+  (`123-45-6789`, `123 45 6789`, `123456789`), an EIN, account, routing, policy, claim or loan numbers, a card,
+  a phone, a ZIP code, birth dates, and a figure glued to any of them (`4417$1,200`) or right after a word like
+  *account*, *policy no.* or *loan* stays `#`. A 9-digit "amount" stays masked too. Names, streets, towns, emails,
+  payers and the words in `redact-terms.txt` stay `*`, as do month names (April, May and June are names too).
+- The document list stays fully masked: a file name can carry an account number.
+- Added to each question: what taxtrace already worked out and saved, through the same masking: the open to-dos,
+  the year's tax-saving moves, the job-change comparison and the stock-sales summary (the views the MCP server
+  gives, with amounts kept). No document's text is sent.
+- A question that still holds an identifier (a number that isn't money, or a listed name) goes only to the
+  model on your Mac, as in the default mode.
+
+The page says which mode is on, in the header and under "Who answers the chat". Without the option nothing
+changes: the default is fully masked.
+
 ## Screens
 
 The page has a tab for each screen, in the header (and at `#import` and so on in the address): **Overview** (the
@@ -78,8 +101,8 @@ An installed app (the page added to your Dock from the browser) only works while
 To start it at login and restart it if it stops:
 
 ```bash
-taxtrace service install     # same --port, --models and --keychain as `ui`
-taxtrace service status      # running or not, the address, the log
+taxtrace service install     # same --port, --models, --keychain and --privacy as `ui`
+taxtrace service status      # running or not, the address, what cloud models see, the log
 taxtrace service uninstall
 ```
 

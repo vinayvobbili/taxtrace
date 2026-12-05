@@ -47,12 +47,14 @@ def service_path(current: str | None = None) -> str:
     return os.pathsep.join(dict.fromkeys(d for d in dirs if d))
 
 
-def definition(home: Path, port: int, models: str, keychain: str) -> dict:
-    """The launchd job: this Python and taxtrace, the workspace by absolute path, no browser tab."""
+def definition(home: Path, port: int, models: str, keychain: str, privacy: str = "masked") -> dict:
+    """The launchd job: this Python and taxtrace, the workspace by absolute path, no browser tab. `privacy` other
+    than the default ("amounts") is passed on to `taxtrace ui`."""
     return {
         "Label": LABEL,
         "ProgramArguments": [sys.executable, "-m", "taxtrace.cli", "ui", "--no-open", "--port", str(port),
-                             "--models", models, "--keychain", keychain],
+                             "--models", models, "--keychain", keychain,
+                             *(["--privacy", privacy] if privacy != "masked" else [])],
         "RunAtLoad": True,       # at login
         "KeepAlive": True,       # and again if it exits
         "ThrottleInterval": 30,  # not in a tight loop when it can't start (the port is taken)
@@ -87,7 +89,8 @@ def _wait_gone(seconds: float = GONE_WAIT):
         time.sleep(0.2)
 
 
-def install(port: int = PORT, models: str = "claude,agy,local", keychain: str = "anthropic") -> str:
+def install(port: int = PORT, models: str = "claude,agy,local", keychain: str = "anthropic",
+            privacy: str = "masked") -> str:
     """Write and load the agent (replacing one installed before); returns the page's address."""
     _mac()
     home = workspace.outside_git(workspace.home())
@@ -97,7 +100,7 @@ def install(port: int = PORT, models: str = "claude,agy,local", keychain: str = 
     _launchctl("bootout", f"{_domain()}/{LABEL}", check=False)  # an older version, if any
     _wait_gone()
     with path.open("wb") as f:
-        plistlib.dump(definition(home, port, models, keychain), f)
+        plistlib.dump(definition(home, port, models, keychain, privacy), f)
     _launchctl("bootstrap", _domain(), str(path))
     return f"http://{APP_HOST}:{port}/"
 
@@ -116,11 +119,13 @@ def uninstall() -> bool:
 def status() -> dict:
     _mac()
     path = plist_path()
-    info = {"installed": path.exists(), "running": False, "pid": None, "log": str(log_path()), "url": None}
+    info = {"installed": path.exists(), "running": False, "pid": None, "log": str(log_path()), "url": None,
+            "privacy": None}
     if info["installed"]:
         args = plistlib.loads(path.read_bytes()).get("ProgramArguments", [])
         if "--port" in args:
             info["url"] = f"http://{APP_HOST}:{args[args.index('--port') + 1]}/"
+        info["privacy"] = args[args.index("--privacy") + 1] if "--privacy" in args[:-1] else "masked"
     r = _launchctl("print", f"{_domain()}/{LABEL}", check=False)
     # The job's own lines come first; nested sections (sockets, endpoints) have "state = active" of their own.
     state = re.search(r"^\s*state = (\w+)", r.stdout, re.M)

@@ -279,7 +279,8 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
                     return self._json(HTTPStatus.OK, {"results": results})
                 body = json.loads(self.rfile.read(length) or b"{}") if length else {}
                 if method == "GET" and url.path == "/api/status":
-                    return self._json(HTTPStatus.OK, {"models": chat.status(settings), "workspace": overview()})
+                    return self._json(HTTPStatus.OK, {"models": chat.status(settings), "privacy": settings.privacy,
+                                                      "workspace": overview()})
                 if method == "GET" and url.path == "/api/todo":
                     on = todo.today()
                     items = todo.load(on)

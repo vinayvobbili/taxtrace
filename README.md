@@ -11,7 +11,7 @@ taxtrace does not file anything. You point it at a folder of your documents (W-2
 Three rules hold everywhere:
 
 1. **Nothing is guessed.** Every value carries the file, the page and the exact text it was read from, and a check rejects a value whose text is not on that page.
-2. **Your documents never leave your machine.** Reading them is plain code and text recognition, not an AI model; the only model that sees your real values is a local one on your Mac (Apple's MLX, for example). The optional chat can use a cloud model, which only ever sees masked text: digits become `#`, and words outside the IRS's own vocabulary become `*`.
+2. **Your documents never leave your machine.** Reading them is plain code and text recognition, not an AI model; the only model that sees your real values is a local one on your Mac (Apple's MLX, for example). The optional chat can use a cloud model, which by default only ever sees masked text: digits become `#`, and words outside the IRS's own vocabulary become `*`. An opt-in amounts mode (`--privacy amounts`) lets amounts through for better answers while SSNs, account numbers, birth dates and names stay masked.
 3. **Nothing is decided silently.** A receipt that could be a repair or an improvement, a missing 1099, a rate choice: each is a question with the evidence next to it.
 
 ## What the demo shows
@@ -71,7 +71,7 @@ The page has a guide, Tuck: a squirrel in an accountant's green eyeshade. A smal
 - Readers are written for the layouts seen so far: printouts from Drake (a tax preparer's software), common broker and lender forms, and some Indian bank statements. An unfamiliar layout becomes a question, not a guess.
 - The budget reads CSV exports and pipe-separated lists you download yourself: no bank login, no aggregator.
 - macOS is the best-supported system: the Keychain password handling (for locked PDFs), the always-on service and local MLX models are macOS only.
-- Local-only: nothing is sent anywhere unless you turn on the chat's cloud models, and those see masked text. The only other outside lookup is public exchange rates for foreign amounts (a currency and a date, nothing about you). The MCP server (the way an AI assistant such as Claude calls taxtrace's tools) returns masked text only and is read-only.
+- Local-only: nothing is sent anywhere unless you turn on the chat's cloud models, and those see masked text (or, in the opt-in amounts mode, amounts with every identifier masked: see [Chat](https://github.com/vinayvobbili/taxtrace/blob/main/docs/chat.md#amounts-mode-opt-in)). The only other outside lookup is public exchange rates for foreign amounts (a currency and a date, nothing about you). The MCP server (the way an AI assistant such as Claude calls taxtrace's tools) returns masked text only and is read-only.
 
 ## Documentation
 
