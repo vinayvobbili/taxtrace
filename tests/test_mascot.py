@@ -11,7 +11,7 @@ import pytest
 
 from taxtrace import web
 
-MOODS = ["hello", "reading", "cheer", "rest", "oops", "head"]
+MOODS = ["hello", "reading", "cheer", "rest", "oops", "folder", "coin", "clipboard", "head"]
 DRAWING = ("// -- Tuck's drawing", "// -- end of Tuck's drawing")
 LINES = ("// -- Tuck's lines", "// -- end of Tuck's lines")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node isn't installed")
@@ -43,25 +43,43 @@ def test_every_mood_is_a_whole_svg_of_its_own():
     assert "tk-tail" not in by["head"] and "tk-visor" in by["head"]  # the face alone, eyeshade and all
     assert "tk-wave" in by["hello"] and "tk-paper" in by["reading"] and "tk-conf" in by["cheer"]
     assert "tk-z" in by["rest"] and "tk-drop" in by["oops"]
+    assert "tk-folder" in by["folder"] and "tk-coin" in by["coin"] and "tk-board" in by["clipboard"]
 
 
 @needs_node
 def test_the_lines_are_short_each_with_one_key_phrase_and_never_the_same_twice_running():
-    probe = "[TUCK_LINES, TUCK_DONE, Array.from({ length: 300 }, () => nextLine()[2])]"
-    lines, done, picks = _node(_block(LINES), probe)
-    assert len(lines) >= 10 and len(done) >= 4
-    for _icon, color, text in lines:
+    probe = "[TUCK_LINES, TUCK_DONE, TUCK_KINDS, Object.keys(ICONS), Array.from({ length: 400 }, () => nextLine()[3])]"
+    lines, done, kinds, icons, picks = _node(_block(LINES), probe)
+    assert len(lines) >= 16 and len(done) >= 4
+    for kind, ico, color, text in lines:
+        assert kind in kinds and ico in icons, text
         assert text.count("**") == 2 and len(text.replace("**", "")) <= 100, text
-        assert color.startswith("var(--")
+        assert color.startswith("var(--") and "--warn" not in color, text  # clean accents, never the muddy amber
+    assert {kind for kind, *_ in lines} == set(kinds)  # tax tips, money tips and jokes all turn up
+    assert sum(kind == "joke" for kind, *_ in lines) < len(lines) / 3  # mostly tips, a joke now and then
     assert all(a != b for a, b in itertools.pairwise(picks))
     assert len(set(picks)) == len(lines)
 
 
-def test_the_lines_carry_no_amounts_or_names():
+@needs_node
+def test_the_counter_reads_seconds_of_the_last_run_then_still_working():
+    probe = ("[waitCount(6.4, 18), waitCount(18, 18), waitCount(19.2, 18), waitExpected('17.6', 4),"
+             " waitExpected(null, 4), waitExpected('0.3', 4), waitExpected('5000', 4), waitExpected('junk', 4)]")
+    assert _node(_block(LINES), probe) == ["6 / 18 seconds", "18 / 18 seconds", "Still working, 19 s", 18, 4, 4, 4, 4]
+
+
+# Form and account names that are digits, not amounts
+NAMES = ("1099", "1098", "401(k)")
+
+
+def test_the_lines_carry_no_amounts_names_or_years():
     texts = re.findall(r'"([^"]*\*\*[^"]*)"', _block(LINES))
-    assert texts
+    assert len(texts) >= 16
     for text in texts:
-        assert "$" not in text and not re.search(r"\d{3,}", text.replace("1099", "").replace("1098", "")), text
+        bare = text
+        for name in NAMES:
+            bare = bare.replace(name, "")
+        assert "$" not in text and "%" not in text and not re.search(r"\d{3,}", bare), text
 
 
 def test_the_switch_hides_him_and_is_remembered():
@@ -78,6 +96,7 @@ def test_he_stays_off_the_printout_and_still_with_reduced_motion():
     page = _page()
     printed = page.split("@media print {")[1].split("\n}\n")[0]
     assert ".tk," in printed and ".wait" in printed and ".fab" in printed and "display: none !important" in printed
+    assert ".wait-wrap" in printed and ".skel-card" in printed and ".pagehead.tk-head { padding-right: 0" in printed
     assert "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important;" in page
 
 
@@ -90,6 +109,31 @@ def test_the_loading_panel_only_fills_an_empty_spot_and_remembers_how_long_it_to
     page = _page()
     body = page.split("function waiting(")[1].split("\n}\n")[0]
     assert "if (spot.childElementCount) return () => {};" in body
-    assert "taxtrace-wait-" in body and "10000" in body and "Still working" in body
-    for spot in ('waiting($("folders")', 'waiting($("entry-sections")', 'waiting($("budget-body")'):
+    assert "taxtrace-wait-" in body and "waitExpected(" in body and "waitCount(" in body
+    assert "WAIT_SHOW_MS = 1000, WAIT_ROTATE_MS = 10000" in page
+    # skeletons at once, the panel over them, and both gone when the load ends
+    assert "spot.replaceChildren(wrap, ...placeholders)" in body and 'tuck("reading"' in body
+    assert "wrap.remove();" in body and "for (const p of placeholders) p.remove();" in body
+    for spot in ('waiting($("hero")', 'waiting($("entry-sections")', 'waiting($("budget-body")'):
         assert spot in page
+
+
+def test_the_panel_floats_over_the_skeletons_with_tuck_perched_on_its_top_edge():
+    page = _page()
+    assert ".wait-wrap { grid-column: 1 / -1; position: sticky;" in page and "height: 0;" in page
+    assert ".wait > .tk { position: absolute; right: 34px; bottom: calc(100% - 9px);" in page
+    assert ".wait-wrap.up ~ .skel-card" in page  # the skeletons dim under it
+    assert "var(--grad) border-box" in page.split(".wait {")[1].split("}")[0]  # an accent border all round
+
+
+def test_each_screen_headline_has_its_own_tuck_beside_it():
+    page = _page()
+    poses = re.search(r"const HEAD_POSES = (\{[^}]*\});", page).group(1)
+    assert json.loads(re.sub(r"(\w+):", r'"\1":', poses)) == {
+        "home": "reading", "import": "folder", "entry": "clipboard", "budget": "coin"}
+    assert page.count('<div class="pagehead tk-head">') == 4
+    # his own room at the right, so he never covers the headline, the figures or a table
+    assert ':root:not([data-mascot="off"]) .pagehead.tk-head { padding-right: 104px;' in page
+    assert ".tk-head > .tk { position: absolute; right: 4px;" in page
+    # one Tuck to watch at a time: the headline's fades and holds still while the panel's is up
+    assert ".view:has(.wait) .tk-head > .tk { opacity: .35; }" in page

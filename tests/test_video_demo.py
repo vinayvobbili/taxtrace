@@ -5,6 +5,7 @@ import importlib.util
 import json
 import re
 import sys
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -108,6 +109,32 @@ def test_the_to_do_items_mention_the_entry_sheets_sections(household):
         sheet = web.entry_screen(2026)
     linked = {s["title"].split(" (")[0]: [t["title"] for t in s["todo"]] for s in sheet["sections"] if s["todo"]}
     assert "Stock and property sales" in linked and "Payments" in linked
+
+
+def test_held_keeps_a_load_waiting_until_released_then_puts_it_back(demo, tmp_path: Path):
+    from taxtrace import web
+
+    before = web.overview
+    answered = threading.Event()
+    with demo.workspace_at(tmp_path / "TaxData"), demo.held("overview") as gate:
+        assert web.overview is not before and web.overview.__name__ == "overview"
+        worker = threading.Thread(target=lambda: (web.overview(), answered.set()), daemon=True)
+        worker.start()
+        assert not answered.wait(0.3)  # held
+        gate.set()
+        assert answered.wait(10)
+    worker.join(10)
+    assert web.overview is before
+
+
+def test_held_holds_every_slow_screen_by_default_and_lets_go_on_leaving(demo):
+    from taxtrace import web
+
+    before = {name: getattr(web, name) for name in demo.HELD}
+    with demo.held() as gate:
+        assert all(getattr(web, name) is not load for name, load in before.items())
+    assert gate.is_set()
+    assert all(getattr(web, name) is load for name, load in before.items())
 
 
 def test_what_the_commands_print_never_holds_an_amount_or_a_name(household):

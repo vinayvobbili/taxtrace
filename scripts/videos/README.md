@@ -28,7 +28,11 @@ scripts/videos/make-videos           # record and render every video (Kokoro nar
 scripts/videos/make-videos taxtrace-demo taxtrace-04-ask-the-chat    # just those
 python scripts/videos/publish.py     # re-encode them into site/, with captions, narration, posters and og.jpg
 python scripts/videos/demo.py        # just the household: print what the real commands say about it
+python scripts/videos/mascot_shots.py OUT   # screenshots of Tuck: the loading panel (its load held) and each headline
 ```
+
+`demo.held()` keeps the served page's loads (the Overview, Entry sheet and Budget) waiting until its event is set, so
+a scene or a screenshot can show the loading panel; `taxtrace ui` itself never waits.
 
 Output goes to `scripts/videos/out/NAME/` (git ignores it): `clips/`, `NAME.mp4`, its poster, `NAME.vtt` and `NAME.txt`.
 Music: `slidecast compose -o scripts/videos/out` writes the bed and stings that `build.py` reads by default; without
@@ -36,7 +40,8 @@ them the videos have the voice only.
 
 | File | What it holds |
 |---|---|
-| `demo.py` | The household: documents drawn with real print positions, imported, read and summed up by the real commands, and a second batch for the Import screen's file picker |
+| `demo.py` | The household: documents drawn with real print positions, imported, read and summed up by the real commands, and a second batch for the Import screen's file picker; `held()`, which keeps the page's loads waiting |
+| `mascot_shots.py` | Screenshots of Tuck on the household: the loading panel in light, dark and narrow, and each screen's headline |
 | `stories.py` | The tour, every scene's narration and mouse actions (`Scene`), and the page helpers |
 | `tutorials.py` | The four tutorials |
 | `cards.py` | The title card (silent 3 s, and the closing card) and the animated problem scene |

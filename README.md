@@ -61,7 +61,7 @@ taxtrace --help                                 # every command
 
 Start by putting your documents in a workspace folder, one subfolder per tax year (`~/TaxData/2026`, or under `$TAXTRACE_HOME`): `import` does that for a preparer's export, or copy the files in yourself. taxtrace refuses to place the workspace inside a git repository.
 
-The page has a guide, Tuck: a squirrel in an accountant's green eyeshade who turns up in empty states, while a screen loads (with a progress bar and a tax joke or two) and when a to-do is ticked off. The squirrel button in the header hides him, and the browser remembers it; he never prints.
+The page has a guide, Tuck: a squirrel in an accountant's green eyeshade. A small Tuck sits beside each screen's headline, in a pose for that screen (reading on the Overview, carrying a folder on Import, ticking a clipboard on the Entry sheet, holding a coin on Budget), in his own space so he never covers a figure or a table. He turns up in empty states and when a to-do is ticked off, and while a screen loads: skeleton cards show its layout at once, and past a second a panel floats over them with Tuck perched on its top edge, a rotating tax tip, money tip or joke (a new one every 10 seconds), a progress bar and the seconds against the last load's time. The squirrel button in the header hides him, and the browser remembers it; he stays still with reduced motion, and never prints.
 
 ## Limits
 

@@ -13,12 +13,14 @@ invented.
 from __future__ import annotations
 
 import contextlib
+import functools
 import io
 import json
 import os
 import shutil
 import sys
 import tempfile
+import threading
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -203,6 +205,37 @@ def workspace_at(home: Path) -> Iterator[None]:
             os.environ.pop("TAXTRACE_HOME", None)
         else:
             os.environ["TAXTRACE_HOME"] = before
+
+
+HELD = ("overview", "entry_screen", "budget_screen")  # what the page's slow screens load: the Overview, Entry, Budget
+
+
+@contextlib.contextmanager
+def held(*names: str, timeout: float = 120.0) -> Iterator[threading.Event]:
+    """Hold the served page's loads, to film or screenshot its loading panel: while the block runs, each of
+    taxtrace.web's `names` (default: every one in HELD) waits for the event it yields to be set, or for `timeout`
+    seconds, before it answers. Leaving the block sets the event and puts the functions back. Only the demo does this;
+    `taxtrace ui` itself never waits."""
+    from taxtrace import web
+
+    gate = threading.Event()
+    saved = {name: getattr(web, name) for name in names or HELD}
+
+    def hold(load):
+        @functools.wraps(load)
+        def waits(*args, **kwargs):
+            gate.wait(timeout)
+            return load(*args, **kwargs)
+        return waits
+
+    for name, load in saved.items():
+        setattr(web, name, hold(load))
+    try:
+        yield gate
+    finally:
+        gate.set()
+        for name, load in saved.items():
+            setattr(web, name, load)
 
 
 def command(run: Run, *argv: str, key: str = "") -> str:

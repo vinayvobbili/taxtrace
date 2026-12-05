@@ -607,8 +607,8 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 /* Tuck, the mascot (tuck() in the script): a squirrel who files things. He shows up only where nothing else is
    (empty states, the loading panel, a finished to-do, the chat), never over figures or tables. The squirrel button in
    the header hides him (data-mascot="off", kept in this browser); the plain labels show then. */
-.tk{ display: inline-block; flex: none; line-height: 0; }
-.tksvg { display: block; width: 100%; height: auto; overflow: visible; }
+.tk { display: inline-block; flex: none; line-height: 0; }
+.tk svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tk-fur { fill: var(--tk-fur); stroke: var(--tk-line); stroke-width: 2; stroke-linejoin: round; }
 .tk-dark { fill: var(--tk-dark); stroke: var(--tk-line); stroke-width: 2; }
 .tk-cream { fill: var(--tk-cream); }
@@ -633,6 +633,9 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 .tk-drop { fill: #7dd3fc; stroke: #0284c7; stroke-width: 1; }
 .tk-conf .c1 { fill: var(--accent); } .tk-conf .c2 { fill: var(--accent-2); } .tk-conf .c3 { fill: var(--warn); } .tk-conf .c4 { fill: #ec4899; }
 .tk-coin { fill: #fbbf24; stroke: #b45309; stroke-width: 1.6; } .tk-coin-s { fill: #92400e; font: 900 11px system-ui, sans-serif; }
+.tk-coin-big { font-size: 16px; } .tk-coin-rim { fill: none; stroke: #f59e0b; stroke-width: 1.4; }
+.tk-folder { fill: #fcd34d; stroke: var(--tk-line); stroke-width: 1.4; stroke-linejoin: round; } .tk-folder-back { fill: #f59e0b; stroke: var(--tk-line); stroke-width: 1.4; stroke-linejoin: round; }
+.tk-board { fill: #a16207; stroke: var(--tk-line); stroke-width: 1.4; } .tk-clip { fill: #94a3b8; stroke: var(--tk-line); stroke-width: 1.2; }
 /* gentle motion: a breath, a tail swish, a blink; a wave, reading along, a hop, a doze. Off with reduced motion. */
 .tk-me { animation: tk-breathe 3.8s ease-in-out infinite; transform-box: view-box; transform-origin: 56px 112px; }
 .tk-tail { animation: tk-swish 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 70px 100px; }
@@ -658,50 +661,86 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 .fab .tk-head { width: 30px; margin: -7px 0 -7px -5px; }
 .fab .tk-head svg, .spark.tk-only svg { width: 100%; height: auto; display: block; }
 .spark.tk-only { padding: 3px; }
-.hello .tk{ width: 104px; margin: 0 auto 8px; }
+.hello .tk { width: 104px; margin: 0 auto 8px; }
 .theme.tk-switch { position: relative; }
 :root[data-mascot="off"] .tk-switch svg { filter: grayscale(1); opacity: .45; }
 :root[data-mascot="off"] .tk-switch::after { content: ""; position: absolute; width: 24px; height: 2px; border-radius: 1px; background: var(--muted); transform: rotate(-45deg); }
 /* an empty state with Tuck beside its words; without him, the words stand alone */
 .card.tk-empty { display: flex; align-items: center; justify-content: center; gap: 22px; text-align: left; padding: 26px 30px; }
-.tk-empty .tk{ width: 108px; }
+.tk-empty .tk { width: 108px; }
 .tk-empty .t { display: grid; gap: 6px; max-width: 560px; min-width: 0; }
 .tk-empty .t b { color: var(--text); font-size: 16.5px; }
 .tk-empty .t p { margin: 0; }
 .tk-empty .t .tk-only { color: var(--text); }
 .tk-empty .t .btn { justify-self: start; margin-top: 4px; text-decoration: none; }
-.folders > .tk-empty, .folders > .wait { grid-column: 1 / -1; }
+.folders > .tk-empty { grid-column: 1 / -1; }
 :root:not([data-mascot="off"]) .bempty { padding-right: 180px; }
-.bempty > .tk{ position: absolute; right: 34px; top: 26px; width: 118px; }
+.bempty > .tk { position: absolute; right: 34px; top: 26px; width: 118px; }
 .bempty .tk-only { margin: -6px 0 0; color: var(--text); }
 /* a finished to-do: Tuck cheers in the card's own space, then it goes */
 .tk-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 14px;
   background: color-mix(in srgb, var(--good) 12%, var(--panel-solid)); animation: rise .3s cubic-bezier(.2, .7, .2, 1) both; }
-.tk-done .tk{ width: 56px; }
+.tk-done .tk { width: 56px; }
 .tk-done b { color: var(--good); font-size: 15.5px; }
 .tk-banner { display: flex; align-items: center; gap: 16px; padding: 12px 20px; margin-bottom: 16px; border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
-.tk-banner .tk{ width: 58px; }
+.tk-banner .tk { width: 58px; }
 .tk-banner b { color: var(--good); }
-/* the loading panel: Tuck reads along on its top edge, the line he says is what the eye lands on, the bar under it */
-.wait { position: relative; margin: 46px auto 10px; max-width: 620px; padding: 26px 28px 20px; display: grid; gap: 14px;
+/* the loading panel (waiting() in the script): skeleton cards in the spot's own layout at once, then, past a second, a
+   centered card over them that stays in view as the page scrolls (a sticky wrap of no height). Tuck sits on its top
+   edge reading along. Under a quiet title the tip is what the eye lands on: its icon in a soft circle, a small label for
+   its kind, then the words with one key phrase in the tip's accent (the icon and the phrase, nothing else). The bar and
+   the seconds sit under it, quieter. A gradient border, a deep shadow and the dimmed skeletons keep it clear of them. */
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.skel-card { padding: 18px; display: grid; gap: 11px; align-content: start; min-height: 150px; transition: opacity .3s; }
+.skel-card i { display: block; height: 11px; width: 75%; border-radius: 6px;
+  background: linear-gradient(90deg, var(--chip) 30%, color-mix(in srgb, var(--chip) 35%, var(--panel-solid)) 50%, var(--chip) 70%) 0 0 / 300% 100%;
+  animation: skel-shine 1.6s ease-in-out infinite; }
+.skel-card i.t { height: 20px; width: 38%; margin-bottom: 4px; } .skel-card i.s { width: 55%; } .skel-card i.l { width: 90%; }
+.skel-card i.b { height: 30px; width: 42%; margin-top: 8px; border-radius: 10px; }
+.skel-card.tall { min-height: 320px; }
+.skel-card.stat { min-height: 86px; padding: 17px; gap: 9px; border-radius: var(--radius); }
+.skel-card.stat i.t { height: 26px; width: 34%; margin: 0; }
+@keyframes skel-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.wait-wrap { grid-column: 1 / -1; position: sticky; top: 84px; height: 0; z-index: 4; display: flow-root; }
+.wait-wrap.up ~ .skel-card, .wait-wrap.up ~ .skel-grid { opacity: .45; }
+/* a light dim of the rest of the screen while the panel is up (its headline and the spot it sits in stay) */
+.view > :not(.pagehead) { transition: opacity .3s; }
+.view:has(.wait-wrap.up) > :not(.pagehead, :has(.wait-wrap)) { opacity: .5; }
+.wait { position: relative; width: min(540px, 100%); margin: 76px auto 0; padding: 24px 32px 20px; text-align: center; border-radius: var(--radius);
   border: 2px solid transparent; background: linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box, var(--grad) border-box;
-  box-shadow: 0 24px 60px -24px rgba(16, 32, 42, .45); animation: rise .4s cubic-bezier(.2, .7, .2, 1) both; }
-.wait > .tk{ position: absolute; right: 26px; bottom: calc(100% - 22px); width: 86px; }
-.wait .what { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-right: 100px; }
-.tk-say { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.45; min-height: 3em; animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; }
-.tk-say .ico { flex: none; color: var(--c); margin-top: 2px; }
-.tk-say b { color: var(--c); }
-.wait-bar { height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+  box-shadow: 0 30px 70px -26px rgba(8, 16, 22, .55);
+  animation: rise .4s cubic-bezier(.2, .7, .2, 1) both; }
+.wait > .tk { position: absolute; right: 34px; bottom: calc(100% - 9px); width: 84px; }
+.wait .what { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.wait-tip { --c: var(--accent); height: 11.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; }
+.wait-ico { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, var(--panel-solid)); }
+.wait-ico .ico { vertical-align: 0; }
+/* the kind ("Tax tip", "Money tip", "Tuck's joke"): small and neutral; its colon is for screen readers only */
+.wait-kind { position: relative; margin-bottom: -6px; font-size: 11px; line-height: 1.2; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.wait-kind::after { content: ":"; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.wait-text { max-width: 36ch; font-size: 19px; line-height: 1.42; font-weight: 500; color: var(--text); text-wrap: balance; }
+.wait-text b { font-weight: 650; color: var(--c); }
+.wait-ico, .wait-kind, .wait-text { animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+.wait-bar { height: 6px; margin-top: 16px; border-radius: 99px; background: var(--chip); overflow: hidden; }
 .wait-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--grad); transition: width .5s linear; }
 .wait.long .wait-bar i { width: 35% !important; animation: wait-slide 1.4s ease-in-out infinite; }
 @keyframes wait-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
-.wait .secs { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 22ch; }
+.wait .secs { margin-top: 10px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 :root[data-mascot="off"] .wait { margin-top: 20px; }
-:root[data-mascot="off"] .wait .what { padding-right: 0; }
+/* each screen's headline: a small Tuck at its right, in a pose for the screen (reading the overview, carrying a folder
+   in, ticking the entry sheet, holding a coin for the budget). He takes his own room, so nothing goes under him. While
+   the loading panel, with its own Tuck, is up, this one fades and holds still; so too over an empty state with its own. */
+.pagehead.tk-head { position: relative; }
+:root:not([data-mascot="off"]) .pagehead.tk-head { padding-right: 104px; min-height: 66px; }
+.tk-head > .tk { position: absolute; right: 4px; top: -16px; width: 84px; transition: opacity .4s; }
+.view:has(.wait) .tk-head > .tk { opacity: .35; }
+.view:has(.wait, .tk-empty, .bempty) .tk-head > .tk * { animation-play-state: paused; }
 /* print: plain and low ink, no mascot, no buttons floating over the sheet */
 @media print {
   body { background: #fff; color: #000; }
-  header, .fab, .pop, .wait, .tk, .tk-only, .tk-done, .tk-banner { display: none !important; }
+  header, .fab, .pop, .wait, .wait-wrap, .skel-card, .skel-grid, .tk, .tk-only, .tk-done, .tk-banner { display: none !important; }
+  .pagehead.tk-head { padding-right: 0 !important; min-height: 0 !important; }
   .card, .stat { box-shadow: none !important; background: #fff !important; animation: none !important; }
   .stat.lead { color: #000; border: 1px solid #ccc; } .stat.lead .lbl { color: #555; } .stat.lead::after { display: none; }
 }
@@ -753,7 +792,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
 </header>
 <main>
   <div class="view" id="view-import" hidden>
-    <div class="pagehead">
+    <div class="pagehead tk-head">
       <h1>Bring your documents <span class="g">in</span></h1>
       <p class="sub" id="import-where">Pick files or drop a folder. taxtrace shows what it recognises, then files them in your workspace.</p>
     </div>
@@ -784,7 +823,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
   </div>
 
   <div class="view" id="view-entry" hidden>
-    <div class="pagehead">
+    <div class="pagehead tk-head">
       <h1>The entry sheet, <span class="g" id="entry-title">section by section</span></h1>
       <p class="sub" id="entry-where">What the return asks for, in the order its interview asks, each value with the document it came from.</p>
     </div>
@@ -803,7 +842,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
   </div>
 
   <div class="view" id="view-budget" hidden>
-    <div class="pagehead">
+    <div class="pagehead tk-head">
       <h1>Where our money <span class="g">goes</span><span class="demo-note" id="budget-demo-note" hidden>Demo data</span></h1>
       <p class="sub" id="budget-where">Each budget line against what the bank and card exports say was spent.</p>
     </div>
@@ -825,7 +864,7 @@ form.input button { border: 0; border-radius: 13px; background: var(--grad); col
   </div>
 
   <div class="view" id="view-home">
-  <div class="pagehead">
+  <div class="pagehead tk-head">
     <h1>Your return, <span class="g">every number traced</span></h1>
     <p class="sub" id="where">Loading the workspace…</p>
   </div>
@@ -924,13 +963,14 @@ $("widths").addEventListener("click", e => {
 
 // -- Tuck, the mascot: an original squirrel who files things, drawn here in the theme's colours. Moods: hello (waves),
 // reading (a receipt, eyes following the lines), cheer (hops, confetti), rest (dozes on an acorn), oops (a worried look),
-// head (the face alone, for buttons). He goes where nothing else is: empty states, the loading panel, a finished to-do.
+// folder (carries one in), coin (holds a gold coin), clipboard (ticks a list), head (the face alone, for buttons). He goes
+// where nothing else is: empty states, the loading panel, a finished to-do, and each screen's headline, beside it.
 // -- Tuck's drawing (pure: tested on its own)
 function tuckSvg(mood = "hello") {
-  const head = mood === "head";
+  const head = mood === "head", looksDown = mood === "reading" || mood === "clipboard";
   const eyes = mood === "cheer" ? '<path class="tk-stroke" d="M43 47 Q47 41.5 51 47"/><path class="tk-stroke" d="M61 47 Q65 41.5 69 47"/>'
     : mood === "rest" ? '<path class="tk-stroke" d="M43 45.5 Q47 49.5 51 45.5"/><path class="tk-stroke" d="M61 45.5 Q65 49.5 69 45.5"/>'
-    : `<g class="tk-eyes${mood === "reading" ? " tk-read" : ""}">` + (mood === "reading"
+    : `<g class="tk-eyes${looksDown ? " tk-read" : ""}">` + (looksDown
       ? '<ellipse class="tk-ink" cx="47" cy="47.5" rx="4" ry="4.4"/><ellipse class="tk-ink" cx="65" cy="47.5" rx="4" ry="4.4"/>'
         + '<circle class="tk-glint" cx="48.3" cy="46.2" r="1.3"/><circle class="tk-glint" cx="66.3" cy="46.2" r="1.3"/>'
       : '<ellipse class="tk-ink" cx="47" cy="46" rx="4" ry="5"/><ellipse class="tk-ink" cx="65" cy="46" rx="4" ry="5"/>'
@@ -959,7 +999,17 @@ function tuckSvg(mood = "hello") {
     rest: '<ellipse class="tk-nut" cx="56" cy="89" rx="9" ry="10"/><path class="tk-cap" d="M45.5 85 Q56 72 66.5 85 Z"/><path class="tk-stroke" d="M56 75.5 v-3.5"/>'
       + '<circle class="tk-fur" cx="46" cy="88" r="5"/><circle class="tk-fur" cx="66" cy="88" r="5"/>',
     oops: '<ellipse class="tk-fur" cx="38" cy="66" rx="5" ry="7.5" transform="rotate(-20 38 66)"/>'
-      + '<ellipse class="tk-fur" cx="74" cy="66" rx="5" ry="7.5" transform="rotate(20 74 66)"/>' };
+      + '<ellipse class="tk-fur" cx="74" cy="66" rx="5" ry="7.5" transform="rotate(20 74 66)"/>',
+    folder: '<path class="tk-folder-back" d="M37 74 h12 l3 4 h22 v22 h-37 Z"/><rect class="tk-paper" x="42" y="71" width="26" height="14" rx="1"/>'
+      + '<path class="tk-rule" d="M46 76 h18 M46 80.5 h11"/><path class="tk-folder" d="M35.5 81 h40 l-2.5 19 h-35 Z"/>'
+      + '<circle class="tk-fur" cx="38" cy="91" r="5"/><circle class="tk-fur" cx="73" cy="91" r="5"/>',
+    coin: '<circle class="tk-coin" cx="56" cy="85" r="13"/><circle class="tk-coin-rim" cx="56" cy="85" r="9.5"/>'
+      + '<text class="tk-coin-s tk-coin-big" x="56" y="90.6" text-anchor="middle">$</text>'
+      + '<circle class="tk-fur" cx="43" cy="88" r="5"/><circle class="tk-fur" cx="69" cy="88" r="5"/>',
+    clipboard: '<rect class="tk-board" x="41" y="68" width="30" height="34" rx="3"/><rect class="tk-paper" x="44" y="72" width="24" height="27" rx="1"/>'
+      + '<rect class="tk-clip" x="50" y="65.5" width="12" height="6" rx="2"/><path class="tk-tick" d="M47 79 l2 2 3.6 -3.8 M47 87 l2 2 3.6 -3.8"/>'
+      + '<path class="tk-rule" d="M55 79.5 h10 M55 87.5 h10 M47 94.5 h17"/>'
+      + '<circle class="tk-fur" cx="41.5" cy="87" r="5"/><circle class="tk-fur" cx="70.5" cy="87" r="5"/>' };
   const extra = mood === "cheer" ? '<g class="tk-conf"><rect class="c1" x="14" y="28" width="7" height="3.4" rx="1" transform="rotate(-24 17 30)"/>'
       + '<circle class="c2" cx="98" cy="22" r="2.8"/><rect class="c3" x="100" y="76" width="7" height="3.4" rx="1" transform="rotate(30 103 78)"/>'
       + '<circle class="c4" cx="16" cy="76" r="2.6"/><path class="c3" d="M24 12 l1.8 3.8 4 .8 -4 .8 -1.8 3.8 -1.8 -3.8 -4 -.8 4 -.8 z"/>'
@@ -986,28 +1036,41 @@ function setMascot(on) {
   b.ariaLabel = on ? "Hide Tuck, the squirrel" : "Show Tuck, the squirrel";
 }
 for (const id of ["mascot", "fab-head", "pop-head"]) $(id).innerHTML = tuckSvg("head");
+// each screen's headline gets a small Tuck at its right, in the screen's pose
+const HEAD_POSES = { home: "reading", import: "folder", entry: "clipboard", budget: "coin" };
+for (const [view, mood] of Object.entries(HEAD_POSES)) $("view-" + view).querySelector(".pagehead").append(tuck(mood, 84));
 try { setMascot(localStorage.getItem("taxtrace-mascot") !== "off"); } catch { setMascot(true); }
 $("mascot").addEventListener("click", () => {
   setMascot(!mascotOn());
   try { localStorage.setItem("taxtrace-mascot", mascotOn() ? "on" : "off"); } catch { /* fine */ }
 });
 // -- Tuck's lines (pure: tested on their own)
-// What Tuck says while the page waits: short, made up, about taxes and money. [icon, accent, line with its **key phrase**]
+// What Tuck says while the page waits: US tax tips and money tips that hold every year (no year's limits or amounts),
+// and a joke now and then. [kind, icon, accent, words with one **key phrase**]
+const TUCK_KINDS = { tax: "Tax tip", money: "Money tip", joke: "Tuck's joke" };
 const TUCK_LINES = [
-  ["acorn", "var(--accent)", "I **squirrel away** every receipt. You never know which one counts!"],
-  ["receipt", "var(--accent-2)", "Every number gets **its page and its quote** — no guessing, not even a little."],
-  ["coin", "var(--warn)", "A penny saved is a penny… **traced to its source**!"],
-  ["calendar", "var(--b-fixed)", "Estimated tax comes **four times a year** — I set acorn alarms for each one."],
-  ["acorn", "var(--good)", "Deductions are like acorns: **bury them where you'll find them** in April."],
-  ["check", "var(--accent)", "Checking the math twice — **once for you, once for the form**."],
-  ["star", "var(--b-discretionary)", "My green eyeshade? **Pure accountant chic.**"],
-  ["coin", "var(--accent-2)", "Interest compounds. So do acorn piles — **patience pays**!"],
-  ["calendar", "var(--good)", "Hold a stock **more than a year** and the gain is long-term. Squirrels are great at waiting."],
-  ["receipt", "var(--warn)", "Sold at a loss? Wait **30 days** before buying it back — the wash-sale rule is watching."],
-  ["star", "var(--accent)", "W-2, 1099, 1098 — I **count forms** the way other squirrels count nuts."],
-  ["check", "var(--b-fixed)", "Tidy folders, calm April. **One year per folder** is my whole secret."],
-  ["acorn", "var(--b-discretionary)", "Keep your records **at least three years**. I keep mine for winter, too."],
-  ["coin", "var(--good)", "Rounding? Never. I **round up documents** instead."],
+  ["tax", "coin", "var(--accent)", "A **credit** cuts your tax dollar for dollar; a deduction only trims the income it's figured on."],
+  ["tax", "calendar", "var(--b-fixed)", "An extension gives you more time **to file**, not more time to pay."],
+  ["tax", "chart", "var(--accent-2)", "Your top bracket's rate falls only on **the last slice** of income, never on all of it."],
+  ["tax", "calendar", "var(--good)", "Hold a stock **more than a year** and its gain is long-term, taxed at lower rates."],
+  ["tax", "receipt", "var(--b-discretionary)", "Sold at a loss? Buy it back **within 30 days**, before or after, and it's a wash sale."],
+  ["tax", "receipt", "var(--b-family)", "Got a form marked **CORRECTED**? It takes the place of the first one."],
+  ["tax", "check", "var(--accent)", "Itemize only when your deductions **beat the standard deduction**."],
+  ["tax", "calendar", "var(--b-fixed)", "Estimated tax is due **four times a year**, not once in April."],
+  ["tax", "folder", "var(--good)", "Keep tax records **at least three years** after you file; some need longer."],
+  ["tax", "receipt", "var(--accent-2)", "Pre-tax 401(k) deferrals are why **W-2 box 1** can be lower than boxes 3 and 5."],
+  ["tax", "shield", "var(--b-family)", "Interest on US Treasuries is taxed federally but **free of state income tax**."],
+  ["money", "coin", "var(--good)", "Pay yourself first: **automate your savings** on payday."],
+  ["money", "shield", "var(--b-fixed)", "An **emergency fund** turns a surprise bill into an errand."],
+  ["money", "chart", "var(--accent)", "HSA money goes in pre-tax, grows untaxed and **comes out tax-free** for medical costs."],
+  ["money", "coin", "var(--b-discretionary)", "A Roth IRA gives no deduction now, but **qualified withdrawals are tax-free**."],
+  ["money", "star", "var(--accent-2)", "Start early and let **compound growth** do the heavy lifting!"],
+  ["joke", "acorn", "var(--b-discretionary)", "I **squirrel away** every receipt. You never know which one counts!"],
+  ["joke", "star", "var(--accent)", "My green eyeshade? **Pure accountant chic.**"],
+  ["joke", "coin", "var(--good)", "A penny saved is a penny… **traced to its source**!"],
+  ["joke", "acorn", "var(--b-family)", "Rounding? Never. I **round up documents** instead."],
+  ["joke", "folder", "var(--b-fixed)", "Tidy folders, calm April. **One year per folder** is my whole secret."],
+  ["joke", "receipt", "var(--accent-2)", "W-2, 1099, 1098 — I **count forms** the way other squirrels count nuts."],
 ];
 const TUCK_DONE = ["Done and dusted!", "Filed and filed away!", "One less acorn to carry!", "Crossed off — happy tail flick!", "Nutty good work!",
   "That's one for the books!"];
@@ -1018,8 +1081,11 @@ const ICONS = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8L16 9.5"/>',
   star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z"/>',
+  chart: '<path d="M3 20h18"/><path d="M6 20v-6M11 20V8M16 20v-9M21 4l-5 4-5-3-5 4"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
 };
-const icon = name => `<svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+const icon = (name, size = 22) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 let tuckLast = -1;
 function nextLine(lines = TUCK_LINES) {  // a random one, never the one just shown
   let i = Math.floor(Math.random() * lines.length);
@@ -1027,8 +1093,28 @@ function nextLine(lines = TUCK_LINES) {  // a random one, never the one just sho
   tuckLast = i;
   return lines[i];
 }
+// The seconds the panel expects: the last run's, kept in this browser, if it's believable; else the screen's guess.
+function waitExpected(saved, guess) {
+  const n = Math.round(Number(saved));
+  return n >= 2 && n <= 900 ? n : guess;
+}
+// The line under the bar: "6 / 18 seconds", then "Still working, 19 s" once past the estimate.
+function waitCount(s, expected) { return s > expected ? `Still working, ${Math.floor(s)} s` : `${Math.floor(s)} / ${expected} seconds`; }
 // -- end of Tuck's lines
-function sayEl([ico, color, text]) { return html("div", { class: "tk-say", style: `--c:${color}` }, icon(ico) + `<span>${inline(text)}</span>`); }
+// A line as the panel shows it: its icon in a soft circle, a small label for its kind, then the words, the key phrase in
+// the line's accent. A screen reader reads "Tax tip: ..." in that order.
+function waitTip([kind, ico, color, text]) {
+  return [html("span", { class: "wait-ico" }, icon(ico, 24)), h("span", { class: "wait-kind" }, TUCK_KINDS[kind]),
+    html("span", { class: "wait-text" }, inline(text))];
+}
+// Skeleton cards: grey stand-ins in the shape of what is on its way: "card" (a folder or budget card), "tall" (an entry
+// sheet section) or "stat" (a figure tile).
+function skelCards(n, shape = "card") {
+  const lines = shape === "stat" ? [h("i", { class: "t" }), h("i", { class: "s" })]
+    : [h("i", { class: "t" }), h("i", { class: "s" }), h("i", { class: "l" }), h("i"), h("i", { class: "s" }),
+      shape === "tall" ? [h("i", { class: "l" }), h("i"), h("i", { class: "s" }), h("i", { class: "l" }), h("i")] : null, h("i", { class: "b" })];
+  return Array.from({ length: n }, () => h("div", { class: `card skel-card ${shape}`, "aria-hidden": "true" }, lines.map(l => l && (Array.isArray(l) ? l.map(x => x.cloneNode()) : l.cloneNode()))));
+}
 const pick = list => list[Math.floor(Math.random() * list.length)];
 // An empty state: Tuck (in a mood) beside a title, his own line (shown only with him) and the plain words.
 function tuckEmpty(mood, title, says, ...body) {
@@ -1036,31 +1122,43 @@ function tuckEmpty(mood, title, says, ...body) {
     says ? h("p", { class: "tk-only" }, says) : null, body.length ? h("p", {}, ...body) : null));
 }
 function oops(message) { return tuckEmpty("oops", "Something went sideways", "Hm, that didn't work. Nothing was changed.", message); }
-// -- the loading panel: a wait past 0.7 s shows Tuck reading along, the seconds against the last run's (kept in this
-// browser; a default the first time), then "still working" past it, and a new line every 10 s. Only into an empty spot:
-// data already on screen stays there while it refreshes. Call the function it returns when the content is in.
-function waiting(spot, key, what, guess = 4) {
+// -- the loading panel: skeleton cards in the spot at once; a wait past a second adds the panel over them, Tuck perched
+// on it, the seconds against the last run's (kept in this browser; the screen's guess the first time), then "still
+// working" past it, and a new line every 10 s (the first at once). Only into an empty spot: data already on screen stays
+// there while it refreshes. Call the function it returns when the content is in (or the load failed): it takes the
+// skeletons and the panel away.
+const WAIT_SHOW_MS = 1000, WAIT_ROTATE_MS = 10000;
+function waiting(spot, key, what, { guess = 4, skel = () => skelCards(6) } = {}) {
   if (spot.childElementCount) return () => {};
   const t0 = Date.now(), store = `taxtrace-wait-${key}`;
-  let expected = guess, panel = null, tick = null, turn = null;
-  try { expected = Number(localStorage.getItem(store)) || guess; } catch { /* fine */ }
+  let expected = guess, tick = null, turn = null;
+  try { expected = waitExpected(localStorage.getItem(store), guess); } catch { /* fine */ }
+  const wrap = h("div", { class: "wait-wrap" }), placeholders = skel();
+  spot.replaceChildren(wrap, ...placeholders);
   const start = setTimeout(() => {
-    const bar = h("i"), secs = h("div", { class: "secs" }), say = h("div", {});
-    panel = h("div", { class: "card wait", role: "status" }, tuck("reading", 86), h("div", { class: "what" }, what), say, h("div", { class: "wait-bar" }, bar), secs);
+    const fill = h("i"), secs = h("div", { class: "secs" }), tip = h("div", { class: "wait-tip" });
+    const bar = h("div", { class: "wait-bar", role: "progressbar", "aria-label": what, "aria-valuemin": "0", "aria-valuemax": String(expected) }, fill);
+    const panel = h("div", { class: "wait", role: "status", "aria-label": what }, tuck("reading", 84), h("p", { class: "what" }, what), tip, bar, secs);
     const step = () => {
       const s = (Date.now() - t0) / 1000;
       panel.classList.toggle("long", s > expected);
-      if (s <= expected) bar.style.width = `${Math.min(s / expected * 100, 96).toFixed(1)}%`;
-      secs.textContent = s > expected ? `Still working, ${Math.floor(s)} s` : `${Math.floor(s)} s of about ${Math.max(1, Math.round(expected))} s`;
+      if (s <= expected) { fill.style.width = `${Math.min(s / expected * 100, 96).toFixed(1)}%`; bar.setAttribute("aria-valuenow", String(Math.floor(s))); }
+      else bar.removeAttribute("aria-valuenow");
+      secs.textContent = waitCount(s, expected);
     };
-    const rotate = () => say.replaceChildren(sayEl(nextLine()));
+    const rotate = () => {  // new nodes, so the change-in plays again for each line
+      const line = nextLine();
+      tip.style.setProperty("--c", line[2]);
+      tip.replaceChildren(...waitTip(line));
+    };
     step(); rotate();
-    tick = setInterval(step, 500); turn = setInterval(rotate, 10000);
-    spot.replaceChildren(panel);
-  }, 700);
+    tick = setInterval(step, 500); turn = setInterval(rotate, WAIT_ROTATE_MS);
+    wrap.append(panel); wrap.classList.add("up");
+  }, WAIT_SHOW_MS);
   return () => {
     clearTimeout(start); clearInterval(tick); clearInterval(turn);
-    panel?.remove();
+    wrap.remove();
+    for (const p of placeholders) p.remove();
     try { localStorage.setItem(store, ((Date.now() - t0) / 1000).toFixed(1)); } catch { /* fine */ }
   };
 }
@@ -1091,7 +1189,10 @@ function folderCard(f, i) {
 }
 function stat(num, lbl, cls = "") { return h("div", { class: "stat " + cls }, h("div", { class: "num" }, num), h("div", { class: "lbl" }, lbl)); }
 async function load() {
-  const done = waiting($("folders"), "status", "Looking through the workspace");
+  // the panel goes over the figure tiles at the top, where the eye is; the folders further down get skeletons of their own
+  const done = waiting($("hero"), "status", "Looking through the workspace", { skel: () => skelCards(4, "stat") });
+  const folderSkel = !$("folders").childElementCount;
+  if (folderSkel) $("folders").replaceChildren(...skelCards(6));
   try {
     const s = await api("/api/status");
     done();
@@ -1109,7 +1210,11 @@ async function load() {
     $("models").replaceChildren(...s.models.map((m, i) => h("li", { class: m.ready ? "" : "off" }, h("span", { class: "num" }, i + 1),
       h("div", {}, h("div", { class: "name" }, m.label, h("span", { class: "pill " + (m.cloud ? "cloud" : "mine") }, m.cloud ? "masked" : "unmasked · this Mac")),
         h("div", { class: "why" }, m.ready ? m.model : m.why)))));
-  } catch (e) { done(); $("where").textContent = `Couldn't load the workspace: ${e.message}`; }
+  } catch (e) {
+    done();
+    if (folderSkel) $("folders").replaceChildren();
+    $("where").textContent = `Couldn't load the workspace: ${e.message}`;
+  }
 }
 
 // -- the to-do list: counts, then cards grouped by when they're due; a checkbox marks one done in todo.md
@@ -1394,7 +1499,7 @@ function renderEntry(d) {
 }
 let entryData = null;
 async function loadEntry(year) {
-  const done = waiting($("entry-sections"), "entry", "Building the entry sheet");
+  const done = waiting($("entry-sections"), "entry", "Building the entry sheet", { skel: () => skelCards(4, "tall") });
   try {
     entryData = await api("/api/entry" + (year ? `?year=${year}` : ""));
     done();
@@ -1843,7 +1948,7 @@ $("budget-sheet").addEventListener("click", () => { if (sheetData) openModal({ t
 $("budget-sheet-demo").addEventListener("click", () => { sheetDemoDiffers = !sheetDemoDiffers; loadSheetCheck(); });
 async function loadBudget() {
   loadSheetCheck();  // not awaited: the badge fills in when it can
-  const done = waiting($("budget-body"), "budget", "Adding up the budget");
+  const done = waiting($("budget-body"), "budget", "Adding up the budget", { skel: () => [h("div", { class: "skel-grid", "aria-hidden": "true" }, skelCards(6))] });
   try { renderBudget(await api("/api/budget?" + budgetQuery()).finally(done)); }
   catch (e) { budgetLoaded = false; $("budget-body").replaceChildren(oops(`Couldn't load the budget: ${e.message}`)); }
 }
