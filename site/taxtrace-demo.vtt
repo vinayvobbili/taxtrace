@@ -1,85 +1,97 @@
 WEBVTT
 
-00:00:03.000 --> 00:00:07.504
-Tax season often starts with a folder of PDFs and a quiet worry.
+00:00:03.000 --> 00:00:07.546
+Your tax software asks for numbers that live in your documents.
 
-00:00:07.504 --> 00:00:10.108
-Which page did that number come from?
+00:00:07.546 --> 00:00:13.031
+Often that means a folder of PDFs, a hunt through the pages for each figure,
 
-00:00:10.108 --> 00:00:11.375
-Is a form missing?
+00:00:13.031 --> 00:00:16.350
+and a chatbot you'd rather not show it all to.
 
-00:00:11.375 --> 00:00:15.175
-And do you really want to hand all of it to a chatbot?
+00:00:16.760 --> 00:00:18.242
+Meet taxtrace.
 
-00:00:15.600 --> 00:00:18.225
+00:00:18.242 --> 00:00:21.735
 Every number, traced to its page.
 
-00:00:18.640 --> 00:00:22.409
-This is taxtrace, running in your browser, on your own Mac.
+00:00:22.160 --> 00:00:26.687
+This is taxtrace, open in your browser, on your own computer.
 
-00:00:22.409 --> 00:00:26.243
-At the top, what your workspace holds, then your to-do list,
+00:00:26.687 --> 00:00:29.507
+At the top, what your workspace holds.
 
-00:00:26.243 --> 00:00:30.715
-and the year's tax-saving moves, ranked by the dollars each one saves.
+00:00:29.507 --> 00:00:33.514
+Then your to-do list, and the year's tax-saving moves,
 
-00:00:32.800 --> 00:00:35.421
-When your preparer sends more documents,
+00:00:33.514 --> 00:00:36.260
+ranked by the dollars each one saves.
 
-00:00:35.421 --> 00:00:38.107
-open the Import tab and choose the files.
+00:00:36.560 --> 00:00:41.827
+When new tax documents arrive, open the Import tab and choose the files.
 
-00:00:38.107 --> 00:00:43.283
-taxtrace shows what it makes of each one: its form, its tax year and its owner.
+00:00:41.827 --> 00:00:45.558
+taxtrace shows what it makes of each one: the form,
 
-00:00:43.283 --> 00:00:46.625
+00:00:45.558 --> 00:00:47.679
+the tax year and whose it is.
+
+00:00:47.679 --> 00:00:51.410
 A passport, or a copy you already have, is skipped.
 
-00:00:49.000 --> 00:00:50.724
+00:00:52.800 --> 00:00:54.754
 One button files the rest.
 
-00:00:50.724 --> 00:00:55.035
-The page then lists your documents by folder, sorted by tax year,
+00:00:54.754 --> 00:01:00.165
+The Overview then lists your documents by folder, one for each tax year,
 
-00:00:55.035 --> 00:01:00.075
-each tagged with the form it holds, and none of them has left your computer.
+00:01:00.165 --> 00:01:02.795
+each tagged with the form it holds.
 
-00:01:04.720 --> 00:01:08.709
+00:01:02.795 --> 00:01:05.350
+None of them leaves your computer.
+
+00:01:08.400 --> 00:01:12.804
 Then the entry sheet: everything your tax software will ask,
 
-00:01:08.709 --> 00:01:10.105
+00:01:12.804 --> 00:01:14.346
 in the order it asks.
 
-00:01:10.105 --> 00:01:14.161
-Each value shows whether it is ready, an estimate or missing,
+00:01:14.346 --> 00:01:18.163
+Each value names the document and page it came from.
 
-00:01:14.161 --> 00:01:17.020
-and the document and page it was read from.
+00:01:18.163 --> 00:01:23.375
+Choose Estimates and missing, and only the rows that need you are left.
 
-00:01:19.000 --> 00:01:23.607
-Switch to estimates and missing, and only the rows that need you are left.
+00:01:24.800 --> 00:01:29.855
+For questions about tax rules and forms, click Tuck to open the chat.
 
-00:01:23.607 --> 00:01:26.969
-Each section links to the to-do items that mention it,
+00:01:29.855 --> 00:01:33.811
+Before a question goes to an online model like Claude,
 
-00:01:26.969 --> 00:01:28.650
-so nothing waits unnoticed.
+00:01:33.811 --> 00:01:39.525
+names and towns become stars, and the page shows exactly what Claude was sent.
 
-00:01:31.520 --> 00:01:35.359
-Last, the chat, for questions about tax rules and forms.
+00:01:43.240 --> 00:01:46.895
+A question with an amount in it stays on your computer:
 
-00:01:35.359 --> 00:01:37.964
-Before anything goes to a cloud model,
+00:01:46.895 --> 00:01:51.015
+a model running right there answers it, and the page says why.
 
-00:01:37.964 --> 00:01:42.009
-digits become pound signs and names and towns become stars,
+00:01:53.760 --> 00:01:59.121
+And the Budget tab sets each spending line against what your bank and card
 
-00:01:42.009 --> 00:01:44.820
-and the page shows exactly what was sent.
+00:01:59.121 --> 00:02:00.715
+exports say was spent.
 
-00:01:45.880 --> 00:01:49.661
-And a question with an amount in it never leaves your Mac.
+00:02:00.715 --> 00:02:04.410
+Here it is with its demo data, a made-up household.
 
-00:01:49.661 --> 00:01:52.855
-The model here answers it, and the page says why.
+00:02:08.040 --> 00:02:12.192
+To get taxtrace, ask Claude Code to install it for you,
+
+00:02:12.192 --> 00:02:15.741
+or follow the install guide on its GitHub page.
+
+00:02:15.741 --> 00:02:19.365
+Next, a closer look at importing your documents.
