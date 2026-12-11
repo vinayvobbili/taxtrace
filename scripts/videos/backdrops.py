@@ -111,7 +111,7 @@ STUDY = Backdrop(
 @keyframes twinkle { 50% { transform: scale(1.6); opacity: .4; } }""")
 
 BACKDROPS = {b.name: b for b in (NIGHT, SUNRISE, LAGOON, STUDY)}
-DEFAULT = "night"  # until the user picks one of the others
+DEFAULT = "lagoon"  # the user's pick (12/11), over the old near-black "night"
 
 MOTION = """
 .bd { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }  /* above the body's
