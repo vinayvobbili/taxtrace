@@ -556,7 +556,7 @@ def test_the_demo_ignores_the_workspace(folder, capsys):
 
 
 def test_the_page_has_the_badge_and_its_three_states():
-    page = (Path(web.__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
+    page = web.page("t0ken").decode()
     for text in ('id="budget-sheet"', "Sheet in sync", "Sheet differs:", "Sheet check unavailable", "/api/budget/sheet",
                  "Sheet export read"):
         assert text in page

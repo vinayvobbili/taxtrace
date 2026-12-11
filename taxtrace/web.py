@@ -37,8 +37,20 @@ STATIC = {"icon.svg": "image/svg+xml", "icon-192.png": "image/png", "icon-512.pn
           "chatdock/chatdock.js": "text/javascript; charset=utf-8", "chatdock/chatdock.css": "text/css; charset=utf-8"}
 
 
+# The page is one file in the browser, kept as small parts here: index.html names each part of its style and script on a
+# line of its own (`/* include: page/look.css */`, `// include: page/tuck.js`), and each is put in its place, in order.
+INCLUDE = re.compile(r"^[ \t]*(?:/\*|//) include: (page/[\w.-]+\.(?:css|js))(?: \*/)?[ \t]*$", re.M)
+
+
+def assemble(html: str, read) -> str:
+    """`html` with every include line replaced by the text `read(name)` gives for its part."""
+    return INCLUDE.sub(lambda m: read(m.group(1)).rstrip("\n"), html)
+
+
 def page(token: str) -> bytes:
-    html = resources.files("taxtrace").joinpath("static/index.html").read_text(encoding="utf-8")
+    static = resources.files("taxtrace").joinpath("static")
+    html = assemble(static.joinpath("index.html").read_text(encoding="utf-8"),
+                    lambda name: static.joinpath(name).read_text(encoding="utf-8"))
     return html.replace("__TAXTRACE_TOKEN__", token).replace("__TAXTRACE_VERSION__", __version__).encode()
 
 
