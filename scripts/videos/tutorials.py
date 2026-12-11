@@ -50,8 +50,8 @@ ENTRY = Video(
     name="taxtrace-02-entry-sheet",
     subtitle="Step 2: the entry sheet, and where each value came from",
     problem_art=[("interview", "Question 14"), ("paper_hunt", "Paper hunt")],
-    problem_say=("Tax software walks you through its questions one at a time. For each one, you hunt through your "
-                 "papers for the figure it wants."),
+    problem_say=("Your tax software walks you through its questions one at a time. For each one, you hunt through "
+                 "your papers for the figure it wants."),  # opening on "Tax software", the voice says "Tac"
     problem_cues=("its questions", "you hunt"),
     scenes=[
         Scene("Open the Entry sheet tab. It lists everything your tax software will ask, in its order. At the top: "
@@ -97,8 +97,8 @@ CHAT = Video(
                  "of private details, and a chatbot online would see them all."),
     problem_cues=("raise questions", "private details", "a chatbot online"),
     scenes=[
-        Scene("Click Tuck in the corner to open the chat, and ask about a rule or a form. Claude, an online model, "
-              "answers. Above the answer is what Claude was sent: the town and the employer became stars.",
+        Scene("Click Tuck in the corner to open the chat, and ask about a rule or a form. An online AI model called "
+              "Claude answers. Above the answer is what Claude was sent: the town and the employer became stars.",
               chat_cloud, name="ask"),
         Scene("The Overview shows who answers, in order: Claude first, then Google's Antigravity if you have it, then "
               "a model on your own computer. Only that last one ever sees your details unmasked, because they never "
