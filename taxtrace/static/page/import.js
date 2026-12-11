@@ -65,8 +65,9 @@ function renderImport() {
   const settled = queue.every(q => q.results || q.error);
   $("import-results").replaceChildren(...cards.map(resultCard));
   $("import-stats").hidden = !cards.length;
-  $("import-stats").replaceChildren(stat(cards.length, "files", "lead"), stat(count("recognised"), "recognised", "s-ok"),
-    stat(count("unrecognised"), "to check", "s-check"), stat(filed || count("skipped"), filed ? "filed" : "skipped", filed ? "s-ok" : "s-skip"));
+  $("import-stats").replaceChildren(stat(cards.length, "files", "lead", "📂"), stat(count("recognised"), "recognised", "s-ok", "✅"),
+    stat(count("unrecognised"), "to check", "s-check", "🔎"),
+    stat(filed || count("skipped"), filed ? "filed" : "skipped", filed ? "s-ok" : "s-skip", filed ? "🗂️" : "⏭️"));
   const fileable = cards.filter(c => c.dest && !c.filed).length;
   $("import-go").disabled = importing || !settled || !fileable;
   $("import-go").textContent = importing ? "Filing…" : fileable ? `File ${fileable} document${fileable > 1 ? "s" : ""}` : filed ? "Filed" : "File them";

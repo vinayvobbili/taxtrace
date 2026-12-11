@@ -92,7 +92,7 @@ function chartsView(d, ytd) {
         { innerHTML: pieSvg([{ value: Math.max(Number(pt.cost_spent) || 0, 0), color: "var(--b-spent)" }, { value: Math.max(Number(pt.net) || 0, 0), color: "var(--b-ok)" }], `${p.name}: net ${money(pt.net)}`) }),
       h("div", { class: "cpie-n" }, "rent ", h("b", {}, money(pt.income_received)), ", costs ", h("b", {}, money(pt.cost_spent)), ", net ", h("b", { class: Number(pt.net) < 0 ? "neg" : "" }, money(pt.net))));
     netPie.querySelector(".cpie-d").append(h("span", {}, money(pt.net)));
-    return h("section", { class: "bsec" }, h("h2", {}, `${p.name} · rental`), h("div", { class: "cpies" }, netPie, ...cards));
+    return h("section", { class: "bsec" }, h("h2", { "data-ico": "🏘️" }, `${p.name} · rental`), h("div", { class: "cpies" }, netPie, ...cards));
   });
   return h("div", { class: "charts" },
     h("div", { class: "card cbar" }, h("div", { class: "mix-top" }, h("b", {}, "Budget against spent, per line"),
@@ -100,7 +100,7 @@ function chartsView(d, ytd) {
       h("div", { class: "key ckey" }, h("span", {}, h("i", { class: "k-bud" }), ytd ? "Budget so far" : "Budget"), h("span", {}, h("i", { class: "k-spent" }), "Spent"),
         h("span", {}, h("i", { class: "k-over" }), "Over the budget"), h("span", {}, h("i", { class: "k-ok" }), "Remaining"),
         GROUP_ORDER.map(g => h("span", { class: `grp-${g}` }, h("i"), d.groups[g].label)))),
-    h("section", { class: "bsec" }, h("h2", {}, `Spending lines${t.over ? ` · ${t.over} over` : ""}`), h("div", { class: "cpies" }, pies)),
+    h("section", { class: "bsec" }, h("h2", { "data-ico": "🧾" }, `Spending lines${t.over ? ` · ${t.over} over` : ""}`), h("div", { class: "cpies" }, pies)),
     props);
 }
 const btip = Object.assign(document.createElement("div"), { className: "btip", hidden: true });  // the charts' hover tooltip
@@ -139,16 +139,16 @@ function renderBudget(d) {
     + (d.rows ? "" : ". No actuals imported for this period yet: the budget is shown, nothing spent.")
     + (!ytd && budgetView !== d.view && !budgetView ? ` Nothing from ${d.year} is imported yet, so this is the latest month.` : "");
   $("budget-stats").replaceChildren(
-    h("div", { class: "stat t-budget" }, h("div", { class: "num" }, money(t.budget)), h("div", { class: "lbl" },
+    h("div", { class: "stat t-budget" }, h("div", { class: "num" }, money(t.budget)), h("div", { class: "lbl" }, si("📊"),
       ytd ? `budget so far · ${money(t.monthly)}/month · ${money(t.yearly)} a year` : `budget for the month · ${money(t.yearly)} a year`)),
-    h("div", { class: "stat t-spent" }, h("div", { class: "num" }, money(t.spent)), h("div", { class: "lbl" },
+    h("div", { class: "stat t-spent" }, h("div", { class: "num" }, money(t.spent)), h("div", { class: "lbl" }, si("💸"),
       ytd ? `spent · avg ${money(t.avg)} a month` : `spent · ${pctText(t.pct)} of the budget`)),
     h("div", { class: "stat t-left" + (t.remaining < 0 ? " neg" : "") }, h("div", { class: "num" }, money(Math.abs(t.remaining))),
-      h("div", { class: "lbl" }, t.remaining < 0 ? "over the budget" : "left to spend")),
-    h("div", { class: "stat t-pace" }, h("div", { class: "num" }, pctText(t.pace)), h("div", { class: "lbl" },
+      h("div", { class: "lbl" }, si("👛"), t.remaining < 0 ? "over the budget" : "left to spend")),
+    h("div", { class: "stat t-pace" }, h("div", { class: "num" }, pctText(t.pace)), h("div", { class: "lbl" }, si("⏱️"),
       t.pace == null ? "pace vs plan" : t.pace > 100 ? "pace vs plan: ahead of it" : "pace vs plan: within it")),
     h("div", { class: "stat t-over" + (t.over ? " bad" : "") }, h("div", { class: "num" }, t.over, h("small", {}, `/ ${d.lines.length}`)),
-      h("div", { class: "lbl" }, `lines over budget${t.near ? ` · ${t.near} near` : ""}`)));
+      h("div", { class: "lbl" }, si("🚩"), `lines over budget${t.near ? ` · ${t.near} near` : ""}`)));
   if (budgetLayout === "charts") { $("budget-body").replaceChildren(chartsView(d, ytd)); return; }
   const spentIn = g => Math.max(Number((d.groups[g] || {}).spent) || 0, 0);
   const total = GROUP_ORDER.reduce((s, g) => s + spentIn(g), 0);
@@ -164,13 +164,13 @@ function renderBudget(d) {
       h("span", {}, `${money(t.spent)} on the lines${t.funds_spent ? `, ${money(t.funds_spent)} from the funds` : ""}`)),
       mix, h("div", { class: "key" }, GROUP_ORDER.map(g => h("span", { class: `grp-${g}` }, h("i"), d.groups[g].label,
         h("em", {}, `${money(d.groups[g].spent)} of ${money(d.groups[g].budget)}`))))),
-    h("section", { class: "bsec" }, h("h2", {}, `Spending lines${t.over ? ` · ${t.over} over` : ""}`),
+    h("section", { class: "bsec" }, h("h2", { "data-ico": "🧾" }, `Spending lines${t.over ? ` · ${t.over} over` : ""}`),
       h("div", { class: "blist", id: "budget-lines" }, budgetLines(lines, ytd))),
-    d.funds.length ? h("section", { class: "bsec" }, h("h2", {}, "Sinking funds"),
+    d.funds.length ? h("section", { class: "bsec" }, h("h2", { "data-ico": "🏦" }, "Sinking funds"),
       h("div", { class: "blines", id: "budget-funds" }, d.funds.map(fundCard))) : [],
-    (d.properties || []).length ? h("section", { class: "bsec", id: "budget-properties" }, h("h2", {}, "Properties"),
+    (d.properties || []).length ? h("section", { class: "bsec", id: "budget-properties" }, h("h2", { "data-ico": "🏘️" }, "Properties"),
       h("div", { class: "blist" }, d.properties.map((p, i) => propertyBlock(p, i, ytd)))) : [],
-    h("section", { class: "bsec" }, h("h2", {}, "Not in the lines"), otherCards(d.other)));
+    h("section", { class: "bsec" }, h("h2", { "data-ico": "📎" }, "Not in the lines"), otherCards(d.other)));
 }
 // -- the Sheet badge: does the spreadsheet's copy of the budget (CSV exports, mapped in sheet-map.toml) still match the
 // budget file? Asked apart from the page, never waited for; any trouble reads as "Sheet check unavailable".

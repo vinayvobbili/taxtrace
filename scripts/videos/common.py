@@ -137,11 +137,12 @@ def pretend_models() -> Iterator[None]:
 
 
 @contextmanager
-def demo_running() -> Iterator[Demo]:
+def demo_running(scrollbars: bool = False) -> Iterator[Demo]:
     """The household built in a fresh folder, `taxtrace ui` serving it on a free port, and Chromium ready.
 
     TAXTRACE_HOME is the temporary folder for the whole block, so nothing can read a real workspace. The page shows
-    the workspace as ~/TaxData. The chat answers with canned replies (see pretend_models)."""
+    the workspace as ~/TaxData. The chat answers with canned replies (see pretend_models). scrollbars: Chromium draws
+    the page's scrollbars (headless hides them by default), to look at them in a screenshot."""
     from taxtrace import web
 
     with tempfile.TemporaryDirectory(prefix="taxtrace-video-") as tmp:
@@ -163,7 +164,7 @@ def demo_running() -> Iterator[Demo]:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
                 with sync_playwright() as p:
-                    browser = p.chromium.launch()
+                    browser = p.chromium.launch(ignore_default_args=["--hide-scrollbars"] if scrollbars else None)
                     try:
                         yield Demo(url=server.url, home=home, run=run, browser=browser)
                     finally:

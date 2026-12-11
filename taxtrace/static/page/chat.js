@@ -10,7 +10,7 @@ function chatBody(messages, extra = {}) {
 const SUGGESTED = ["What carries forward from last year's return into this one?",
   "Which documents should I expect for a rental property?",
   "When do I need to file an FBAR, and what goes on it?"];
-const CHAT_SUB = "Tax rules, forms, what a document is for";
+const CHAT_SUB = "Tax rules and forms";  // fits the window's header line whole
 const CHAT_MOODS = { idle: "hello", thinking: "reading", happy: "cheer" };  // Tuck's face for the window's moods
 let chatSub = null;  // the line under the chat's name: what it's for, then who is answering
 function chatTip() {  // the waiting bubble's rotating line, from Tuck's

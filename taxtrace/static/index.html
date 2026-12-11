@@ -22,6 +22,8 @@
 /* include: page/budget.css */
 
 /* include: page/tuck.css */
+
+/* include: page/look.css */
 /* include: page/media.css */
 </style>
 </head>
@@ -43,7 +45,9 @@
       <button type="button" data-w="">Standard</button><button type="button" data-w="wide">Wide</button><button type="button" data-w="full">Full</button>
     </div>
     <button class="theme tk-switch" id="mascot" type="button" aria-pressed="true" title="Tuck, the squirrel" aria-label="Show Tuck, the squirrel"></button>
-    <button class="theme" id="theme" type="button" title="Light or dark" aria-label="Switch light or dark">◐</button>
+    <div class="widths themes" id="themes" role="group" aria-label="Theme">
+      <button type="button" data-t="" title="Theme: System (follows this computer)" aria-label="Theme: System">◐</button><button type="button" data-t="light" title="Theme: Light" aria-label="Theme: Light">☀</button><button type="button" data-t="dark" title="Theme: Dark" aria-label="Theme: Dark">☾</button>
+    </div>
   </div>
 </header>
 <main>
@@ -126,23 +130,23 @@
   </div>
   <div class="hero" id="hero"></div>
   <section class="todo" id="todo" aria-label="To do">
-    <h2>To do</h2>
+    <h2 data-ico="📋">To do</h2>
     <div class="hero todo-stats" id="todo-stats"></div>
     <div id="todo-groups"></div>
   </section>
   <section class="plan" id="plan" aria-label="The year's moves" hidden>
-    <h2 id="plan-title">Moves</h2>
+    <h2 id="plan-title" data-ico="💡">Moves</h2>
     <div class="hero plan-stats" id="plan-stats"></div>
     <div class="tcards" id="plan-moves"></div>
     <div class="tcards" id="plan-facts"></div>
   </section>
   <div class="layout">
     <section>
-      <h2>Documents by folder</h2>
+      <h2 data-ico="🗂️">Documents by folder</h2>
       <div id="folders" class="folders"></div>
     </section>
     <aside class="card side">
-      <h2 style="margin:0">Who answers the chat</h2>
+      <h2 style="margin:0" data-ico="💬">Who answers the chat</h2>
       <ol class="models" id="models"></ol>
       <p class="how" id="how-masked">The first ready model answers; if it can't, the next one does. <b>Claude and agy</b> get your question and
         the document list masked, the way <code>taxtrace redact</code> masks a document. A question with <b>an amount</b> or a name

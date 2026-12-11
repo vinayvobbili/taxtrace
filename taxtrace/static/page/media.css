@@ -3,6 +3,7 @@
   body { background: #fff; color: #000; }
   header, .cd-fab, .cd-pop, .cd-zoom, .wait, .wait-wrap, .skel-card, .skel-grid, .tk, .tk-only, .tk-done, .tk-banner { display: none !important; }
   .pagehead.tk-head { padding-right: 0 !important; min-height: 0 !important; }
+  .pagehead { padding-left: 0; } .pagehead::before { display: none; }
   .card, .stat { box-shadow: none !important; background: #fff !important; animation: none !important; }
   .stat.lead { color: #000; border: 1px solid #ccc; } .stat.lead .lbl { color: #555; } .stat.lead::after { display: none; }
 }
@@ -15,11 +16,14 @@
 @keyframes sheen { to { transform: translateX(100%); } }
 @keyframes blink { 0%, 80%, 100% { opacity: .3; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* a narrower window: the shield keeps its icon (its words are in its tooltip) and the header's controls take a second row
+   rather than run off the edge */
+@media (max-width: 1180px) { .bar { flex-wrap: wrap; row-gap: 10px; } .shield span { display: none; } }
 @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .hero, .todo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bghead { grid-template-columns: auto minmax(0, 1fr); } .bgfig, .bghead .meter, .bgyear, .bgnote { grid-column: 1 / -1; } .bgyear { text-align: left; }
   .nettile { justify-self: start; text-align: left; } }
 @media (max-width: 640px) {
-  .bar { padding: 10px 16px; flex-wrap: wrap; } .shield span, .widths { display: none; } main { padding: 20px 16px 100px; } h1 { font-size: 26px; }
+  .bar { padding: 10px 16px; flex-wrap: wrap; } .shield span, .widths:not(.themes) { display: none; } main { padding: 20px 16px 100px; } h1 { font-size: 26px; }
   .tabs { order: 9; width: 100%; overflow-x: auto; } .tabs a { flex: 1; justify-content: center; padding: 7px 10px; }
   .imp-stats, .entry-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .drop { padding: 28px 16px 22px; }
   .etable thead { display: none; } .etable, .etable tbody { display: block; }

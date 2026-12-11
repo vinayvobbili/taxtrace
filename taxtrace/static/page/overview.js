@@ -22,7 +22,11 @@ function folderCard(f, i) {
     h("ul", {}, docs.slice(0, SHOWN).map(d => h("li", { title: d }, badge(d), h("span", { class: "name" }, d))),
       more > 0 ? h("li", { class: "more" }, `and ${more} more`) : null));
 }
-function stat(num, lbl, cls = "") { return h("div", { class: "stat " + cls }, h("div", { class: "num" }, num), h("div", { class: "lbl" }, lbl)); }
+// A figure tile: the number, then its label with an icon beside it, so a hand finds the tile without reading.
+const si = ico => h("span", { class: "si", "aria-hidden": "true" }, ico);
+function stat(num, lbl, cls = "", ico = "") {
+  return h("div", { class: "stat " + cls }, h("div", { class: "num" }, num), h("div", { class: "lbl" }, ico ? si(ico) : null, lbl));
+}
 async function load() {
   // the panel goes over the figure tiles at the top, where the eye is; the folders further down get skeletons of their own
   const done = waiting($("hero"), "status", "Looking through the workspace", { skel: () => skelCards(4, "stat") });
@@ -34,10 +38,10 @@ async function load() {
     const w = s.workspace, years = w.folders.filter(f => /^\d{4}$/.test(f.name)).map(f => f.name).sort();
     const returns = w.folders.find(f => f.name === "prior-returns")?.documents.length || 0, ready = s.models.filter(m => m.ready).length;
     $("where").textContent = w.path;
-    $("hero").replaceChildren(stat(w.documents, "documents in the workspace", "lead"),
-      stat(years.length ? `${years[0]}–${years.at(-1).slice(2)}` : "—", years.length ? `${years.length} tax years` : "no tax years yet"),
-      stat(returns, "filed returns to carry forward from", returns ? "good" : "warn"),
-      stat(`${ready}/${s.models.length}`, "chat models ready", ready ? "good" : "warn"));
+    $("hero").replaceChildren(stat(w.documents, "documents in the workspace", "lead", "📄"),
+      stat(years.length ? `${years[0]}–${years.at(-1).slice(2)}` : "—", years.length ? `${years.length} tax years` : "no tax years yet", "", "📅"),
+      stat(returns, "filed returns to carry forward from", returns ? "good" : "warn", "🗄️"),
+      stat(`${ready}/${s.models.length}`, "chat models ready", ready ? "good" : "warn", "💬"));
     $("folders").replaceChildren(...(w.folders.length ? w.folders.map(folderCard) : [tuckEmpty("hello", w.exists ? "No documents yet" : "Welcome to taxtrace",
       "Hi, I'm Tuck! Bring your tax documents in and I'll file them by year, then trace every number back to its page.",
       w.exists ? "Add some on the Import screen, or with " : "Create the workspace on the Import screen, or with ", h("code", {}, "taxtrace import <folder or zip>"), ".",
@@ -55,6 +59,7 @@ async function load() {
 
 // -- the to-do list: counts, then cards grouped by when they're due; a checkbox marks one done in todo.md
 const TODO_GROUPS = [["overdue", "Overdue"], ["today", "Today"], ["week", "This week"], ["later", "Later"], ["undated", "No date"]];
+const TODO_ICONS = { overdue: "⚠️", today: "☀️", week: "📆", later: "🕓", undated: "📌" };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function inline(s) {  // **bold** and `code`, after escaping
   const esc = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -117,7 +122,7 @@ async function loadTodo() {
     }
     const by = Object.fromEntries(TODO_GROUPS.map(([k]) => [k, d.items.filter(t => t.group === k)]));
     $("todo-stats").replaceChildren(...TODO_GROUPS.map(([k, label]) => {
-      const s = stat(by[k].length, label); s.classList.add("g-" + k); return s;
+      const s = stat(by[k].length, label, "", TODO_ICONS[k]); s.classList.add("g-" + k); return s;
     }));
     $("todo-groups").replaceChildren(...TODO_GROUPS.filter(([k]) => by[k].length).map(([k, label]) =>
       h("div", { class: `tgroup g-${k}` }, h("h3", {}, label, h("span", { class: "n" }, by[k].length)),
@@ -163,10 +168,10 @@ async function loadPlan() {
     if (d.year == null) return;
     const open = d.moves ? d.moves.moves.filter(m => !m.done) : [], next = open.map(m => m.by).sort()[0];
     $("plan-title").textContent = `Moves for ${d.year}`;
-    $("plan-stats").replaceChildren(stat(usd(d.moves ? d.moves.open_saving : 0), "could still come off the tax", "lead"),
-      stat(open.length, open.length === 1 ? "move still open" : "moves still open"),
-      stat(next ? shortDay(next) : "—", "the next deadline"),
-      stat(d.sales ? usd(d.sales.room) : "—", "room for stock losses"));
+    $("plan-stats").replaceChildren(stat(usd(d.moves ? d.moves.open_saving : 0), "could still come off the tax", "lead", "💰"),
+      stat(open.length, open.length === 1 ? "move still open" : "moves still open", "", "🎯"),
+      stat(next ? shortDay(next) : "—", "the next deadline", "", "⏰"),
+      stat(d.sales ? usd(d.sales.room) : "—", "room for stock losses", "", "📉"));
     $("plan-moves").replaceChildren(...(d.moves ? d.moves.moves.map(moveCard) : []));
     $("plan-facts").replaceChildren(
       ...(d.moves && d.moves.questions.length ? [factsCard("What the moves still need", [], d.moves.questions)] : []),

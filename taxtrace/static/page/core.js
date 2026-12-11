@@ -16,19 +16,19 @@ async function api(path, body) {
   return data;
 }
 
-// -- theme: System (follows the computer, day and night) unless Light or Dark is picked here (kept in this browser)
-const THEMES = { "": ["◐", "Theme: System"], light: ["☀", "Theme: Light"], dark: ["☾", "Theme: Dark"] };
+// -- theme: System (follows the computer, day and night), Light or Dark, picked in the header (kept in this browser)
+const THEMES = ["", "light", "dark"];
 function setTheme(t) {
-  t = t in THEMES ? t : "";
+  t = THEMES.includes(t) ? t : "";
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-  $("theme").textContent = THEMES[t][0];
-  $("theme").title = $("theme").ariaLabel = `${THEMES[t][1]} (click to change)`;
+  for (const b of $("themes").children) b.setAttribute("aria-pressed", String(b.dataset.t === t));
 }
 try { setTheme(localStorage.getItem("taxtrace-theme") || ""); } catch { setTheme(""); }
-$("theme").addEventListener("click", () => {
-  const next = { "": "light", light: "dark", dark: "" }[document.documentElement.dataset.theme || ""];
-  setTheme(next);
-  try { localStorage.setItem("taxtrace-theme", next); } catch { /* fine */ }
+$("themes").addEventListener("click", e => {
+  const t = e.target.closest("button")?.dataset.t;
+  if (t === undefined) return;
+  setTheme(t);
+  try { localStorage.setItem("taxtrace-theme", t); } catch { /* fine */ }
 });
 
 // -- page width: Standard, Wide or Full, for a wide monitor (kept in this browser)

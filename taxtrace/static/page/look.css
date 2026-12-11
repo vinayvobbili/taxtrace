@@ -1,0 +1,146 @@
+/* GLOSS, page colours and the scrollbar: one layer over the page's own look, last so it wins (jobwatch's look.css is
+   the pattern). A top-edge highlight and a soft diagonal sheen on the chrome and the containers (buttons, chips, tags,
+   tiles, cards, the open tab, dialogs), a bright band that sweeps across a button or a tile once per hover, and a thick
+   gradient scrollbar with a shine. Table cells stay flat. Motion off: static gloss only. */
+:root {
+  --gloss-edge: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(6, 40, 50, .16);  /* on a filled surface */
+  --gloss-edge-panel: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .35);  /* on a light one */
+  --gloss-shade: rgba(6, 30, 40, .1);
+  --gloss-sheen: linear-gradient(180deg, rgba(255, 255, 255, .24) 0, rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, 0) 46%,
+    rgba(255, 255, 255, 0) 54%, rgba(6, 30, 40, .1) 100%);
+  --gloss-fill: var(--gloss-sheen), linear-gradient(var(--gloss-shade), var(--gloss-shade));
+  --gloss-sheen-panel: linear-gradient(135deg, rgba(255, 255, 255, .7) 0, rgba(255, 255, 255, 0) 240px),
+    linear-gradient(315deg, rgba(20, 184, 166, .06) 0, rgba(99, 102, 241, 0) 220px);
+  --gloss-sheen-chip: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 90%);
+  --gloss-sweep: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .34) 50%, transparent 68%);
+  --gloss-ms: 700ms;
+  --shadow: var(--gloss-edge-panel), 0 1px 2px rgba(16, 32, 42, .04), 0 10px 28px -16px rgba(16, 32, 42, .18),
+    0 20px 44px -34px rgba(13, 148, 136, .4);
+  --shadow-hover: var(--gloss-edge-panel), 0 2px 4px rgba(16, 32, 42, .05), 0 22px 44px -20px rgba(13, 120, 140, .38),
+    0 0 0 1px rgba(13, 148, 136, .1);
+  /* scrollbar: a tinted track, a thumb teal > sky > indigo with a shine down its left edge, brighter on hover */
+  --sb-track: linear-gradient(90deg, rgba(20, 184, 166, .06), rgba(99, 102, 241, .12) 50%, rgba(20, 184, 166, .06));
+  --sb-track-h: linear-gradient(180deg, rgba(20, 184, 166, .06), rgba(99, 102, 241, .12) 50%, rgba(20, 184, 166, .06));
+  --sb-thumb: linear-gradient(180deg, #14b8a6 0%, #0ea5e9 50%, #6366f1 100%);
+  --sb-thumb-h: linear-gradient(90deg, #14b8a6 0%, #0ea5e9 50%, #6366f1 100%);
+  --sb-thumb-hover: linear-gradient(180deg, #2dd4bf 0%, #38bdf8 50%, #818cf8 100%);
+  --sb-thumb-hover-h: linear-gradient(90deg, #2dd4bf 0%, #38bdf8 50%, #818cf8 100%);
+  --sb-sheen: linear-gradient(90deg, rgba(255, 255, 255, .42) 0, rgba(255, 255, 255, .1) 38%, rgba(255, 255, 255, 0) 56%);
+  --sb-sheen-h: linear-gradient(180deg, rgba(255, 255, 255, .42) 0, rgba(255, 255, 255, .1) 38%, rgba(255, 255, 255, 0) 56%);
+  --sb-edge: inset 0 0 0 1px rgba(255, 255, 255, .38), inset 0 1px 0 rgba(255, 255, 255, .55);
+  --sb-glow: inset 0 0 8px 1px rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .6);
+  --sb-solid-thumb: #0ea5e9; --sb-solid-track: rgba(20, 184, 166, .1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gloss-edge-panel: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .03);
+    --gloss-sheen-panel: linear-gradient(135deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 240px),
+      linear-gradient(315deg, rgba(45, 212, 191, .08) 0, rgba(139, 141, 255, 0) 220px);
+    --gloss-sheen-chip: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 90%);
+    --shadow: var(--gloss-edge-panel), 0 12px 32px -20px rgba(0, 0, 0, .9), 0 20px 48px -36px rgba(45, 212, 191, .45);
+    --shadow-hover: var(--gloss-edge-panel), 0 22px 48px -20px rgba(45, 212, 191, .4), 0 0 0 1px rgba(45, 212, 191, .16);
+    --sb-track: linear-gradient(90deg, rgba(45, 212, 191, .07), rgba(139, 141, 255, .12) 50%, rgba(45, 212, 191, .07));
+    --sb-track-h: linear-gradient(180deg, rgba(45, 212, 191, .07), rgba(139, 141, 255, .12) 50%, rgba(45, 212, 191, .07));
+    --sb-edge: inset 0 0 0 1px rgba(255, 255, 255, .26), inset 0 1px 0 rgba(255, 255, 255, .42);
+    --sb-solid-thumb: #38bdf8; --sb-solid-track: rgba(45, 212, 191, .12);
+  }
+}
+:root[data-theme="dark"] {
+  --gloss-edge-panel: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  --gloss-sheen-panel: linear-gradient(135deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 240px),
+    linear-gradient(315deg, rgba(45, 212, 191, .08) 0, rgba(139, 141, 255, 0) 220px);
+  --gloss-sheen-chip: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 90%);
+  --shadow: var(--gloss-edge-panel), 0 12px 32px -20px rgba(0, 0, 0, .9), 0 20px 48px -36px rgba(45, 212, 191, .45);
+  --shadow-hover: var(--gloss-edge-panel), 0 22px 48px -20px rgba(45, 212, 191, .4), 0 0 0 1px rgba(45, 212, 191, .16);
+  --sb-track: linear-gradient(90deg, rgba(45, 212, 191, .07), rgba(139, 141, 255, .12) 50%, rgba(45, 212, 191, .07));
+  --sb-track-h: linear-gradient(180deg, rgba(45, 212, 191, .07), rgba(139, 141, 255, .12) 50%, rgba(45, 212, 191, .07));
+  --sb-edge: inset 0 0 0 1px rgba(255, 255, 255, .26), inset 0 1px 0 rgba(255, 255, 255, .42);
+  --sb-solid-thumb: #38bdf8; --sb-solid-track: rgba(45, 212, 191, .12);
+}
+
+/* each screen's colour: its tab's icon, the underline of the open tab, the accent bar beside its headline and the
+   gradient words in it. Overview teal, Import indigo, Entry sheet amber, Budget pink. */
+#tab-home, #view-home { --pc: #0d9488; --pg: linear-gradient(135deg, #14b8a6, #0ea5e9); }
+#tab-import, #view-import { --pc: #6366f1; --pg: linear-gradient(135deg, #6366f1, #a855f7); }
+#tab-entry, #view-entry { --pc: #d97706; --pg: linear-gradient(135deg, #f59e0b, #f97316); }
+#tab-budget, #view-budget { --pc: #db2777; --pg: linear-gradient(135deg, #ec4899, #8b5cf6); }
+.tabs a .ico { color: var(--pc); }
+.tabs a::after { background: var(--pg); }
+/* the headline doesn't float: a rounded bar in the screen's colour spans the title and the line under it */
+.pagehead { position: relative; padding-left: 22px; }
+.pagehead::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 6px; border-radius: 6px;
+  background: var(--pg); box-shadow: 0 6px 16px -6px var(--pc); }
+.pagehead h1 .g { background-image: var(--pg); }
+
+/* icons beside labels: a section heading's own icon takes the place of its dash; a tile's sits before its label */
+h2[data-ico]::before { content: attr(data-ico); width: auto; height: auto; border-radius: 0; background: none;
+  font-size: 15px; letter-spacing: 0; line-height: 1; }
+.stat .lbl .si { margin-right: 6px; font-size: 14px; }
+
+/* the theme choice: System, Light, Dark, the one in use lit like the width's */
+.themes button { font-size: 14px; min-width: 30px; padding: 5px 8px; }
+.themes button[aria-pressed="true"] { background: var(--panel-solid); color: var(--text); box-shadow: 0 1px 3px rgba(16, 32, 42, .12); }
+
+/* a dialog holds the scroll: the page behind stays where it was, and a pane that reaches its end doesn't scroll on */
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
+.bmodal-body, .cbar-scroll { overscroll-behavior: contain; }
+
+@media screen {
+  /* containers: the top-edge highlight comes with --shadow; the sheen is a layer over their own background */
+  .card:not(.bcard.over, .bghead) { background-image: var(--gloss-sheen-panel); }
+  /* a dialog stands clear of the page: a 2px border in its group's gradient all round, over the dimmed page */
+  .bmodal { border: 2px solid transparent; background: var(--gloss-sheen-panel) padding-box,
+    linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box, var(--gg, var(--grad)) border-box; }
+  .stat:not(.lead):not(.b-stats .stat) { background-image: var(--gloss-sheen-panel), linear-gradient(160deg,
+    color-mix(in srgb, var(--accent) 7%, var(--panel)), color-mix(in srgb, var(--accent-2) 4%, var(--panel)) 75%); }
+  .bmodal { box-shadow: var(--gloss-edge-panel), 0 40px 90px -24px rgba(15, 23, 42, .55), 0 0 70px -28px var(--accent); }
+  header { box-shadow: var(--gloss-edge-panel), 0 12px 30px -26px var(--accent); }
+  .tabs, .widths, .seg { box-shadow: inset 0 1px 3px rgba(16, 32, 42, .1); }
+  .tabs a[aria-current="page"], .widths button.on, .themes button[aria-pressed="true"], .seg button.on {
+    background-image: var(--gloss-sheen-chip); box-shadow: var(--gloss-edge-panel), 0 1px 3px rgba(16, 32, 42, .14), 0 4px 12px -6px var(--pc, var(--accent)); }
+  /* chips and tags on a light fill: the faint sheen and the edge */
+  .tag.sec, .pill, .cnt, .badge:not(.cap, .over, .trial), .form, .todolink, .shield, .tgroup h3 .n, .sheetchk {
+    background-image: var(--gloss-sheen-chip); box-shadow: var(--gloss-edge-panel); }
+  /* filled ones: the full gloss over their own gradient or colour */
+  .stat.lead, .btn.go, .rank, .models .num:not(li.off .num), .folder .n, .demo-note, .offer button, .drop .big {
+    background-image: var(--gloss-fill), var(--grad); box-shadow: var(--gloss-edge), 0 10px 24px -14px color-mix(in srgb, var(--accent) 80%, transparent); }
+  .folder .n { background-image: var(--gloss-fill), var(--hue, var(--grad)); }
+  .demo-note { background-image: var(--gloss-fill), var(--grad-warm); }
+  .offer button { background-image: var(--gloss-fill), linear-gradient(135deg, #6366f1, #a855f7); }
+  .tag.due, .res .st { background-image: var(--gloss-sheen); box-shadow: var(--gloss-edge); }
+  .badge.cap, .badge.over, .badge.trial, .nettile, .bico, .cico { box-shadow: var(--gloss-edge); }
+  .badge.cap { background-image: var(--gloss-fill), var(--grad-warm); }
+  .badge.trial { background-image: var(--gloss-fill), linear-gradient(135deg, #8b5cf6, #ec4899); }
+  .b-stats .stat { background-image: var(--gloss-fill), var(--tile); box-shadow: var(--gloss-edge), var(--shadow); }
+  .btn:not(.go) { background-image: var(--gloss-sheen-chip); box-shadow: var(--gloss-edge-panel), 0 1px 2px rgba(16, 32, 42, .06); }
+  .btn:not(.go):hover:not(:disabled) { box-shadow: var(--gloss-edge-panel), var(--shadow-hover); }
+  /* the sweep: a bright band slides across a button or a tile on hover, once (it snaps back when the pointer leaves) */
+  :is(.btn, .stat:not(.lead)) { position: relative; overflow: hidden; }
+  :is(.btn, .stat:not(.lead))::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--gloss-sweep); transform: translateX(-130%); }
+  :is(.btn:not(:disabled), .stat:not(.lead)):hover::before { transform: translateX(130%); transition: transform var(--gloss-ms) cubic-bezier(.3, .6, .3, 1); }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  :is(.btn, .stat:not(.lead))::before { display: none; transition: none; }
+}
+
+/* scrollbars: the page and every pane, dialog and chart that scrolls (Chrome, Safari, Edge); Firefox gets the pair below.
+   Thick: 18px with a 3px clear border so the thumb floats; 14px inside dialogs and charts. Hover brightens, never widens. */
+@media screen {
+  ::-webkit-scrollbar { width: 18px; height: 18px; }
+  .bmodal *::-webkit-scrollbar, .cbar-scroll::-webkit-scrollbar, .sections .sec::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: var(--sb-track); border-radius: 999px; }
+  ::-webkit-scrollbar-track:horizontal { background: var(--sb-track-h); }
+  ::-webkit-scrollbar-thumb { background: var(--sb-sheen), var(--sb-thumb); background-clip: padding-box;
+    border: 3px solid transparent; border-radius: 999px; box-shadow: var(--sb-edge); min-height: 40px; min-width: 40px; }
+  .bmodal *::-webkit-scrollbar-thumb, .cbar-scroll::-webkit-scrollbar-thumb { border-width: 2px; }
+  ::-webkit-scrollbar-thumb:horizontal { background: var(--sb-sheen-h), var(--sb-thumb-h); background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sb-sheen), var(--sb-thumb-hover); background-clip: padding-box; box-shadow: var(--sb-glow); }
+  ::-webkit-scrollbar-thumb:horizontal:hover { background: var(--sb-sheen-h), var(--sb-thumb-hover-h); background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:active { background: var(--sb-sheen), var(--sb-thumb-hover); background-clip: padding-box;
+    box-shadow: var(--sb-glow), 0 0 0 1px var(--accent); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; }
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: auto; scrollbar-color: var(--sb-solid-thumb) var(--sb-solid-track); } }
+}

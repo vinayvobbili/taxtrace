@@ -29,8 +29,10 @@ function renderEntry(d) {
   const yr = $("entry-year");
   yr.replaceChildren(...d.years.map(y => h("option", { value: y, selected: y === d.year }, y)));
   $("entry-todo").textContent = d.open_todo ? `${d.open_todo} open to-do item${d.open_todo > 1 ? "s" : ""}` : "To-do list";
-  $("entry-stats").replaceChildren(stat(c.ready, "ready to type", "lead"), stat(c.estimate, "estimates that can still change", "s-est"),
-    stat(c.missing, "missing: nothing read yet", "s-miss"), stat(d.coming.length, "forms still to come", d.coming.length ? "warn" : "good"));
+  $("entry-stats").replaceChildren(stat(c.ready, "ready to type", "lead", "✍️"),
+    stat(c.estimate, "estimates that can still change", "s-est", "🧮"),
+    stat(c.missing, "missing: nothing read yet", "s-miss", "❓"),
+    stat(d.coming.length, "forms still to come", d.coming.length ? "warn" : "good", "📬"));
   $("entry-sections").replaceChildren(...d.sections.map(sectionCard));
   $("entry-extra").replaceChildren(
     h("div", { class: "card" }, h("h3", {}, "Still to come"), h("p", { class: "hint" }, d.coming_note),
