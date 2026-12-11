@@ -15,10 +15,12 @@ NAME.txt) and OUT/review-with-subtitles/NAME.mp4 (the same with the captions on)
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
 
+import backdrops
 import captions
 import cards
 import frame
@@ -91,7 +93,7 @@ def assemble(video: Video, clips: list[Path], work: Path, music: Path | None) ->
     reel.title_card(cards.title_card(video.subtitle), seconds=TITLE_SECONDS)
     seconds = problem_seconds(video.problem_say, PROBLEM_SECONDS)
     delays = cue_times(video.problem_say, video.problem_cues)
-    reel.problem(cards.opener_scene(video.problem_art, delays), video.problem_say, seconds=seconds)
+    reel.problem(cards.opener_scene(video.problem_art, delays, video.subtitle), video.problem_say, seconds=seconds)
     reel.add_animated(cards.turn_card(video.tagline), video.turn, seconds=3.5, tail_pad=0.4)
     for scene, clip in zip(video.scenes, clips, strict=True):
         reel.add_clip(clip, scene.say, tail_pad=0.3)
@@ -119,7 +121,11 @@ def main(argv: list[str] | None = None) -> None:
                     help="the folder with music_bed.wav, intro_sting.wav, outro_sting.wav (default: out/music, else "
                          "~/.cache/taxtrace-videos/music, composed there with `slidecast compose` if missing)")
     ap.add_argument("--no-music", action="store_true", help="render silent, with no bed or stings")
+    ap.add_argument("--backdrop", choices=list(backdrops.BACKDROPS),
+                    help=f"the backdrop behind every card (default: {backdrops.DEFAULT}; see backdrop_sheet.py)")
     args = ap.parse_args(argv)
+    if args.backdrop:
+        os.environ[backdrops.ENV] = args.backdrop
     names = args.names or list(videos)
     if unknown := [n for n in names if n not in videos]:
         sys.exit(f"no such video: {', '.join(unknown)}")

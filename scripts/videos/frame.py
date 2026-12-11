@@ -11,6 +11,8 @@ import html
 import subprocess
 from pathlib import Path
 
+import backdrops
+
 APP_ADDRESS = "taxtrace.localhost:8766"
 WIDTH, HEIGHT, FPS = 1920, 1080, 25
 BOX = (80, 78, 1760, 990)  # where the clip goes: x, y, width, height (16:9)
@@ -18,19 +20,19 @@ FADE = 0.6
 
 
 def window_html(address: str = APP_ADDRESS) -> str:
+    """The browser window on the videos' backdrop (backdrops.current()), the same one the cards stand on."""
     x, y, w, h = BOX
     return f"""<!doctype html><meta charset="utf-8"><style>
 * {{ margin: 0; box-sizing: border-box }}
 body {{ width: {WIDTH}px; height: {HEIGHT}px; overflow: hidden; position: relative;
-  font-family: -apple-system, sans-serif;
-  background: radial-gradient(1500px 900px at 88% -10%, rgba(20,184,166,.38) 0%, transparent 60%),
-    radial-gradient(1200px 800px at -10% 110%, rgba(99,102,241,.3) 0%, transparent 55%), #07110e }}
+  font-family: -apple-system, sans-serif }}
+{backdrops.css()}
 .win {{ position: absolute; left: {x - 2}px; top: 12px; width: {w + 4}px; height: {y + h + 2 - 12}px;
-  border-radius: 20px; background: #dcefe9; box-shadow: 0 30px 80px rgba(0,0,0,.55) }}
+  border-radius: 20px; background: #dcefe9; box-shadow: 0 30px 80px rgba(0,0,0,.4) }}
 .dot {{ position: absolute; top: 37px; width: 18px; height: 18px; border-radius: 50% }}
 .bar {{ position: absolute; left: 230px; top: 22px; width: 1000px; height: 48px; border-radius: 24px; background: #fff;
   color: #10302a; font-size: 28px; line-height: 48px; padding: 0 28px; white-space: nowrap }}
-</style><div class="win"></div>
+</style>{backdrops.layer()}<div class="win"></div>
 <i class="dot" style="left:108px;background:#ff5f57"></i><i class="dot" style="left:138px;background:#febc2e"></i>
 <i class="dot" style="left:168px;background:#28c840"></i><div class="bar">{html.escape(address)}</div>"""
 

@@ -13,8 +13,8 @@ pytest.importorskip("playwright")
 pytest.importorskip("slidecast")
 
 VIDEOS = Path(__file__).resolve().parents[1] / "scripts" / "videos"
-MODULES = ("demo", "common", "pictures", "cards", "captions", "stories", "tutorials", "posters", "publish", "music",
-           "narration_check", "review_before")
+MODULES = ("demo", "common", "pictures", "backdrops", "cards", "captions", "stories", "tutorials", "posters", "publish",
+           "music", "narration_check", "review_before")
 
 
 @pytest.fixture(scope="module")
@@ -126,6 +126,19 @@ def test_each_video_turns_to_taxtrace_and_ends_on_a_next_step(stories):
     assert tour.closing[2] == cards.WAYS and "Claude" in tour.closing_say and "install guide" in tour.closing_say
     title = cards.title_card("Step 1: import your documents")
     assert "Step 1: import your documents" in title and 'data-tuck="hello"' in title
+
+
+def test_every_backdrop_sets_the_colours_the_cards_read_and_one_is_chosen_by_name(stories, monkeypatch):
+    backdrops, cards = stories["backdrops"], stories["cards"]
+    for name, backdrop in backdrops.BACKDROPS.items():
+        for var in ("--v-ink", "--v-muted", "--v-acc", "--v-pill", "--v-pill-ink", "--v-em"):
+            assert f"{var}:" in backdrop.vars, (name, var)
+        monkeypatch.setenv(backdrops.ENV, name)
+        page = cards.title_card("Step 1")
+        assert backdrop.background in page and f'data-theme="{"dark" if backdrop.dark else "light"}"' in page
+    monkeypatch.setenv(backdrops.ENV, "nope")
+    with pytest.raises(SystemExit):
+        backdrops.current()
 
 
 def test_tuck_on_the_cards_is_drawn_by_the_pages_own_code(stories):
