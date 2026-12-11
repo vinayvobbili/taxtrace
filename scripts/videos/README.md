@@ -52,6 +52,7 @@ never renders silent unless `--no-music` says so, and the build fails when its f
 | `tutorials.py` | The four tutorials |
 | `cards.py` | The title card, the warm opening with its pictures, the turn ("Meet taxtrace") and the closing card (the next video; on the tour, the two ways to install), with Tuck drawn by the page's own code |
 | `pictures.py` | The opening's drawn pictures: original SVGs on made-up data |
+| `backdrops.py`, `backdrop_sheet.py` | The backdrop behind every card and the browser window (its colours, shapes and slow motion; `build.py --backdrop NAME` or `backdrops.DEFAULT`), and one picture comparing them on the same card |
 | `frame.py` | Lays each clip into a drawn browser window showing `taxtrace.localhost:8766` |
 | `music.py` | Finds or composes the music; checks a video's opening is not silent |
 | `common.py` | `Scene` and `Video`, the narration timing, the served page, the pretend models |
