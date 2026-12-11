@@ -32,8 +32,9 @@ async function send(item, dry) {
   return data.results;
 }
 async function preview(items) {
+  for (const item of items) Object.assign(item, { results: null, error: null, filed: false, t0: null });
   for (const item of items) {
-    item.results = null; item.error = null; item.filed = false; renderImport();
+    item.t0 = Date.now(); renderImport();  // its spinner counts the seconds from here; the ones after it wait
     try { item.results = await send(item, true); } catch (e) { item.error = e.message; }
     renderImport();
   }
@@ -53,14 +54,15 @@ function resultCard(r, i) {
   return h("div", { class: "card res", "data-status": status, "data-file": r.source, style: `animation-delay:${Math.min(i * 40, 400)}ms` },
     h("div", { class: "top" }, r.form ? h("span", { class: "form", style: "--c:var(--accent)" }, r.form) : null,
       h("span", { class: "fname", title: r.source }, r.source),
-      h("span", { class: "st" }, status === "pending" ? h("span", { class: "spin" }) : null, r.filed ? "Filed" : STATUS[status])),
+      h("span", { class: "st" }, status === "pending" && r.t0 ? [h("span", { class: "spin" }), STATUS.pending, " ", secsSince(r.t0)]
+        : status === "pending" ? "Waiting" : r.filed ? "Filed" : STATUS[status])),
     status === "pending" ? null : h("dl", {}, h("dt", {}, "Form"), dd(r.form, "not recognised"), h("dt", {}, "Tax year"), dd(r.year, "not found"),
       h("dt", {}, "Owner"), dd(r.owner, "not named"), h("dt", {}, r.filed ? "Filed to" : "Goes to"), dd(r.dest, "nowhere")),
     h("div", { class: "note" }, r.note));
 }
 function renderImport() {
   const cards = queue.flatMap(q => q.error ? [{ source: q.rel, status: "error", note: q.error }]
-    : q.results ? q.results : [{ source: q.rel, status: "pending", note: "Reading the file's name and folder…" }]);
+    : q.results ? q.results : [{ source: q.rel, status: "pending", t0: q.t0, note: q.t0 ? "Reading the file's name and folder…" : "Next in line." }]);
   const count = s => cards.filter(c => c.status === s).length, filed = cards.filter(c => c.filed).length;
   const settled = queue.every(q => q.results || q.error);
   $("import-results").replaceChildren(...cards.map(resultCard));
@@ -70,11 +72,13 @@ function renderImport() {
     stat(filed || count("skipped"), filed ? "filed" : "skipped", filed ? "s-ok" : "s-skip", filed ? "🗂️" : "⏭️"));
   const fileable = cards.filter(c => c.dest && !c.filed).length;
   $("import-go").disabled = importing || !settled || !fileable;
-  $("import-go").textContent = importing ? "Filing…" : fileable ? `File ${fileable} document${fileable > 1 ? "s" : ""}` : filed ? "Filed" : "File them";
+  $("import-go").replaceChildren(...(importing ? [h("span", { class: "spin" }), "Filing… ", secsSince(filingT0)]
+    : [fileable ? `File ${fileable} document${fileable > 1 ? "s" : ""}` : filed ? "Filed" : "File them"]));
   $("import-clear").disabled = importing || !queue.length;
 }
+let filingT0 = 0;
 async function fileThem() {
-  importing = true; $("import-cheer").replaceChildren(); renderImport();
+  importing = true; filingT0 = Date.now(); $("import-cheer").replaceChildren(); renderImport();
   for (const item of queue.filter(q => q.results && !q.filed)) {
     try { item.results = await send(item, false); item.filed = true; } catch (e) { item.error = e.message; }
     renderImport();

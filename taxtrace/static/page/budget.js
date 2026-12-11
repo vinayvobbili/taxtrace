@@ -86,7 +86,7 @@ function basisBtn(x) {
 // the Spent figure's info icon: the payments behind it for the selected view, in the same dialog as the basis. `ownOnly`
 // is a parent's own payments (its "Not split" card), without its sub-lines'.
 function paymentsModal(title, name, ownOnly = false, group = "", verb = "spent") {
-  const body = h("div", { class: "pays-modal" }, h("p", { class: "how" }, "Loading…"));
+  const body = h("div", { class: "pays-modal" }, h("p", { class: "how" }, h("span", { class: "spin" }), "Loading the payments… ", secsSince()));
   const dlg = openModal({ title: `${title} ${verb}`, sub: budgetData.label, body, group });
   api("/api/budget/payments?" + budgetQuery({ line: name })).then(d => {
     const rows = ownOnly ? d.payments.filter(p => p.line === name) : d.payments;  // a parent's own, not its sub-lines'

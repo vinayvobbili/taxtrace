@@ -214,6 +214,19 @@ def test_api_todo_done_ticks_the_line_and_a_changed_line_is_409(server, listed):
     assert request(server, "POST", "/api/todo/done", {"line": "x"})[0] == 400
 
 
+def test_api_todo_undo_reopens_only_the_line_it_ticked(server, listed):
+    expect = "- [ ] **Fri 1/15/2027** Pay the fourth-quarter estimate"
+    line = LIST.splitlines().index(expect) + 1
+    assert request(server, "POST", "/api/todo/undo", {"line": line, "text": expect})[0] == 409  # not ticked yet
+    assert request(server, "POST", "/api/todo/done", {"line": line, "text": expect}) == (200, {"ok": True})
+    assert request(server, "POST", "/api/todo/undo", {"line": line, "text": expect}) == (200, {"ok": True})
+    assert listed.read_text() == LIST
+    done_before = "- [x] **Mon 10/5** Order the tax software"  # ticked in the file: undo wants the open line it ticked
+    line = LIST.splitlines().index(done_before) + 1
+    assert request(server, "POST", "/api/todo/undo", {"line": line, "text": done_before})[0] == 409
+    assert listed.read_text() == LIST
+
+
 def test_api_todo_done_without_a_file_is_409(server):
     assert request(server, "POST", "/api/todo/done", {"line": 1, "text": "- [ ] x"})[0] == 409
 

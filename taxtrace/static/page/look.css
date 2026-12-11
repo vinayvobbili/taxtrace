@@ -60,10 +60,11 @@
 
 /* each screen's colour: its tab's icon, the underline of the open tab, the accent bar beside its headline and the
    gradient words in it. Overview teal, Import indigo, Entry sheet amber, Budget pink. */
-#tab-home, #view-home { --pc: #0d9488; --pg: linear-gradient(135deg, #14b8a6, #0ea5e9); }
-#tab-import, #view-import { --pc: #6366f1; --pg: linear-gradient(135deg, #6366f1, #a855f7); }
-#tab-entry, #view-entry { --pc: #d97706; --pg: linear-gradient(135deg, #f59e0b, #f97316); }
-#tab-budget, #view-budget { --pc: #db2777; --pg: linear-gradient(135deg, #ec4899, #8b5cf6); }
+#tab-home, #view-home, .info-home { --pc: #0d9488; --pg: linear-gradient(135deg, #14b8a6, #0ea5e9); }
+#tab-import, #view-import, .info-import { --pc: #6366f1; --pg: linear-gradient(135deg, #6366f1, #a855f7); }
+#tab-entry, #view-entry, .info-entry { --pc: #d97706; --pg: linear-gradient(135deg, #f59e0b, #f97316); }
+#tab-budget, #view-budget, .info-budget { --pc: #db2777; --pg: linear-gradient(135deg, #ec4899, #8b5cf6); }
+.pagehead .ibtn.info, .reader[class*="info-"] { --gc: var(--pc); --gg: var(--pg); }
 .tabs a .ico { color: var(--pc); }
 .tabs a::after { background: var(--pg); }
 /* the headline doesn't float: a rounded bar in the screen's colour spans the title and the line under it */

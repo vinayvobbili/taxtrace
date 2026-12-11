@@ -91,11 +91,12 @@
 .todolink span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todolink.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 13%, transparent); }
 .sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; align-items: start; }
-.sec { --g: var(--good); position: relative; overflow: hidden; animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; transition: transform .2s, box-shadow .2s, border-color .2s; }
-.sec::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--grad); }
-.sec.has-est { --g: var(--warn); } .sec.has-miss { --g: var(--bad); }
-.sec.has-est::before { background: var(--grad-warm); } .sec.has-miss::before { background: linear-gradient(135deg, #f43f5e, #f59e0b); }
-.sec:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+/* .card.sec, not .sec: a to-do's section chip is a .tag.sec and must not get the bar */
+.card.sec { --g: var(--good); position: relative; overflow: hidden; animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.card.sec::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--grad); }
+.card.sec.has-est { --g: var(--warn); } .card.sec.has-miss { --g: var(--bad); }
+.card.sec.has-est::before { background: var(--grad-warm); } .card.sec.has-miss::before { background: linear-gradient(135deg, #f43f5e, #f59e0b); }
+.card.sec:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .sec-head { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 8px; }
 .sec-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 15.5px; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .sec-head .pills { display: flex; gap: 5px; flex: none; }

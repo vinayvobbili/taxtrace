@@ -318,10 +318,11 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
                     if url.path == "/api/budget":
                         return self._json(HTTPStatus.OK, budget_screen(view, demo))
                     return self._json(HTTPStatus.OK, budget_payments(view, (query.get("line") or [""])[0], demo))
-                if method == "POST" and url.path == "/api/todo/done":
+                if method == "POST" and url.path in ("/api/todo/done", "/api/todo/undo"):  # undo: the toast's Undo
                     line, expect = int(body.get("line", 0)), str(body.get("text", ""))
+                    mark = todo.mark_done if url.path.endswith("/done") else todo.mark_open
                     try:
-                        todo.mark_done(todo.path(), line, expect)
+                        mark(todo.path(), line, expect)
                     except FileNotFoundError:
                         return self._json(HTTPStatus.CONFLICT, {"error": "todo.md is gone. Reload the page."})
                     except ValueError as e:  # the line changed since the page loaded

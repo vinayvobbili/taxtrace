@@ -195,19 +195,36 @@ def to_json(items: list[Item], on: date) -> list[dict]:
     return shown
 
 
-def mark_done(file: Path, line: int, expect: str) -> None:
-    """Change `[ ]` to `[x]` on one line, nothing else (its line ending, and a missing final newline, stay).
-    ValueError if the line isn't exactly `expect` any more, with nothing written."""
+DONE = "- [x] "
+
+
+def _swap(file: Path, line: int, want: str, put: str) -> None:
+    """Change one line's leading `want` to `put`, nothing else (its line ending, and a missing final newline, stay)."""
     with open(file, newline="", encoding="utf-8") as f:
         lines = f.read().splitlines(keepends=True)
     if not 1 <= line <= len(lines):
         raise ValueError("todo.md changed: that line is gone. Reload the page.")
-    body = lines[line - 1].rstrip("\r\n")
-    if body != expect or not body.startswith(OPEN):
+    if lines[line - 1].rstrip("\r\n") != want:
         raise ValueError("todo.md changed since the page loaded; nothing written. Reload the page.")
-    lines[line - 1] = "- [x] " + lines[line - 1][len(OPEN):]
+    lines[line - 1] = put + lines[line - 1][len(put):]
     with open(file, "w", newline="", encoding="utf-8") as f:
         f.write("".join(lines))
+
+
+def mark_done(file: Path, line: int, expect: str) -> None:
+    """Change `[ ]` to `[x]` on one line, nothing else. ValueError if the line isn't exactly `expect` (an open item)
+    any more, with nothing written."""
+    if not expect.startswith(OPEN):
+        raise ValueError("todo.md changed since the page loaded; nothing written. Reload the page.")
+    _swap(file, line, expect, DONE)
+
+
+def mark_open(file: Path, line: int, expect: str) -> None:
+    """Undo mark_done: `[x]` back to `[ ]` on one line, where `expect` is the open line the page ticked. ValueError
+    if the line isn't that item, ticked, any more, with nothing written."""
+    if not expect.startswith(OPEN):
+        raise ValueError("todo.md changed since the page loaded; nothing written. Reload the page.")
+    _swap(file, line, DONE + expect[len(OPEN):], OPEN)
 
 
 def row(item: Item) -> str:

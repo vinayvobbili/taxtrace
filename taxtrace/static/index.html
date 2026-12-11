@@ -23,6 +23,8 @@
 
 /* include: page/tuck.css */
 
+/* include: page/feedback.css */
+
 /* include: page/look.css */
 /* include: page/media.css */
 </style>
@@ -142,7 +144,10 @@
   </section>
   <div class="layout">
     <section>
-      <h2 data-ico="🗂️">Documents by folder</h2>
+      <div class="docs-head"><h2 data-ico="🗂️">Documents by folder</h2>
+        <label class="find" id="doc-find-box" hidden><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="doc-find" placeholder="Find a document" aria-label="Find a document by name" autocomplete="off" title="Find a document by name: press / from any screen">
+          <span class="find-n" id="doc-find-n" aria-live="polite"></span><kbd>/</kbd></label></div>
       <div id="folders" class="folders"></div>
     </section>
     <aside class="card side">
@@ -166,8 +171,11 @@
 <script>
 const TOKEN = "__TAXTRACE_TOKEN__";
 // include: page/core.js
+// include: page/feedback.js
+// include: page/reader.js
 
 // include: page/tuck.js
+// include: page/screen-info.js
 
 // include: page/overview.js
 // include: page/import.js

@@ -13,19 +13,53 @@ function badge(name) {
   }
   return h("span", { class: "form", style: "--c:#94a3b8" }, (name.split(".").pop() || "file").toUpperCase().slice(0, 4));
 }
-function folderCard(f, i) {
-  const docs = f.documents, more = docs.length - SHOWN;
-  const year = /^\d{4}$/.test(f.name), kind = year ? "Tax year" : f.name === "prior-returns" ? "Filed returns" : f.name ? "Folder" : "";
+const folderKind = f => /^\d{4}$/.test(f.name) ? "Tax year" : f.name === "prior-returns" ? "Filed returns" : f.name ? "Folder" : "";
+const docItem = d => h("li", { title: d }, badge(d), h("span", { class: "name" }, d));
+// A folder's card: its first documents, or with a search typed, every one whose name has it; "and N more" opens them all.
+function folderCard(f, i, q = "") {
+  const docs = q ? f.documents.filter(d => d.toLowerCase().includes(q)) : f.documents, more = docs.length - SHOWN;
+  const kind = folderKind(f);
   return h("div", { class: "card folder", style: `--hue:${HUES[i % HUES.length]}; animation-delay:${Math.min(i * 50, 400)}ms` },
-    h("div", { class: "top" }, h("b", {}, f.name || "Loose files"), h("span", { class: "n", title: "documents" }, docs.length)),
+    h("div", { class: "top" }, h("b", {}, f.name || "Loose files"),
+      h("span", { class: "n", title: q ? `${docs.length} of ${f.documents.length} documents` : "documents" }, q ? `${docs.length}/${f.documents.length}` : docs.length)),
     kind ? h("div", { class: "kind" }, kind) : null,
-    h("ul", {}, docs.slice(0, SHOWN).map(d => h("li", { title: d }, badge(d), h("span", { class: "name" }, d))),
-      more > 0 ? h("li", { class: "more" }, `and ${more} more`) : null));
+    h("ul", {}, (q ? docs : docs.slice(0, SHOWN)).map(docItem),
+      more > 0 && !q ? h("li", { class: "more" }, h("button", { type: "button", "aria-haspopup": "dialog", title: "See every document in this folder",
+        onclick: () => openReader(foldersShown, foldersShown.indexOf(f), folderRead, { what: "folder" }) }, `and ${more} more`)) : null));
 }
-// A figure tile: the number, then its label with an icon beside it, so a hand finds the tile without reading.
+function folderRead(f, i) {
+  return { title: f.name || "Loose files", cls: "rd-folder", tags: [h("span", { class: "tag sec" }, folderKind(f) || "Folder"),
+    h("span", { class: "tag due", style: `--g:${["#0d9488", "#6366f1", "#d97706", "#0c9468", "#0ea5e9", "#db2777"][i % 6]}` },
+      `${f.documents.length} document${f.documents.length === 1 ? "" : "s"}`)],
+    main: [h("ul", { class: "rd-docs" }, f.documents.map(docItem))] };
+}
+// -- find a document by name: the box over the folders (/ from any screen goes to it); each folder shows what matches
+let foldersData = [], foldersShown = [];
+function drawFolders() {
+  const q = $("doc-find").value.trim().toLowerCase();
+  foldersShown = q ? foldersData.filter(f => f.documents.some(d => d.toLowerCase().includes(q))) : foldersData;
+  const hits = foldersShown.reduce((n, f) => n + f.documents.filter(d => d.toLowerCase().includes(q)).length, 0);
+  $("doc-find-n").textContent = q ? `${hits} match${hits === 1 ? "" : "es"}` : "";
+  if (q && !foldersShown.length) return $("folders").replaceChildren(h("div", { class: "card empty find-none" },
+    h("b", {}, "No document's name has that in it."), h("br"), "Try a form (W-2, 1099), a year or part of a name."));
+  $("folders").replaceChildren(...foldersShown.map((f, i) => folderCard(f, foldersData.indexOf(f), q)));
+}
+$("doc-find").addEventListener("input", drawFolders);
+$("doc-find").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.value) { e.target.value = ""; drawFolders(); } });
+addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")
+    || document.querySelector("dialog[open]")) return;
+  e.preventDefault();
+  if (location.hash && !location.hash.startsWith("#todo")) location.hash = "";
+  requestAnimationFrame(() => { $("doc-find").focus(); $("doc-find").select(); });
+});
+// A figure tile: the number, then its label with an icon beside it, so a hand finds the tile without reading. A whole
+// number counts up as it appears.
 const si = ico => h("span", { class: "si", "aria-hidden": "true" }, ico);
 function stat(num, lbl, cls = "", ico = "") {
-  return h("div", { class: "stat " + cls }, h("div", { class: "num" }, num), h("div", { class: "lbl" }, ico ? si(ico) : null, lbl));
+  const n = h("div", { class: "num" }, num);
+  if (typeof num === "number") countUp(n, num);
+  return h("div", { class: "stat " + cls }, n, h("div", { class: "lbl" }, ico ? si(ico) : null, lbl));
 }
 async function load() {
   // the panel goes over the figure tiles at the top, where the eye is; the folders further down get skeletons of their own
@@ -42,10 +76,13 @@ async function load() {
       stat(years.length ? `${years[0]}–${years.at(-1).slice(2)}` : "—", years.length ? `${years.length} tax years` : "no tax years yet", "", "📅"),
       stat(returns, "filed returns to carry forward from", returns ? "good" : "warn", "🗄️"),
       stat(`${ready}/${s.models.length}`, "chat models ready", ready ? "good" : "warn", "💬"));
-    $("folders").replaceChildren(...(w.folders.length ? w.folders.map(folderCard) : [tuckEmpty("hello", w.exists ? "No documents yet" : "Welcome to taxtrace",
+    foldersData = w.folders;
+    $("doc-find-box").hidden = !w.folders.length;
+    if (w.folders.length) drawFolders();
+    else $("folders").replaceChildren(tuckEmpty("hello", w.exists ? "No documents yet" : "Welcome to taxtrace",
       "Hi, I'm Tuck! Bring your tax documents in and I'll file them by year, then trace every number back to its page.",
       w.exists ? "Add some on the Import screen, or with " : "Create the workspace on the Import screen, or with ", h("code", {}, "taxtrace import <folder or zip>"), ".",
-      h("br"), h("a", { class: "btn go", href: "#import", style: "display:inline-block;margin-top:10px" }, "Import documents"))]));
+      h("br"), h("a", { class: "btn go", href: "#import", style: "display:inline-block;margin-top:10px" }, "Import documents")));
     $("models").replaceChildren(...s.models.map((m, i) => h("li", { class: m.ready ? "" : "off" }, h("span", { class: "num" }, i + 1),
       h("div", {}, h("div", { class: "name" }, m.label, h("span", { class: "pill " + (m.cloud ? "cloud" : "mine") }, m.cloud ? m.sees : "unmasked · this Mac")),
         h("div", { class: "why" }, m.ready ? m.model : m.why)))));
@@ -77,9 +114,29 @@ function dueLabel(t) {
   const label = t.group === "overdue" ? `${when} · ${-t.days}d overdue` : t.group === "today" ? "Today" : when;
   return t.time ? `${label}, ${t.time}` : label;
 }
+const todoTags = t => [h("span", { class: "tag sec" }, t.section), t.due ? h("span", { class: "tag due" }, dueLabel(t)) : null];
+const todoMore = t => [...t.notes.map(n => html("li", {}, inline(n))),
+  ...t.subtasks.map(s => html("li", { class: "task" + (s.done ? " done" : "") }, inline(s.text)))];
+// An item in the reading window: its whole text, then its notes and sub-tasks beside it; the arrows step through the list.
+function todoRead(t) {
+  const more = todoMore(t);
+  return { title: html("span", {}, inline(t.title)), tags: todoTags(t).filter(Boolean), cls: `rd-todo g-${t.group}`,
+    main: t.detail.length ? t.detail.map(p => html("p", {}, inline(p))) : [html("p", {}, inline(t.text))],
+    side: more.length ? [h("h4", {}, [t.notes.length ? "Notes" : "", t.subtasks.length ? "Sub-tasks" : ""].filter(Boolean).join(" and ")),
+      h("ul", { class: "more" }, more)] : [] };
+}
+let todoShown = [];  // the items in the order the page shows them, for the reading window's arrows
+// Ticking an item: it is written to todo.md at once, and the toast's Undo (8 s) writes it back.
+function todoUndo(t) {
+  toast(h("span", {}, "Marked done: ", html("b", {}, inline(t.title))), { tone: "win", undo: async () => {
+    await api("/api/todo/undo", { line: t.line, text: t.raw });
+    await loadTodo();
+    const back = document.getElementById(`todo-${t.line}`);
+    if (back) { back.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); back.classList.add("flash"); }
+  } });
+}
 function todoCard(t, i) {
-  const more = [...t.notes.map(n => html("li", {}, inline(n))),
-    ...t.subtasks.map(s => html("li", { class: "task" + (s.done ? " done" : "") }, inline(s.text)))];
+  const more = todoMore(t);
   const err = h("div", { class: "err", hidden: true });
   const card = h("div", { class: `card tcard g-${t.group}`, "data-line": t.line, id: `todo-${t.line}`, style: `animation-delay:${Math.min(i * 40, 400)}ms` },
     h("div", { class: "row" },
@@ -89,6 +146,7 @@ function todoCard(t, i) {
         try {
           await api("/api/todo/done", { line: t.line, text: t.raw });
           todoJustDone = true;
+          todoUndo(t);
           const cheer = mascotOn() ? 1400 : 0;  // Tuck cheers in the card's place, then it goes
           if (cheer) card.append(h("div", { class: "tk-done", role: "status" }, tuck("cheer", 56), h("b", {}, pick(TUCK_DONE))));
           setTimeout(() => card.classList.add("gone"), cheer);
@@ -96,13 +154,12 @@ function todoCard(t, i) {
         } catch (x) { box.checked = false; box.disabled = false; err.textContent = x.message; err.hidden = false; setTimeout(loadTodo, 2500); }
       } }),
       h("div", { class: "body" },
-        h("div", { class: "tags" }, h("span", { class: "tag sec" }, t.section), t.due ? h("span", { class: "tag due" }, dueLabel(t)) : null),
+        h("div", { class: "tags" }, todoTags(t)),
         html("div", { class: "title" }, inline(t.title)),
-        more.length || t.detail.length ? h("details", {}, h("summary", {}, [t.detail.length ? "Details" : "",
+        more.length || t.detail.length ? h("button", { class: "rd-open", type: "button", "aria-haspopup": "dialog", title: "Read it in full",
+          onclick: () => openReader(todoShown, todoShown.indexOf(t), todoRead, { what: "to-do" }) }, [t.detail.length ? "Details" : "",
           t.notes.length ? `${t.notes.length} note${t.notes.length > 1 ? "s" : ""}` : "",
-          t.subtasks.length ? `${t.subtasks.length} sub-task${t.subtasks.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")),
-          t.detail.length ? h("div", { class: "detail" }, t.detail.map(p => html("p", {}, inline(p)))) : null,
-          more.length ? h("ul", { class: "more" }, more) : null) : null,
+          t.subtasks.length ? `${t.subtasks.length} sub-task${t.subtasks.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")) : null,
         err)));
   return card;
 }
@@ -121,6 +178,7 @@ async function loadTodo() {
       return;
     }
     const by = Object.fromEntries(TODO_GROUPS.map(([k]) => [k, d.items.filter(t => t.group === k)]));
+    todoShown = TODO_GROUPS.flatMap(([k]) => by[k]);
     $("todo-stats").replaceChildren(...TODO_GROUPS.map(([k, label]) => {
       const s = stat(by[k].length, label, "", TODO_ICONS[k]); s.classList.add("g-" + k); return s;
     }));
