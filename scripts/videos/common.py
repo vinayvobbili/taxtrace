@@ -26,7 +26,6 @@ WORDS_PER_SECOND = 2.55  # Kokoro's af_heart, a little slower than it speaks, so
 LEAD = 0.6  # a beat before the voice has anything to look at
 SPEECH_WPS = 3.0  # what af_heart really does: for a card that must not linger
 SHOWN_HOME = "~/TaxData"  # what the page says the workspace is called (the real one is a temporary folder)
-TAGLINE = "Every number, traced to its page."
 
 
 def seconds_to_say(text: str) -> float:
@@ -69,24 +68,38 @@ class Scene:
 
 @dataclass
 class Video:
-    """A video: its title card, the problem it opens on, and the scenes of the walkthrough.
+    """A video: its title card, the warm opening, the turn to taxtrace, the walkthrough and the closing card.
 
-    name: the file stem (`taxtrace-demo`, `taxtrace-01-import`). subtitle: under the title card's logo.
-    problem: lines for the animated problem scene, and `problem_say` is its narration; `problem_cues` are the phrases
-    of that narration where each line drops in (none: the lines fall at even gaps). max_seconds: the length this
-    video must stay under.
+    name: the file stem (`taxtrace-demo`, `taxtrace-01-import`). subtitle: under the title card's name.
+    problem_art: the opening's drawn pictures (a name in pictures.PICTURES, a label of at most two words), and
+    `problem_say` its narration: the context first, warmly, then the problem in one matter-of-fact beat, never a
+    question; `problem_cues` are the phrases of it where each picture drops in. The story never goes back to the
+    problem after the turn. turn_say: what the voice says over the turn card (default "Meet taxtrace." and the
+    tagline). closing: the closing card's (what to do now, the next video's name), and for the tour the two ways to
+    install (cards.WAYS) as a third item; closing_say what the voice says over it. max_seconds: the length this video
+    must stay under.
     """
 
     name: str
     subtitle: str
-    problem: list[str]
+    problem_art: list[tuple[str, str]]
     problem_say: str
     scenes: list[Scene]
-    max_seconds: float = 130.0
     problem_cues: tuple[str, ...] = ()
+    max_seconds: float = 130.0
+    tagline: str = "Every number, traced to its page."
+    turn_say: str = ""
+    closing: tuple = ("", "")
+    closing_say: str = ""
+
+    @property
+    def turn(self) -> str:
+        return self.turn_say or f"Meet taxtrace. {self.tagline}"
 
 
-VIEW = {"viewport": {"width": 1536, "height": 864}, "device_scale_factor": 1.25, "color_scheme": "light"}
+# A 1280 x 720 page scaled to the 1080p frame: the page's text comes out 1.5 times its size (at 1.25 it was too small
+# to read once the recording sits in its browser window), and the page still lays out as the desktop one.
+VIEW = {"viewport": {"width": 1280, "height": 720}, "device_scale_factor": 1.5, "color_scheme": "light"}
 VIDEO_SIZE = {"width": 1920, "height": 1080}  # the reel's frame; the capture is scaled up to it on saving
 assert VIEW["viewport"]["width"] * VIDEO_SIZE["height"] == VIEW["viewport"]["height"] * VIDEO_SIZE["width"]
 
@@ -120,7 +133,8 @@ def pretend_models() -> Iterator[None]:
             time.sleep(0.04)  # a model writes as it goes
             yield word + " "
 
-    ready = [{"backend": b, "label": chat.LABELS[b], "model": m, "cloud": b in chat.CLOUD, "ready": ok, "why": why}
+    ready = [{"backend": b, "label": chat.LABELS[b], "model": m, "cloud": b in chat.CLOUD, "ready": ok, "why": why,
+              "sees": "masked" if b in chat.CLOUD else "unmasked"}  # as the real status says it, by default
              for b, m, ok, why in (("claude", "claude-sonnet-5-5", True, ""),
                                    ("agy", "claude-sonnet-5-5-medium", False,
                                     "the Antigravity CLI (agy) isn't installed"),

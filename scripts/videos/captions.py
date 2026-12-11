@@ -7,11 +7,12 @@ build.py calls `write_for` after every render, so a rebuilt video gets fresh cap
 videos already rendered, without rendering anything: it reads the segments' lengths (sNNN.mkv) and the spoken lines'
 lengths (sNNN.wav) that the render left in OUT/NAME/work. The captions follow what the voice said then, so
 write them before editing a narration, and rebuild the video after. NAME.txt is the narration as plain paragraphs
-(the problem, the tagline, each scene): the page's "Read the narration" holds the same words.
+(the opening, the turn, each scene, the closing): the page's "Read the narration" holds the same words.
 
-A reel is: a silent title card, the problem, the tagline, one segment per scene, and the title card again. Each
-segment's narration starts with the segment; its words are spread over the spoken line's length, a sentence at a time
-(a long sentence is cut at its commas, then at spaces), in proportion to the letters each cue holds.
+A reel is: a silent title card, the warm opening, the turn to taxtrace, one segment per scene, and the closing card.
+Each segment's narration starts with the segment; its words are spread over the spoken line's length, a sentence at a
+time (a long sentence is cut at its commas, then at spaces), in proportion to the letters each cue holds. embed() puts
+the captions into a copy of the video as a subtitle track, to review it with the words on screen.
 """
 
 from __future__ import annotations
@@ -26,14 +27,14 @@ OUT = Path(__file__).resolve().parent / "out"
 MAX_CHARS = 80  # a cue is at most this many letters: two short lines, never a paragraph
 
 
-def narrations(video, tagline: str) -> list[str]:
-    """What each segment of the reel says, in order ("" for a silent card)."""
-    return ["", video.problem_say, tagline, *(scene.say for scene in video.scenes), ""]
+def narrations(video) -> list[str]:
+    """What each segment of the reel says, in order ("" for the silent title card)."""
+    return ["", video.problem_say, video.turn, *(scene.say for scene in video.scenes), video.closing_say]
 
 
-def narration_text(video, tagline: str) -> str:
+def narration_text(video) -> str:
     """The narration as plain paragraphs, in the order it is spoken: what a reader of the page can read instead."""
-    return "\n\n".join(p for p in narrations(video, tagline) if p.strip()) + "\n"
+    return "\n\n".join(p for p in narrations(video) if p.strip()) + "\n"
 
 
 def split_text(text: str, limit: int = MAX_CHARS) -> list[str]:
@@ -114,22 +115,30 @@ def seconds_of(path: Path) -> float:
     return float(run.stdout.strip())
 
 
-def write_for(video, tagline: str, where: Path) -> Path:
+def write_for(video, where: Path) -> Path:
     """Write `where`/NAME.vtt for a rendered video from its work folder (`where`/work); returns the path."""
     work = where / "work"
-    lines = narrations(video, tagline)
+    lines = narrations(video)
     lengths = [seconds_of(work / f"s{i:03d}.mkv") for i in range(1, len(lines) + 1)]
     speech = [seconds_of(work / f"s{i:03d}.wav") if text.strip() else 0.0
               for i, text in enumerate(lines, 1)]
     out = where / f"{video.name}.vtt"
     out.write_text(captions(lines, lengths, speech), encoding="utf-8")
-    (where / f"{video.name}.txt").write_text(narration_text(video, tagline), encoding="utf-8")
+    (where / f"{video.name}.txt").write_text(narration_text(video), encoding="utf-8")
+    return out
+
+
+def embed(mp4: Path, vtt_file: Path, out: Path) -> Path:
+    """A copy of `mp4` with the captions as a soft English subtitle track, on by default, for reviewing."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(mp4), "-i",
+                    str(vtt_file), "-map", "0", "-map", "1", "-c", "copy", "-c:s", "mov_text", "-metadata:s:s:0",
+                    "language=eng", "-disposition:s:0", "default", str(out)], check=True)
     return out
 
 
 def main(argv: list[str] | None = None) -> None:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from common import TAGLINE
     from stories import TOUR
     from tutorials import TUTORIALS
 
@@ -142,7 +151,7 @@ def main(argv: list[str] | None = None) -> None:
     if unknown:
         sys.exit(f"no such video: {', '.join(unknown)}")
     for name in args.names or list(videos):
-        print(f"Wrote {write_for(videos[name], TAGLINE, args.out.expanduser().resolve() / name)}")
+        print(f"Wrote {write_for(videos[name], args.out.expanduser().resolve() / name)}")
 
 
 if __name__ == "__main__":

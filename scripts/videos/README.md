@@ -10,11 +10,11 @@ edges. Never in a terminal: a step the page has no screen for is dropped, not fa
 
 | Video | Screen it films |
 |---|---|
-| `taxtrace-demo` (2 min) | Overview (status, to-do list, moves), Import (files chosen with the file picker, then filed), Entry sheet (values, statuses, sources; the to-do links), the chat and its "what was sent" panel |
+| `taxtrace-demo` (2 min) | Overview (status, to-do list, moves), Import (files chosen with the file picker, then filed), Entry sheet (values and their sources, then estimates and missing), the chat and its "what was sent" panel, an amount staying on the computer, the Budget on its demo data; then the two ways to install |
 | `taxtrace-01-import` | Import: choose files, what the page recognises (form, year, owner), what it skips, filing them, the folders on the Overview |
 | `taxtrace-02-entry-sheet` | Entry sheet: the counts, each value with its document and page, estimates and missing, what is still to come |
 | `taxtrace-03-todo-and-moves` | Overview: the status tiles, the to-do list (one item ticked off), the year's moves |
-| `taxtrace-04-ask-the-chat` | The chat: what a cloud model is sent (digits as pound signs, names as stars), who answers, an amount staying on the Mac |
+| `taxtrace-04-ask-the-chat` | The chat: what an online model is sent (names and towns as stars), who answers, an amount staying on the computer and the offer to ask Claude with it masked |
 
 The first set had six tutorials. Three have no screen in the page and were dropped or merged: a document's layout
 (`outline` and `redact`: the masking is shown in the chat's "what was sent" panel), the form readings box by box (each
@@ -24,7 +24,11 @@ value's document and page is on the Entry sheet), and the MCP tools (a Claude Co
 source .venv/bin/activate            # taxtrace's environment: uv pip install -e ".[dev,mcp,video]" playwright
 python -m playwright install chromium
 scripts/videos/make-videos --dry     # a screenshot after each action, to check framing (cheap, no video)
+python scripts/videos/review_before.py taxtrace-demo   # before rendering: each segment's pictures beside its words
 scripts/videos/make-videos           # record and render every video (Kokoro narration; needs Apple Silicon)
+python scripts/videos/review.py scripts/videos/out/taxtrace-demo/taxtrace-demo.mp4 /tmp/review   # after: stills at each cut
+python scripts/videos/narration_check.py --heard   # what Whisper heard of each line (an acronym said wrongly)
+python scripts/videos/cards.py /tmp/cards taxtrace-01-import   # one video's cards as pictures
 scripts/videos/make-videos taxtrace-demo taxtrace-04-ask-the-chat    # just those
 python scripts/videos/publish.py     # re-encode them into site/, with captions, narration, posters and og.jpg
 python scripts/videos/demo.py        # just the household: print what the real commands say about it
@@ -34,9 +38,11 @@ python scripts/videos/mascot_shots.py OUT   # screenshots of Tuck: the loading p
 `demo.held()` keeps the served page's loads (the Overview, Entry sheet and Budget) waiting until its event is set, so
 a scene or a screenshot can show the loading panel; `taxtrace ui` itself never waits.
 
-Output goes to `scripts/videos/out/NAME/` (git ignores it): `clips/`, `NAME.mp4`, its poster, `NAME.vtt` and `NAME.txt`.
-Music: `slidecast compose -o scripts/videos/out` writes the bed and stings that `build.py` reads by default; without
-them the videos have the voice only.
+Output goes to `scripts/videos/out/NAME/` (git ignores it): `clips/`, `NAME.mp4`, its poster, `NAME.vtt` and `NAME.txt`;
+`out/review-with-subtitles/NAME.mp4` is the same video with its captions on, to watch while reviewing. Music: an upbeat
+bed ducked under the voice, an opening chime and a closing one. `music.py` finds them in `out/music` or
+`~/.cache/taxtrace-videos/music` and composes them there (`slidecast compose --style upbeat`) when missing; a video
+never renders silent unless `--no-music` says so, and the build fails when its first seconds are.
 
 | File | What it holds |
 |---|---|
@@ -44,16 +50,25 @@ them the videos have the voice only.
 | `mascot_shots.py` | Screenshots of Tuck on the household: the loading panel in light, dark and narrow, and each screen's headline |
 | `stories.py` | The tour, every scene's narration and mouse actions (`Scene`), and the page helpers |
 | `tutorials.py` | The four tutorials |
-| `cards.py` | The title card (silent 3 s, and the closing card) and the animated problem scene |
+| `cards.py` | The title card, the warm opening with its pictures, the turn ("Meet taxtrace") and the closing card (the next video; on the tour, the two ways to install), with Tuck drawn by the page's own code |
+| `pictures.py` | The opening's drawn pictures: original SVGs on made-up data |
+| `frame.py` | Lays each clip into a drawn browser window showing `taxtrace.localhost:8766` |
+| `music.py` | Finds or composes the music; checks a video's opening is not silent |
 | `common.py` | `Scene` and `Video`, the narration timing, the served page, the pretend models |
-| `build.py` | Records the scenes, assembles the reel, renders it, writes its captions and narration |
+| `build.py` | Records the scenes, assembles the reel, renders it, writes its captions and narration, checks the narration |
+| `narration_check.py` | Fails a render whose audio is not its script (lengths, and local Whisper through `media-text`) |
+| `review_before.py`, `review.py` | The first-time viewer's sheets: before rendering (cards and dry-run shots beside each line), and after (a still at every cut beside the captions) |
 | `captions.py` | `NAME.vtt` from the narration and the rendered segments' lengths, and `NAME.txt`, the narration as paragraphs; run alone it captions videos already rendered, with no re-render |
 | `publish.py` | Copies the finished files into `site/`: H.264 with the moov atom first, the posters and the link preview (made by `posters.py`) |
 | `posters.py` | Designed thumbnails (`site/*.jpg`, `og.jpg`): the whole screen from the real UI, a title and a play button; `python scripts/videos/posters.py` regenerates them alone |
 
-The story follows slidecast's shape: a silent title card, a gentle problem, the tagline "Every number, traced to its
-page." at the turn, the walkthrough, and the title card again. Each clip is held as long as its narration. slidecast's
-`Recorder` moves the cursor and fails a scene when a sticky or fixed element is sliced by the frame's edge.
+The story: the title card with Tuck waving under the opening chime, a warm opening that draws the problem once (at most
+three pictures, each landing as its words are said), the turn ("Meet taxtrace. Every number, traced to its page."), the
+walkthrough inside a browser window, and a closing card with the next step. The story never goes back to the problem.
+Each clip is held as long as its narration; a control is ringed in teal just before it is pressed. The page is filmed
+at 1280 x 720 and scaled 1.5 times, so its text reads in the frame. slidecast's `Recorder` moves the cursor and fails a
+scene when a sticky or fixed element is sliced by the frame's edge. Short words are said in full or explained the first
+time ("an online model like Claude"); "API" is never said (the voice reads it "AP, I").
 
 What is real and what is pretend: the workspace and its documents are built with the real `import`, `w2`, `1098`,
 `moves` and `entry` commands (the setup, never filmed); the page is the real `taxtrace ui`, with the real import,
