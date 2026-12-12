@@ -128,10 +128,12 @@ def get_moves(
     year: Annotated[int | None, Field(ge=2000, le=2100, description=(
         "The tax year (default: the latest year `taxtrace moves` saved)."))] = None,
 ) -> dict:
-    """The year's tax-saving moves as `taxtrace moves` ranked them (most dollars first): each one's name, what to
-    do, its deadline (real), whether it's done, and its amount and saving masked, so the order and the dates are
-    what you can read. Also the items left for the return and the questions the plan still has. Nothing is
-    worked out or changed here; the person runs `taxtrace moves` to refresh it. For the to-dos use get_todo."""
+    """Use to see which tax-saving actions matter most this year and by when. Returns the moves as `taxtrace moves`
+    ranked them (most dollars first): each one's name, what to do, its deadline (real), whether it's done, and its
+    amount and saving masked, so the order and the dates are what you can read. Also the items left for the return
+    and the questions the plan still has. Read-only: nothing is worked out or changed here, and no amount is ever
+    returned; if no plan is saved for the year the result says so, and the person runs `taxtrace moves` to
+    create or refresh it. For the to-dos use get_todo; for stock-sale detail use get_sales."""
     return _call(review.moves_list, year)
 
 
@@ -140,11 +142,13 @@ def get_jobchange(
     year: Annotated[int | None, Field(ge=2000, le=2100, description=(
         "The tax year (default: the latest year `taxtrace jobchange` saved)."))] = None,
 ) -> dict:
-    """The year with a change of job against the year without one, as `taxtrace jobchange` saved it: the leave and
-    start dates, the rollover deadline, how many paychecks are left, whether a 401(k) limit is passed and which
-    quarters fall short of the safe harbor (all real), and per case (stay or leave) its wages, withholding, Social
-    Security, 401(k), loan, tax and balance masked, plus the questions left. Nothing is worked out or changed here;
-    the person runs `taxtrace jobchange` to refresh it. For the year's ranked actions use get_moves."""
+    """Use when the person is changing jobs and wants the two scenarios side by side. Returns the year with a change
+    of job against the year without one, as `taxtrace jobchange` saved it: the leave and start dates, the rollover
+    deadline, how many paychecks are left, whether a 401(k) limit is passed and which quarters fall short of the
+    safe harbor (all real), and per case (stay or leave) its wages, withholding, Social Security, 401(k), loan, tax
+    and balance masked, plus the questions left. Read-only: nothing is worked out or changed here and no amount is
+    returned; if no comparison is saved for the year the result says so, and the person runs `taxtrace jobchange`
+    to create or refresh it. For the year's ranked actions use get_moves."""
     return _call(review.jobchange_list, year)
 
 
@@ -153,11 +157,13 @@ def get_sales(
     year: Annotated[int | None, Field(ge=2000, le=2100, description=(
         "The tax year (default: the latest year `taxtrace sales` saved)."))] = None,
 ) -> dict:
-    """The year's stock sales as `taxtrace sales` saved them: Schedule D and Form 8949 totals by box, the loss
-    allowed and carried, and the room left for losses (all amounts masked), and the wash-sale windows with their
-    real sale and end dates, whether each is still open and lost for good, and the purchases inside it (real
-    dates, masked symbol and account). Also the questions left. Nothing is worked out or changed here; the person
-    runs `taxtrace sales` to refresh it. For the year's ranked actions use get_moves."""
+    """Use to check the year's stock sales and which wash-sale windows are still open. Returns the sales as
+    `taxtrace sales` saved them: Schedule D and Form 8949 totals by box, the loss allowed and carried, and the room
+    left for losses (all amounts masked), and the wash-sale windows with their real sale and end dates, whether
+    each is still open and lost for good, and the purchases inside it (real dates, masked symbol and account).
+    Also the questions left. Read-only: nothing is worked out or changed here and no amount, symbol or account is
+    returned unmasked; if no sales are saved for the year the result says so, and the person runs `taxtrace sales`
+    to create or refresh them. For the year's ranked actions use get_moves."""
     return _call(review.sales_list, year)
 
 
