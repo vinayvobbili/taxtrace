@@ -31,6 +31,10 @@ SMOKE = {
     "tests/test_web_import.py": "the page's import endpoint wants its token and refuses unsafe names and git folders",
     "tests/test_web_entry.py": "the entry sheet's API: token, year check, and the sheet it returns",
     "tests/test_site.py::test_page_is_self_contained": "the landing page ships what it links",
+    "tests/test_insights.py::test_a_filed_year_flows_to_the_dollar_and_lands_on_its_lines":
+        "the Insights money flow adds up to the dollar from a filed year",
+    "tests/test_insights.py::test_the_page_gets_the_screen_with_its_token_only": "the Insights API wants its token",
+    "tests/test_page_parts.py::test_the_page_script_parses_with_every_part_in_one_scope": "the page script parses",
 }
 
 
