@@ -147,10 +147,10 @@ def test_form_checks_report_passes_and_questions(workspace_with_documents):
 
 def test_form_checks_report_a_failure_without_its_value(workspace_home):
     from test_k1 import edited
-    draw(workspace_home / "2025" / "bad 1098.pdf", [edited(FORM_1098, **{"171,305.62": "17,130.56"})])
+    draw(workspace_home / "2025" / "bad 1098.pdf", [edited(FORM_1098, **{"170,000.00": "17,000.00"})])
     out = call("get_form_checks", form="1098", id=1)
     assert out["forms_failing"] == 1 and out["forms"][0]["failed"]
-    assert "17,130" not in json.dumps(out) and "171,305" not in json.dumps(out)
+    assert "17,000" not in json.dumps(out) and "170,000" not in json.dumps(out)
 
 
 def test_todo_groups_by_due_date_with_masked_text(workspace_with_documents):
@@ -211,7 +211,7 @@ def test_moves_for_a_year_not_saved_says_which_are(workspace_home):
 
 
 JOBCHANGE_PLAN = {
-    "year": 2026, "leave": "2026-12-11", "start": "2027-01-04", "after_year": False,
+    "year": 2026, "leave": "2026-12-08", "start": "2027-01-04", "after_year": False,
     "rollover_deadline": "2027-04-15",
     "cases": [
         {"name": "Stay at Initech", "paychecks": 2, "wages": "187654.32", "old_wages": "187654.32",
@@ -223,7 +223,7 @@ JOBCHANGE_PLAN = {
          "deferred": "19876.54", "room": "3623.46", "over_limit": True, "loan_taxed": "5432.10",
          "loan_cost": "2109.87", "tax": "36543.21", "balance": "2345.67", "quarters_short": [4]},
     ],
-    "questions": ["the new salary of 196,000 isn't confirmed: `--confirm new_salary=196,000`"],
+    "questions": ["the new salary of 150,000 isn't confirmed: `--confirm new_salary=150,000`"],
 }
 
 SALES_PLAN = {
@@ -245,12 +245,12 @@ def save_year(home: Path, folder: str, plan: dict) -> None:
 def test_jobchange_keeps_dates_and_masks_every_amount(workspace_home):
     save_year(workspace_home, workspace.JOBCHANGE, JOBCHANGE_PLAN)
     out = call("get_jobchange")
-    assert out["year"] == 2026 and out["leave"] == "2026-12-11" and out["rollover_deadline"] == "2027-04-15"
+    assert out["year"] == 2026 and out["leave"] == "2026-12-08" and out["rollover_deadline"] == "2027-04-15"
     assert [(c["paychecks"], c["over_limit"], c["quarters_short"]) for c in out["cases"]] == [
         (2, False, []), (1, True, [4])]
     assert out["cases"][0]["room"] is None and out["cases"][0]["tax"] == "##,###.##"
     blob = json.dumps(out)
-    for secret in ["187654", "187,654", "31234", "35432", "1234.56", "198765", "19876", "36543", "196,000",
+    for secret in ["187654", "187,654", "31234", "35432", "1234.56", "198765", "19876", "36543", "150,000",
                    "Initech", "Globex"]:
         assert secret not in blob, secret
     assert call("get_jobchange", year=2026) == out

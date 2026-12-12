@@ -103,16 +103,16 @@ def test_names_next_to_figures_are_masked_and_glued_ones_take_the_figure_with_th
 
 
 @pytest.mark.parametrize("line", [
-    "born 05/12/2021", "DOB: 2021-05-12", "date of birth 3/4/2022", "birthday April 2, 2022",
-    "Jordan was born in 2021", "age 2025",
+    "born 01/01/2019", "DOB: 2019-01-01", "date of birth 2/2/2020", "birthday March 3, 2020",
+    "Jordan was born in 2019", "age 2025",
 ])
 def test_birth_dates_and_birth_years_stay_masked(line):
     assert not any(ch.isdigit() for ch in amounts(line))
 
 
 def test_old_dates_stay_masked_even_without_a_birth_word():
-    assert amounts("on 05/12/1984") == "on ##/##/####"
-    assert amounts("on 05/12/84") == "on ##/##/##"
+    assert amounts("on 01/01/1980") == "on ##/##/####"
+    assert amounts("on 01/01/80") == "on ##/##/##"
 
 
 def test_an_email_an_address_and_a_street_number_are_masked():

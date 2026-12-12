@@ -24,25 +24,25 @@ FILED = [
         "A    1      personal use days. Check the QJV box A 365",
         "3 Rents received. . . . . . . . . . . . . . . . . . . . . . 3 13,200.",
         "5 Advertising. . . . . . . . . . . . . . . . . . . . . . . 5",
-        "12 Mortgage interest paid to banks, etc. (see instructions). . . . . . 12 7,415.",
-        "16 Taxes. . . . . . . . . . . . . . . . . . . . . . . . . . 16 2,310.",
-        "18 Depreciation expense or depletion. . . . . . . . . . . . 18 9,350.",
-        "19 Other (list) > See Stmt 1        19       1,265.",
-        "20 Total expenses. Add lines 5 through 19. . . . . . . . . . 20 20,340.",
+        "12 Mortgage interest paid to banks, etc. (see instructions). . . . . . 12 7,400.",
+        "16 Taxes. . . . . . . . . . . . . . . . . . . . . . . . . . 16 2,300.",
+        "18 Depreciation expense or depletion. . . . . . . . . . . . 18 9,090.",
+        "19 Other (list) > See Stmt 1        19       1,250.",
+        "20 Total expenses. Add lines 5 through 19. . . . . . . . . . 20 20,040.",
     ],
     [
         "Statement 1",
         "Schedule E, Line 19 - 2208 QUENBY MILL ROAD",
         "Other Rental and Royalty Expenses",
-        "Association Dues. . . . . . . . . . . . . . . . . . . $ 1,140.",
-        "Miscellaneous. . . . . . . . . . . . . . . . . . . . . . 125.",
-        "Total $     1,265.",
+        "Association Dues. . . . . . . . . . . . . . . . . . . $ 1,100.",
+        "Miscellaneous. . . . . . . . . . . . . . . . . . . . . . 150.",
+        "Total $     1,250.",
     ],
 ]
 POLICY = [
     "Brindlewood Mutual Insurance Company",
     "Landlord's Rental Dwelling Declarations                ST 32",
-    "Policy Number: 7700412233",
+    "Policy Number: 1234567890",
     "Policy Term: From 03/18/2025 to",
     "New Policy Effective Date: 03/18/2025",
     "03/18/2026, 12:01 A.M. Standard Time",
@@ -50,19 +50,19 @@ POLICY = [
     "The residence premises covered by this policy is located at:",
     "2208 QUENBY MILL RD     LARKSPUR     ZZ   99902",
     "A - Dwelling          $  310,000        $  842.00",
-    "Current Annual Premium: $ 918.40",
+    "Current Annual Premium: $ 900.00",
 ]
 ANSWERS = (para("Did you pay any estimated taxes in 2025?") + para("No") + para("Rental property:")
            + para("What is the rental income and expenses for 2025?") + para("Rental income = $1,150/month")
            + para("Repairs expenses = $640/year") + para("Cleaning expense = $300/year"))
 PROJECTED = {"through": 2025, "projected": True, "assets": [{
     "asset": "1", "description": "Residential bldg", "activity": "Rental - 2208 Quenby Mill Road",
-    "basis": "257150", "annual": "9350.91", "method": "SL",
+    "basis": "250000", "annual": "9090.00", "method": "SL",
     "from": {"file": "2020 Return.pdf", "year": 2020, "page": 40, "quote": "1 Residential bldg", "accumulated": "0"},
-    "years": [{"year": 2024, "depreciation": "9350.91", "accumulated": "0", "last": False},
-              {"year": 2025, "depreciation": "9350.91", "accumulated": "0", "last": False}]}]}
-SECRETS = ["Quenby", "QUENBY", "2208", "13,200", "13800", "1150", "1,150", "918", "6842", "1486", "9350", "7415",
-           "Brindlewood", "7700412233"]
+    "years": [{"year": 2024, "depreciation": "9090.00", "accumulated": "0", "last": False},
+              {"year": 2025, "depreciation": "9090.00", "accumulated": "0", "last": False}]}]}
+SECRETS = ["Quenby", "QUENBY", "2208", "13,200", "13800", "1150", "1,150", "900", "6800", "1500", "9090", "7400",
+           "Brindlewood", "1234567890"]
 
 
 def test_a_filed_schedule_e_is_read_with_its_line_19_statement(tmp_path: Path):
@@ -72,9 +72,9 @@ def test_a_filed_schedule_e_is_read_with_its_line_19_statement(tmp_path: Path):
     assert (rental.address, rental.year, rental.kind, rental.fair_rental_days) == (
         "2208 QUENBY MILL ROAD, LARKSPUR, ZZ 99902", 2024, "1", 365)
     assert {n: line.amount for n, line in rental.lines.items()} == {
-        3: Decimal(13200), 12: Decimal(7415), 16: Decimal(2310), 18: Decimal(9350), 19: Decimal(1265)}
-    assert [(o.what, o.amount) for o in rental.other] == [("Association Dues", Decimal(1140)),
-                                                          ("Miscellaneous", Decimal(125))]
+        3: Decimal(13200), 12: Decimal(7400), 16: Decimal(2300), 18: Decimal(9090), 19: Decimal(1250)}
+    assert [(o.what, o.amount) for o in rental.other] == [("Association Dues", Decimal(1100)),
+                                                          ("Miscellaneous", Decimal(150))]
     assert [c.what for c in found.checks] == ["Schedule E: lines 5 to 19 add up to line 20",
                                               "Schedule E: line 19's statement adds up to line 19"]
     assert found.failed == []
@@ -87,9 +87,9 @@ def test_answers_and_a_landlord_policy_are_read():
     assert [(a.what, a.yearly, a.per, a.section) for a in found] == [
         ("Rental income", Decimal(13800), "month", "Rental property"),
         ("Repairs expenses", Decimal(640), "year", "Rental property")]
-    (p,) = policy.read("farmers.pdf", ["\n".join(POLICY)])
+    (p,) = policy.read("landlord-policy.pdf", ["\n".join(POLICY)])
     assert (p.kind, p.number, p.premium, p.starts, p.ends, p.new_since, p.escrow) == (
-        "landlord", "7700412233", Decimal("918.40"), "03/18/2025", "03/18/2026", "03/18/2025", True)
+        "landlord", "1234567890", Decimal("900.00"), "03/18/2025", "03/18/2026", "03/18/2025", True)
     assert p.location == "2208 QUENBY MILL RD LARKSPUR ZZ 99902"
     assert schedule_e.same_place(p.location, "2208 Quenby Mill Road")
     assert not schedule_e.same_place(p.location, "2280 Quenby Mill Road")
@@ -116,8 +116,8 @@ def test_cli_puts_the_year_together_and_asks_what_the_documents_cant_say(
     assert "  2024: lines 3, 12, 16, 18, 19; line 19: Association Dues, Miscellaneous" in out
     saved = json.loads((workspace_home / "schedule-e" / "2025.json").read_text())
     assert {n: line["amount"] for n, line in saved["lines"].items()} == {
-        "3": "13800", "7": "300", "9": "918.40", "12": "6842.17", "14": "640", "16": "1486.20", "18": "9350.91"}
-    assert saved["total_expenses"] == "19537.68" and saved["income_or_loss"] == "-5737.68"
+        "3": "13800", "7": "300", "9": "900.00", "12": "6800.00", "14": "640", "16": "1500.00", "18": "9090.00"}
+    assert saved["total_expenses"] == "19230.00" and saved["income_or_loss"] == "-5430.00"
     asked = [q["text"].split(":")[0] for q in saved["questions"]]
     assert asked == ["line 2", "line 3 is 12 months at the monthly rent", "line 9", "line 18 is rolled forward from "
                      "the 2020 depreciation schedule", "line 19, other (Association Dues, Miscellaneous)"]
@@ -125,14 +125,14 @@ def test_cli_puts_the_year_together_and_asks_what_the_documents_cant_say(
     # what only the person knows, confirmed once, settles its questions on every later run
     assert cli.main(["rental", str(docs), "--year", "2025", "--confirm", "fair_rental_days=365",
                      "--confirm", "personal_use_days=0", "--confirm", "rent_all_year=yes",
-                     "--confirm", "earlier_policy=210.15", "--confirm", "dues=1,140"]) == 0
+                     "--confirm", "earlier_policy=250.00", "--confirm", "dues=1,100"]) == 0
     capsys.readouterr()
     assert cli.main(["rental", str(docs), "--year", "2025"]) == 0
     out = printed(capsys)
-    assert "  line 19 other: confirmed by you" in out and "1,140" not in out and "210" not in out
+    assert "  line 19 other: confirmed by you" in out and "1,100" not in out and "250" not in out
     saved = json.loads((workspace_home / "schedule-e" / "2025.json").read_text())
     assert (saved["fair_rental_days"], saved["personal_use_days"]) == (365, 0)
-    assert (saved["lines"]["9"]["amount"], saved["lines"]["19"]["amount"]) == ("1128.55", "1140")
+    assert (saved["lines"]["9"]["amount"], saved["lines"]["19"]["amount"]) == ("1150.00", "1100")
     assert [q["text"].split(":")[0] for q in saved["questions"]] == [
         "line 18 is rolled forward from the 2020 depreciation schedule"]
 
@@ -159,13 +159,13 @@ def test_a_years_cleaning_and_repairs_added_up_from_receipts_replace_the_answers
 def test_a_label_printed_with_a_split_word_is_read(tmp_path: Path):
     split = [ln.replace("19 Other (list)", "19 O ther (list)") for ln in FILED[0]]
     (rental,) = schedule_e.filed("2021 Return.pdf", text.pages(make_pdf(tmp_path / "2021 Return.pdf", [split])), 2021)
-    assert rental.amount(19) == 1265 and rental.failed == []
+    assert rental.amount(19) == 1250 and rental.failed == []
 
 
 def test_last_years_schedule_rolls_on_and_the_years_own_return_rehearses_the_build(
         tmp_path: Path, workspace_home: Path, capsys):
     make_pdf(tmp_path / "2024 Return.pdf", [*FILED, [ln.replace("2021 Federal", "2024 Federal") for ln in SCHEDULE]])
-    make_pdf(tmp_path / "2025 Return.pdf", [[ln.replace("18 9,350.", "18 10,910.") for ln in FILED[0]], FILED[1]])
+    make_pdf(tmp_path / "2025 Return.pdf", [[ln.replace("18 9,090.", "18 10,639.") for ln in FILED[0]], FILED[1]])
     cli.main(["prior", str(tmp_path / "2024 Return.pdf"), str(tmp_path / "2025 Return.pdf")])
     (docs := tmp_path / "2025").mkdir()
     capsys.readouterr()
@@ -175,7 +175,7 @@ def test_last_years_schedule_rolls_on_and_the_years_own_return_rehearses_the_bui
     assert "  against the filed 2025 Schedule E: 1 of 5 lines match" in out
     assert "  failed: line 3, rents received, is the filed one's (taxtrace's is less)" in out
     assert "line 18, depr" not in out
-    assert "10,910" not in out and "rolled forward" not in out  # last year's schedule: nothing to ask
+    assert "10,639" not in out and "rolled forward" not in out  # last year's schedule: nothing to ask
 
 
 def test_a_confirmation_must_be_one_the_schedule_takes():

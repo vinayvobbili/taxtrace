@@ -79,7 +79,7 @@ class Comparison:
 
 
 def confirmation(spec: str) -> tuple[str, str]:
-    """'leave=2026-12-11', 'new_salary=196,000', 'loan_repaid=yes'."""
+    """'leave=2026-12-08', 'new_salary=150,000', 'loan_repaid=yes'."""
     key, sep, value = (s.strip().lower() for s in spec.partition("="))
     usage = ValueError("--confirm takes leave=YYYY-MM-DD, start=YYYY-MM-DD, new_salary=AMOUNT, sign_on=AMOUNT, "
                        "payout=AMOUNT, percent=N, new_percent=N, loan=AMOUNT, loan_repaid=yes|no or other=AMOUNT")

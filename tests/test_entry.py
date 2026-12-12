@@ -48,8 +48,8 @@ RENTAL = {"address": "48 Oak Lane, Boulder, CO", "year": 2026, "fair_rental_days
           "other": [{"what": "Dues", "amount": "1200", "source": "answers"}], "income_or_loss": "15800",
           "questions": [{"text": "line 9, insurance: last year's return had an amount", "page": 0, "quote": ""}]}
 FOUND = {"year": 2026, "estimated": True, "method": "accrued", "reporting": {"form_8938": False},
-         "accounts": [{"country": "India", "account": "3301", "missing": ["2026-10-01..2026-12-31"],
-                       "files": ["godavari-3301.pdf"], "interest": {"dollars": "120.50"}}],
+         "accounts": [{"country": "India", "account": "1001", "missing": ["2026-10-01..2026-12-31"],
+                       "files": ["examplebank-1001.pdf"], "interest": {"dollars": "120.50"}}],
          "refunds": [], "withheld": [], "sales": [], "taxes": [], "tds": [{"country": "India"}],
          "carryovers": [{"category": "passive", "amt": False, "years": {"2025": "700"}, "file": "2025-return.pdf"},
                         {"category": "passive", "amt": True, "years": {"2024": "50", "2025": "60"},
@@ -110,11 +110,11 @@ def test_last_years_agi_uses_the_2025_forms_line():
 
 def test_foreign_interest_is_an_estimate_while_statements_or_rates_are_missing():
     got = rows(full(), "Foreign interest")
-    assert got["Interest, India account ending 3301"] == ("120.50", entry.ESTIMATE)
+    assert got["Interest, India account ending 1001"] == ("120.50", entry.ESTIMATE)
     assert got["Schedule B line 7b: country"] == ("India", entry.READY)
     assert got["Form 8938"] == ("Not due", entry.READY)
     settled = {**FOUND, "estimated": False, "accounts": [{**FOUND["accounts"][0], "missing": []}]}
-    assert rows(full(found=settled), "Foreign interest")["Interest, India account ending 3301"][1] == entry.READY
+    assert rows(full(found=settled), "Foreign interest")["Interest, India account ending 1001"][1] == entry.READY
 
 
 def test_the_credit_shows_each_carryover_and_warns_about_schedule_b():
@@ -204,7 +204,7 @@ def test_whats_still_to_come_is_last_years_forms_not_yet_here():
     assert not any("Soylent" in c for c in coming)  # its last K-1 was final
     assert not any("Umbrella" in c for c in coming)  # it's in
     assert "1099-DIV: payer 12-3456789, account Z11" in coming
-    assert any("3301: 2026-10-01 to 2026-12-31" in c for c in coming)
+    assert any("1001: 2026-10-01 to 2026-12-31" in c for c in coming)
 
 
 def test_a_form_new_this_year_is_on_the_list_only_when_expected_until_its_read():

@@ -72,7 +72,7 @@ D400 = [
     " 7. Additions to Federal Adjusted Gross Income      7.",
     "211,000",
     " 8. Add Lines 6 and 7      8.",
-    "120",
+    "500",
     " 9. Deductions From Federal Adjusted Gross Income      9.",
     "10. Child Deduction",
     "2",
@@ -85,26 +85,26 @@ D400 = [
     "11. N.C. Itemized Deduction      11.",
     "25,500",
     "11. Deduction amount      11.",
-    "25,620",
+    "26,000",
     "12. a. Add Lines 9, 10b, and 11      12a.",
     "y",
-    "185,380",
+    "185,000",
     "  b. Subtract Line 12a from Line 8      12b.",
     "1.0000",
     "13. Part-year Residents and Nonresidents Taxable Percentage      13.",
-    "p  185,380",
+    "p  185,000",
     "14. N.C. Taxable Income      14.",
-    "7,879",
+    "7,863",
     "15. N.C. Income Tax      15.",
     "0",
     "16. Tax Credits  o      16.",
-    "7,879",
+    "7,863",
     "17. Subtract Line 16 from Line 15      17.",
     "0",
     "18. Consumer Use Tax      18.",
     "C  Y",
     "You certify that no Consumer Use Tax is due",
-    "7,879",
+    "7,863",
     "19. Add Lines 17 and 18      19.",
     "North Carolina Income Tax Withheld",
     "t",
@@ -190,7 +190,7 @@ def test_the_d400s_amounts_are_on_the_row_above_each_label(tmp_path: Path):
     assert state.line("6") == Decimal(211000)
     assert state.line("10a") == Decimal(2)
     assert state.line("11") == Decimal(25500)  # the rows with only a Y or N above them don't count
-    assert state.line("14") == Decimal(185380)  # sharing its row with a watermark's letter
+    assert state.line("14") == Decimal(185000)  # sharing its row with a watermark's letter
     assert state.line("20a") == Decimal(8000)
     assert state.line("28") == Decimal(121)
     assert "26a" not in state.lines  # the row above is another label
@@ -200,8 +200,8 @@ def test_the_d400s_amounts_are_on_the_row_above_each_label(tmp_path: Path):
 
 def test_an_official_print_with_each_amount_on_its_labels_row(tmp_path: Path):
     page = ["D-400 2025 Page 2", " 6. Federal Adjusted Gross Income   6.   211,000",
-            "14. N.C. Taxable Income   14.   185,380", "15. N.C. Income Tax   15.   7,879"]
-    assert read(tmp_path, [page]).d400.lines == {"6": Decimal(211000), "14": Decimal(185380), "15": Decimal(7879)}
+            "14. N.C. Taxable Income   14.   185,000", "15. N.C. Income Tax   15.   7,863"]
+    assert read(tmp_path, [page]).d400.lines == {"6": Decimal(211000), "14": Decimal(185000), "15": Decimal(7863)}
 
 
 def test_schedule_e_and_form_4797_read_their_totals(tmp_path: Path):
@@ -234,13 +234,13 @@ def test_prior_saves_them(tmp_path: Path):
     found = prior.read(path.name, text.pages(path)).to_json()
     assert found["schedule_d"]["lines"]["13"] == "2450"
     assert found["schedule_1"]["lines"]["5"] == "-1300"
-    assert found["d400"]["lines"]["14"] == "185380"
+    assert found["d400"]["lines"]["14"] == "185000"
 
 
 RETURN = {"year": 2025, "f1040": {"lines": {"1z": "190000", "7a": "15000", "8": "-500", "10": "7000", "11a": "211000"}},
           "schedule_1": {"lines": {"1": "210", "4": "90", "5": "-1300", "9": "500"}},
           "schedule_d": {"lines": {"1b": "-100", "8b": "650", "11": "12000", "13": "2450"}},
-          "d400": {"lines": {"6": "211000", "15": "7879"}}}
+          "d400": {"lines": {"6": "211000", "15": "7863"}}}
 PACKET = {"year": 2025, "f1040": None, "d400": None}
 SALES = {"from_forms": True, "net": "3000", "short": "-100", "long": "650", "distributions": "2450",
          "carry_short": "0", "carry_long": "0"}
@@ -281,9 +281,9 @@ def test_the_sale_abroad_and_schedule_e_are_compared_part_by_part():
 
 def test_the_d400s_rate_is_tested_from_the_filed_taxable_income():
     form = d400.Form(2025)
-    checks, _ = d400.compare(form, {"14": Decimal(185380), "15": Decimal(7879)})
+    checks, _ = d400.compare(form, {"14": Decimal(185000), "15": Decimal(7863)})
     assert [c.what for c in checks] == ["line 15 worked from the filed line 14 is the filed return's"]
-    checks, _ = d400.compare(form, {"14": Decimal(185380), "15": Decimal(6000)})
+    checks, _ = d400.compare(form, {"14": Decimal(185000), "15": Decimal(6000)})
     assert not checks[0].ok
 
 
@@ -316,7 +316,7 @@ def test_the_d400_is_compared_line_by_line():
     form = d400.Form(2025, lines=[d400.Line("6", "AGI", Decimal(211000)), d400.Line("7", "Additions", Decimal(0)),
                                   d400.Line("15", "Tax", Decimal(7000)), d400.Line("20", "Withheld", Decimal(8000)),
                                   d400.Line("23", "Paid", None, d400.MISSING)])
-    checks, untested = d400.compare(form, {"6": Decimal(211000), "15": Decimal(7879), "20a": Decimal(5000),
+    checks, untested = d400.compare(form, {"6": Decimal(211000), "15": Decimal(7863), "20a": Decimal(5000),
                                            "20b": Decimal(3000), "23": Decimal(8000)})
     assert [c.what for c in checks if c.ok] == ["line 6 is the filed return's", "line 20 is the filed return's"]
     assert [c.what for c in checks if not c.ok] == ["line 15 is lower than the filed return's, by under $1,000",

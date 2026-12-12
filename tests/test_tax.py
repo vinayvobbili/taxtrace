@@ -261,10 +261,10 @@ def test_lines_with_nothing_on_either_side_arent_counted():
 
 def test_form_1040s_tax_lines_and_qualified_dividends_are_read(tmp_path):
     page = ["Filing Status   X Married filing jointly",
-            "z   Add lines 1a through 1h ......................................  1z   204,310",
-            "9   Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income ....  9   211,875",
+            "z   Add lines 1a through 1h ......................................  1z   190,000",
+            "9   Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income ....  9   198,000",
             "e Taxable dependent care benefits from Form 2441, line 26 ............  1e  4,000",
-            "if required.   3a Qualified dividends ..... 3a 1,902 b Ordinary dividends ........ 3b 2,486"]
+            "if required.   3a Qualified dividends ..... 3a 1,900 b Ordinary dividends ........ 3b 2,500"]
     two = ["Form 1040 (2025)   Jordan Q. Quillfeather   XXX-XX-4410    Page 2",
            "e Standard deduction or itemized deductions (from Schedule A) ................. 12e 31,500",
            "13a Qualified business income deduction from Form 8995 or Form 8995-A ............... 13a 0",
@@ -275,7 +275,7 @@ def test_form_1040s_tax_lines_and_qualified_dividends_are_read(tmp_path):
            "20 Amount from Schedule 3, line 8 ................................. 20 1,100"]
     found, _ = f1040.read(text.pages(make_pdf(tmp_path / "1040.pdf", [page, two])))
     assert {k: found.lines[k] for k in ("1e", "3a", "12e", "14", "15", "16", "19", "20")} == {
-        "1e": Decimal(4000), "3a": Decimal(1902), "12e": Decimal(31500), "14": Decimal(31500),
+        "1e": Decimal(4000), "3a": Decimal(1900), "12e": Decimal(31500), "14": Decimal(31500),
         "15": Decimal(180375), "16": Decimal(30000), "19": Decimal(4400), "20": Decimal(1100)}
 
 

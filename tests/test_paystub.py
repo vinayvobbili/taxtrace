@@ -34,11 +34,11 @@ PAYSLIP = [
     (442, 348.7, "Tax Deductions"),
     (347, 358.7, "Description"), (505, 358.7, "Current"), (550, 358.7, "Year to Date"),
     (23, 368.5, "Group Legal"), (239, 368.5, "0.00"), (310, 368.5, "86.45"),
-    (347, 368.5, "FIT Withheld"), (510, 368.5, "1,105.20"), (561, 368.5, "23,418.66"),
+    (347, 368.5, "FIT Withheld"), (510, 368.5, "1,100.00"), (561, 368.5, "23,400.00"),
     (347, 378.2, "Social Security Employee Withheld"), (510, 378.2, "465.00"), (561, 378.2, "8,835.00"),
     (347, 397.7, "SIT Withheld (NC)"), (510, 397.7, "318.75"), (566, 397.7, "6,056.25"),
 ]
-SECRETS = ["1,105.20", "23,418.66", "318.75", "6,056.25", "Quillfeather", "Marlowe", "4410227"]
+SECRETS = ["1,100.00", "23,400.00", "318.75", "6,056.25", "Quillfeather", "Marlowe", "4410227"]
 
 
 def test_the_period_payment_date_and_taxes_are_read_and_the_year_projected(tmp_path: Path):
@@ -48,11 +48,11 @@ def test_the_period_payment_date_and_taxes_are_read_and_the_year_projected(tmp_p
     stub = paystub.read(path.name, words)
     assert (stub.period_start, stub.period_end, stub.paid) == (date(2026, 10, 16), date(2026, 10, 31),
                                                               date(2026, 10, 31))
-    assert stub.withheld["federal"] == paystub.Taxed(Decimal("1105.20"), Decimal("23418.66"), "FIT Withheld")
+    assert stub.withheld["federal"] == paystub.Taxed(Decimal("1100.00"), Decimal("23400.00"), "FIT Withheld")
     assert stub.withheld["state"].label == "SIT Withheld (NC)"
     # twice a month: November 15 and 30, December 15 and 31
     assert (stub.frequency, stub.paychecks_left()) == ("semimonthly", 4)
-    assert stub.projected() == Decimal("23418.66") + 4 * Decimal("1105.20")
+    assert stub.projected() == Decimal("23400.00") + 4 * Decimal("1100.00")
     # the loan's repayment isn't a deferral; 24,500 less 13,500 so far and 750 for each of the 4 left
     assert list(stub.deferred) == ["pretax"] and stub.deferred["pretax"].label == "401k Before-Tax"
     assert stub.salary == paystub.Taxed(Decimal(7500), Decimal(142500), "Salary")
@@ -70,7 +70,7 @@ def test_a_paycheck_paid_after_its_period_and_every_two_weeks_counts_by_its_paym
 
 
 def test_a_year_to_date_smaller_than_this_paycheck_fails(tmp_path: Path):
-    stub = paystub.read("p.pdf", text.words(draw(tmp_path / "p.pdf", [edited(PAYSLIP, **{"23,418.66": "900.00"})]),
+    stub = paystub.read("p.pdf", text.words(draw(tmp_path / "p.pdf", [edited(PAYSLIP, **{"23,400.00": "900.00"})]),
                                             1))
     assert [c.what for c in stub.failed] == [
         "the federal income tax withheld this paycheck is part of the year to date's"]
@@ -87,19 +87,19 @@ def test_cli_prints_no_amounts_and_estimates_takes_the_projection(tmp_path: Path
     for secret in SECRETS:
         assert secret not in out
     saved = json.loads((workspace_home / "forms" / "Payslip.json").read_text())
-    assert saved["projected_federal"] == "27839.46" and saved["form"] == "paystub"
-    filed = {"year": 2025, "f1040": {"lines": {"11a": "211875", "24": "24000"}}}
+    assert saved["projected_federal"] == "27800.00" and saved["form"] == "paystub"
+    filed = {"year": 2025, "f1040": {"lines": {"11a": "198000", "24": "24000"}}}
     (workspace_home / "carryforwards").mkdir(parents=True)
     (workspace_home / "carryforwards" / "2025 Return.json").write_text(json.dumps(filed))
     assert cli.main(["estimates", "--year", "2026"]) == 0
     out = printed(capsys)
     assert "withholding: the pay stub paid Oct 31, 2026 and its 4 paychecks left" in out
     assert "quarter 4, due Jan 15, 2027: met" in out
-    # 27,839.46 withheld against 26,400 due leaves 1,439.46; 24% of the 8,000 room is 1,920
+    # 27,800 withheld against 26,400 due leaves 1,400; 24% of the 8,000 room is 1,920
     assert "the withholding could fall by #,###.## and still meet every quarter" in out
     assert "filling the 401(k)'s room withholds about #,###.## less: every quarter isn't met; ###.## more withheld " \
            "(a W-4 extra amount) makes it up" in out
-    assert json.loads((workspace_home / "estimates" / "2026.json").read_text())["withheld"] == "27839.46"
+    assert json.loads((workspace_home / "estimates" / "2026.json").read_text())["withheld"] == "27800.00"
 
 
 def test_a_higher_percentage_takes_home_less_by_the_withholding_it_saves_until_the_limit(tmp_path: Path):

@@ -21,14 +21,14 @@ WORKSHEET = [
     (363, 225.4, "y"),
     (54, 256.2, "Disallowed investment interest expense"), (324, 256.2, "AM T"), (450, 256.2, "Reg. Tax"),
     (47, 302.6, "Losses"),
-    (54, 374.5, "QBI loss carryover ................................"), (540, 374.5, "12,345"),
+    (54, 374.5, "QBI loss carryover ................................"), (540, 374.5, "12,690"),
     (47, 398.6, "Credits"),
     (54, 434.5, "Foreign Tax credit......................"), (324, 434.5, "AMT"), (409, 434.5, "12"),
     (450, 434.5, "Reg. Tax"), (546, 434.5, "3,815"),
     (47, 470.6, "Other"),
     (54, 482.5, "Preparer Fee........................................"), (557, 482.5, "450"),
     (54, 508.2, "Estimated Tax Payment 1"), (392, 508.2, "Estimated Tax Payment 3"),
-    (54, 530.5, "Federal tax liability for 2025 calculation ........"), (540, 530.5, "31,906"),
+    (54, 530.5, "Federal tax liability for 2025 calculation ........"), (540, 530.5, "32,000"),
     (54, 554.5, "IRA basis.............."), (310, 554.5, "Taxpayer"), (409, 554.5, "7,000"), (454, 554.5, "Spouse"),
     (546, 554.5, "6,500"),
     (47, 662.6, "Passive Activity"),
@@ -41,10 +41,10 @@ def test_each_row_and_whose_amount_it_is(tmp_path: Path):
     found = read(draw(tmp_path / "2025 Return.pdf", [WORKSHEET, FORM_8995]))
     assert [(i.section, i.label, i.amounts) for i in found.carryovers] == [
         ("Itemized Deductions", "State/local taxes paid in 2025 to 2026 to the Schedule A", {"amount": 1480}),
-        ("Losses", "QBI loss carryover", {"amount": 12345}),
+        ("Losses", "QBI loss carryover", {"amount": 12690}),
         ("Credits", "Foreign Tax credit", {"amt": 12, "regular": 3815}),
         ("Other", "Preparer Fee", {"amount": 450}),
-        ("Other", "Federal tax liability for 2025 calculation", {"amount": 31906}),
+        ("Other", "Federal tax liability for 2025 calculation", {"amount": 32000}),
         ("Other", "IRA basis", {"taxpayer": 7000, "spouse": 6500})]
     assert not found.questions
     # no Schedule B in this return, yet a foreign tax credit carried: that's a failed check, not a silent pass
@@ -92,5 +92,5 @@ def test_cli_shows_the_labels_never_the_amounts(tmp_path: Path, workspace_home: 
     assert "Carryover Worksheet p[5]: 6 items" in out
     assert "carryover, Credits: Foreign Tax credit (amt, regular)" in out
     assert "IRA basis (taxpayer, spouse)" in out
-    assert not any(a in out for a in ("12,345", "31,906", "7,000", "6,500"))
+    assert not any(a in out for a in ("12,690", "32,000", "7,000", "6,500"))
     assert '"label": "QBI loss carryover"' in (workspace_home / "carryforwards" / "2025 Return.json").read_text()

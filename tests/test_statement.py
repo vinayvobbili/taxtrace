@@ -12,8 +12,8 @@ from test_k1 import draw
 from taxtrace import cli, statement, text
 
 HEAD = [
-    (30, 40, "Kesavapuram Co-operative Bank, Tirumalagiri Branch"),
-    (30, 54, "Account Holder : Mrudula Kanchibhotla"),
+    (30, 40, "Example Co-operative Bank, Sample Branch"),
+    (30, 54, "Account Holder : Gita Placeholder"),
     (30, 68, "Statement of Account No : 000123459876"),
     (30, 82, "Acct Currency : INR"),
     (30, 96, "Statement for Period : 01-04-2025 to 31-03-2026"),
@@ -54,13 +54,13 @@ def statement_page(period: str, rows: list[tuple[str, str, str, str, str]]) -> l
 # opening balance row, interest credited net of its TDS, and the account summary on the next page.
 MONTHLY = [
     (30, 40, "Account Statement"), (30, 55, "01 Jan 2026 - 31 Mar 2026"),
-    (30, 80, "Sarayu Peddibhotla"), (300, 80, "Account No. 4471209935"),
+    (30, 80, "Rani Demo"), (300, 80, "Account No. 1234563001"),
     (300, 95, "Account Type NRO Savings A/c"), (300, 110, "Currency Indian Rupee"),
     (200, 180, "Savings Account Transactions"),
     (30, 200, "#"), (60, 200, "Date"), (110, 200, "Description"), (260, 200, "Chq/Ref. No."),
     (330, 200, "Withdrawal (Dr.)"), (410, 200, "Deposit (Cr.)"), (480, 200, "Balance"),
     (30, 215, "-"), (60, 215, "-"), (110, 215, "Opening Balance"), (495, 215, "1,02,410.00"),
-    (30, 230, "1"), (60, 230, "05 Jan 2026"), (110, 230, "NEFT IN RAMAPURAM"), (260, 230, "REF-1"),
+    (30, 230, "1"), (60, 230, "05 Jan 2026"), (110, 230, "NEFT IN SAMPLETOWN"), (260, 230, "REF-1"),
     (425, 230, "25,000.00"), (495, 230, "1,27,410.00"),
     (110, 238, "TRADERS CO"),  # the description's second line, under its row
     (30, 252, "2"), (60, 252, "12 Feb 2026"), (110, 252, "UPI 77.50 GROCER"), (260, 252, "UPI-77"),
@@ -70,15 +70,15 @@ MONTHLY = [
     (30, 700, "Statement Generated on 02 Apr 2026, 10:15"), (480, 700, "Page 1 of 2"),
 ]
 SUMMARY = [
-    (30, 40, "Account No.4471209935"), (200, 90, "Account Summary"),
+    (30, 40, "Account No.1234563001"), (200, 90, "Account Summary"),
     (40, 110, "Account Opening Balance Closing Balance"),
     (40, 125, "Savings Account (SA):"), (300, 125, "1,02,410.00"), (420, 125, "1,24,111.11"),
 ]
 
 
 def test_a_monthly_statement_with_net_interest_reads_as_interest_then_tds(tmp_path: Path):
-    found = read(draw(tmp_path / "ramapuram-9935-2026-01.pdf", [MONTHLY, SUMMARY]))
-    assert (found.account, found.currency, found.start, found.end) == ("9935", "INR", "01-01-2026", "31-03-2026")
+    found = read(draw(tmp_path / "sampletown-3001-2026-01.pdf", [MONTHLY, SUMMARY]))
+    assert (found.account, found.currency, found.start, found.end) == ("3001", "INR", "01-01-2026", "31-03-2026")
     assert (str(found.opening), found.summary) == ("102410.00", (Decimal("102410.00"), Decimal("124111.11")))
     assert [(r.on, str(r.withdrawal), str(r.deposit), str(r.balance), r.kind) for r in found.rows] == [
         ("05-01-2026", "0", "25000.00", "127410.00", ""),
@@ -86,7 +86,7 @@ def test_a_monthly_statement_with_net_interest_reads_as_interest_then_tds(tmp_pa
         ("31-03-2026", "0", "1234.56", "124234.56", "interest"),  # the interest before its TDS
         ("31-03-2026", "123.45", "0", "124111.11", "tds"),
     ]
-    assert found.rows[0].description == "NEFT IN RAMAPURAM REF-1 TRADERS CO"
+    assert found.rows[0].description == "NEFT IN SAMPLETOWN REF-1 TRADERS CO"
     assert found.failed == [] and len(found.checks) == 6 and found.questions == []
 
 
@@ -100,7 +100,7 @@ def test_a_monthly_statement_off_its_summary_or_its_net_interest_fails(tmp_path:
                                               "the opening and closing balances are the account summary's"]
 
 
-SECRETS = ["Mrudula", "Kanchibhotla", "000123459876", "9876", "102410.00", "4970.00", "108110.80", "9988"]
+SECRETS = ["Gita", "Placeholder", "000123459876", "9876", "102410.00", "4970.00", "108110.80", "9988"]
 
 
 def read(path: Path) -> statement.Statement:
@@ -131,7 +131,7 @@ def test_a_balance_that_doesnt_follow_fails(tmp_path: Path):
 
 
 def test_cli_saves_the_statement_and_prints_it_masked(tmp_path: Path, workspace_home: Path, capsys):
-    path = draw(tmp_path / "Statement Kanchibhotla.pdf", [PAGE])
+    path = draw(tmp_path / "Statement Placeholder.pdf", [PAGE])
     assert cli.main(["bank", "--rows", str(path)]) == 0
     out = printed(capsys)
     for secret in SECRETS:
@@ -168,13 +168,13 @@ def test_a_statement_typed_from_a_picture_reads_like_a_printed_one():
 
 def test_a_statement_typed_with_spaces_reads_too():
     typed = TYPED.split("date,")[0] + """date,withdrawal,deposit,balance,description
-05-05-2026 space 25000.00 127410.00cr cash deposit at Ramapuram
+05-05-2026 space 25000.00 127410.00cr cash deposit at Sampletown
 20-05-2026 20    space 127390.00 Cr charges renewal fy 2026 - 2027
 30-06-2026 - 1234.56 128624.56 cr interest from: XXXX
 """
     found = statement.read_typed("typed.csv", typed)
     assert [(str(r.withdrawal), str(r.deposit), str(r.balance), r.description, r.kind) for r in found.rows] == [
-        ("0", "25000.00", "127410.00", "cash deposit at Ramapuram", ""),
+        ("0", "25000.00", "127410.00", "cash deposit at Sampletown", ""),
         ("20", "0", "127390.00", "charges renewal fy 2026 - 2027", ""),
         ("0", "1234.56", "128624.56", "interest from: XXXX", "interest")]
     assert found.failed == []
@@ -182,7 +182,7 @@ def test_a_statement_typed_with_spaces_reads_too():
 
 
 def test_cli_saves_a_typed_statement_and_not_a_mistyped_one(tmp_path: Path, workspace_home: Path, capsys):
-    typed = tmp_path / "kesavapuram-9876-typed.csv"
+    typed = tmp_path / "example-9876-typed.csv"
     typed.write_text(TYPED.replace("128521.11", "128512.11").replace("30-06-2026,,1234", "3006-2026,,1234"))
     assert cli.main(["bank", str(typed)]) == 1
     out = printed(capsys)
@@ -211,51 +211,51 @@ def test_cli_doesnt_save_a_statement_whose_rows_didnt_read(tmp_path: Path, works
 
 # A monthly e-statement of every account a customer holds: a balance summary, the term deposits, and a page per savings
 # account, one with the month's transactions (the interest, then SMS charges and their GST) and one without.
-TOP = [(424, 5, "Welcome Ms. Lalitha Vemulapati"), (424, 22, "Customer CIF00004417"), (348, 34, "As on 31-03-26")]
+TOP = [(424, 5, "Welcome Ms. Meena Sample"), (424, 22, "Customer CIF00001234"), (348, 34, "As on 31-03-26")]
 BALANCES = [*TOP,
     (30, 465, "MY ACCOUNTS"),
     (35, 521, "Transaction Accounts*"), (144, 521, "SAVING ACCOUNT"), (265, 521, "INR"), (339, 521, "1"),
-    (419, 521, "1"), (502, 521, "52361.95"),
+    (419, 521, "1"), (502, 521, "50382.30"),
     (47, 536, "Fixed Deposit*"), (150, 536, "TERM DEPOSIT"), (265, 536, "INR"), (339, 536, "2"), (419, 536, "0"),
     (500, 536, "250000.00"),
-    (28, 551, "Total INR: Rs."), (90, 551, "302361.95"),
+    (28, 551, "Total INR: Rs."), (90, 551, "300382.30"),
 ]
 DEPOSITS = [*TOP,
     (10, 159, "FIXED DEPOSITS"), (502, 185, "CURRENCY: INR"),
     (10, 213, "Account Type"), (88, 208, "Account Number"), (166, 208, "Principal"), (377, 213, "Interest Accrued"),
     (254, 218, "Operation"),
     (257, 245, "EITHER OR"),
-    (12, 249, "TERM DEPOSIT"), (70, 249, "XXXXXXX3301"), (126, 249, "15-07-25"), (166, 249, "150000.00"),
-    (227, 249, "P"), (310, 249, "6.80"), (346, 249, "0.00"), (396, 249, "7546.30"), (459, 249, "172010.00"),
+    (12, 249, "TERM DEPOSIT"), (70, 249, "XXXXXXX1001"), (126, 249, "15-07-25"), (166, 249, "150000.00"),
+    (227, 249, "P"), (310, 249, "6.80"), (346, 249, "0.00"), (396, 249, "7500.00"), (459, 249, "172000.00"),
     (514, 249, "15-07-27"), (560, 249, "Yes"),
     (258, 253, "SURVIVOR"),
     (257, 275, "EITHER OR"),
-    (12, 279, "TERM DEPOSIT"), (70, 279, "XXXXXXX3302"), (126, 279, "02-01-26"), (166, 279, "100000.00"),
-    (227, 279, "P"), (310, 279, "7.00"), (346, 279, "0.00"), (396, 279, "1706.85"), (459, 279, "114888.00"),
+    (12, 279, "TERM DEPOSIT"), (70, 279, "XXXXXXX1002"), (126, 279, "02-01-26"), (166, 279, "100000.00"),
+    (227, 279, "P"), (310, 279, "7.00"), (346, 279, "0.00"), (396, 279, "1700.00"), (459, 279, "114800.00"),
     (514, 279, "02-01-28"), (560, 279, "Yes"),
     (258, 283, "SURVIVOR"),
 ]
 SAVINGS = [*TOP,
-    (10, 158, "TRANSACTION DETAILS"), (15, 186, "SAVING ACCOUNT"), (15, 202, "XXXXXXX5520"),
-    (30, 238, "Name of the Account Holder"), (320, 238, "Ms. Lalitha Vemulapati"),
+    (10, 158, "TRANSACTION DETAILS"), (15, 186, "SAVING ACCOUNT"), (15, 202, "XXXXXXX2001"),
+    (30, 238, "Name of the Account Holder"), (320, 238, "Ms. Meena Sample"),
     (30, 485, "Mode of Operation"), (320, 485, "FORMER OR SURVIVOR"),
-    (30, 574, "Available Balance"), (320, 574, "52361.95"),
+    (30, 574, "Available Balance"), (320, 574, "50382.30"),
     (10, 612, "TRANSACTION OVERVIEW"),
     (24, 630, "Date"), (126, 630, "Transaction Reference"), (297, 630, "Ref.No./Chq.No."), (397, 630, "Credit"),
     (468, 630, "Debit"), (532, 630, "Balance"),
-    (12, 645, "Your Opening Balance on 01-03-26:"), (184, 645, "52000.00"),
-    (19, 660, "31-03-26"), (62, 660, "INTEREST CREDIT"), (367, 660, "-"), (416, 660, "379.65"), (506, 660, "0"),
-    (547, 660, "52379.65"),
+    (12, 645, "Your Opening Balance on 01-03-26:"), (184, 645, "50000.00"),
+    (19, 660, "31-03-26"), (62, 660, "INTEREST CREDIT"), (367, 660, "-"), (416, 660, "400.00"), (506, 660, "0"),
+    (547, 660, "50400.00"),
     (19, 675, "31-03-26"), (62, 675, "SMS CHG"), (367, 675, "-"), (436, 675, "0"), (490, 675, "15.00"),
-    (547, 675, "52364.65"),
+    (547, 675, "50385.00"),
     (62, 683, "JAN-MAR QTR"),  # the description's second line
     (19, 695, "31-03-26"), (62, 695, "GST CHG"), (367, 695, "-"), (436, 695, "0"), (494, 695, "2.70"),
-    (547, 695, "52361.95"),
-    (12, 710, "Your Closing Balance on 31-03-26:"), (180, 710, "52361.95"),
+    (547, 695, "50382.30"),
+    (12, 710, "Your Closing Balance on 31-03-26:"), (180, 710, "50382.30"),
     (10, 722, "*All dates are in DD-MM-YY format"),
 ]
 QUIET = [*TOP,
-    (10, 158, "TRANSACTION DETAILS"), (15, 186, "SAVING ACCOUNT"), (15, 202, "XXXXXXX7781"),
+    (10, 158, "TRANSACTION DETAILS"), (15, 186, "SAVING ACCOUNT"), (15, 202, "XXXXXXX2002"),
     (30, 325, "Mode of Operation"), (320, 325, "SINGLE"),
     (30, 414, "Available Balance"), (320, 414, "0.00"),
 ]
@@ -269,25 +269,25 @@ def read_all(path: Path) -> list[statement.Statement]:
 
 
 def test_a_statement_of_every_account_reads_as_one_statement_each(tmp_path: Path):
-    found = read_all(draw(tmp_path / "godavari-5520-2026-03.pdf", ALL_ACCOUNTS))
+    found = read_all(draw(tmp_path / "examplebank-2001-2026-03.pdf", ALL_ACCOUNTS))
     assert [(s.kind, s.account, s.start, s.end, s.currency) for s in found] == [
-        ("term deposit", "3301", "01-03-2026", "31-03-2026", "INR"),
-        ("term deposit", "3302", "01-03-2026", "31-03-2026", "INR"),
-        ("savings", "5520", "01-03-2026", "31-03-2026", "INR"),
-        ("savings", "7781", "01-03-2026", "31-03-2026", "INR")]
+        ("term deposit", "1001", "01-03-2026", "31-03-2026", "INR"),
+        ("term deposit", "1002", "01-03-2026", "31-03-2026", "INR"),
+        ("savings", "2001", "01-03-2026", "31-03-2026", "INR"),
+        ("savings", "2002", "01-03-2026", "31-03-2026", "INR")]
     first, second, savings, quiet = found
     assert first.term == {"opened": "15-07-2025", "principal": Decimal("150000.00"), "rate": Decimal("6.80"),
-                          "accrued": Decimal("7546.30"), "maturity": Decimal("172010.00"), "matures": "15-07-2027"}
-    assert (first.opening, first.closing, second.closing) == (Decimal("157546.30"), Decimal("157546.30"),
-                                                              Decimal("101706.85"))
+                          "accrued": Decimal("7500.00"), "maturity": Decimal("172000.00"), "matures": "15-07-2027"}
+    assert (first.opening, first.closing, second.closing) == (Decimal("157500.00"), Decimal("157500.00"),
+                                                              Decimal("101700.00"))
     assert (savings.operation, quiet.operation) == ("FORMER OR SURVIVOR", "SINGLE")
     # each deposit's mode prints around its row, the one below's line close to the next row's
     assert (first.operation, second.operation) == ("EITHER OR SURVIVOR", "EITHER OR SURVIVOR")
     assert [(str(r.deposit), str(r.withdrawal), str(r.balance), r.kind, r.description) for r in savings.rows] == [
-        ("379.65", "0", "52379.65", "interest", "INTEREST CREDIT"),
-        ("0", "15.00", "52364.65", "", "SMS CHG JAN-MAR QTR"),
-        ("0", "2.70", "52361.95", "", "GST CHG")]
-    assert (savings.opening, savings.closing) == (Decimal("52000.00"), Decimal("52361.95"))
+        ("400.00", "0", "50400.00", "interest", "INTEREST CREDIT"),
+        ("0", "15.00", "50385.00", "", "SMS CHG JAN-MAR QTR"),
+        ("0", "2.70", "50382.30", "", "GST CHG")]
+    assert (savings.opening, savings.closing) == (Decimal("50000.00"), Decimal("50382.30"))
     assert (quiet.rows, quiet.opening, quiet.closing) == ([], Decimal("0.00"), Decimal("0.00"))
     assert not [c for s in found for c in s.failed] and not [q for s in found for q in s.questions]
     # the summary's three lines, each deposit's maturity, the savings account's chain, closing and available balance
@@ -295,7 +295,7 @@ def test_a_statement_of_every_account_reads_as_one_statement_each(tmp_path: Path
 
 
 def test_an_account_off_the_balance_summary_or_its_own_chain_fails(tmp_path: Path):
-    swap = {"52364.65": "52364.60", "302361.95": "302361.90"}
+    swap = {"50385.00": "50384.90", "300382.30": "300382.20"}
     page = [(x, top, swap.get(p, p)) for x, top, p in SAVINGS]
     balances = [(x, top, swap.get(p, p)) for x, top, p in BALANCES]
     found = read_all(draw(tmp_path / "statement.pdf", [balances, DEPOSITS, page, QUIET]))
@@ -306,15 +306,15 @@ def test_an_account_off_the_balance_summary_or_its_own_chain_fails(tmp_path: Pat
 
 
 def test_cli_saves_each_account_of_a_statement_of_every_account(tmp_path: Path, workspace_home: Path, capsys):
-    assert cli.main(["bank", str(draw(tmp_path / "Godavari Vemulapati.pdf", ALL_ACCOUNTS))]) == 0
+    assert cli.main(["bank", str(draw(tmp_path / "Example Statement.pdf", ALL_ACCOUNTS))]) == 0
     out = printed(capsys)
-    for secret in ["Lalitha", "Vemulapati", "3301", "5520", "52361.95", "150000.00", "CIF00004417"]:
+    for secret in ["Meena", "Sample", "1001", "2001", "50382.30", "150000.00", "CIF00001234"]:
         assert secret not in out
     assert ("term deposit ending #### in INR, either or survivor, opened 15-07-2025, matures 15-07-2027, "
             "01-03-2026 to 31-03-2026; "
             "0 rows") in out
     assert "savings account ending #### in INR, former or survivor, 01-03-2026 to 31-03-2026; 3 rows (1 interest" in out
     saved = sorted(p.name for p in (workspace_home / "forms").glob("bank-*.json"))
-    assert saved == ["bank-3301-20260301.json", "bank-3302-20260301.json", "bank-5520-20260301.json",
-                     "bank-7781-20260301.json"]
-    assert "Lalitha" not in "".join((workspace_home / "forms" / n).read_text() for n in saved)
+    assert saved == ["bank-1001-20260301.json", "bank-1002-20260301.json", "bank-2001-20260301.json",
+                     "bank-2002-20260301.json"]
+    assert "Meena" not in "".join((workspace_home / "forms" / n).read_text() for n in saved)

@@ -80,8 +80,8 @@ def keychain_hint() -> str:
 
 def keychain_entries(path: Path) -> Iterator[tuple[str, str]]:
     """(account, password) for a locked PDF from the macOS Keychain: the file's own entry, then its issuer's (the
-    name before the first "-": `kotak` for kotak-7016-2026-01.pdf, for a bank whose monthly statements share one
-    password), then the default one.
+    name before the first "-": `examplebank` for examplebank-1234-2026-01.pdf, for a bank whose monthly statements
+    share one password), then the default one.
 
     Lazily, since each read can be an approval: a file its own entry opens never asks for the default one.
     Kept there, never in a file or on a command line, so they can't land in shell history, a repo or a chat. Store

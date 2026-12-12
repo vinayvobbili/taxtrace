@@ -9,9 +9,9 @@ from decimal import Decimal
 from taxtrace import cli, vul
 
 FRONT = """
-          Death Benefit Type Type B (Increasing) Annual Billed Premium $ 6,000.00
+          Death Benefit Type Type B (Increasing) Annual Billed Premium $ 6,300.00
           Activity From                     Contract Date    March 3, 2020
-          Base Policy Death Benefit          $ 240,000.00           $ 246,000.00
+          Base Policy Death Benefit          $ 250,000.00           $ 256,000.00
           Contract Fund                       $ 40,000.00           $ 46,000.00
           Surrender Charge                   - $ 4,000.00           - $ 2,300.00
           Cash Value                          $ 36,000.00           $ 43,700.00
@@ -36,7 +36,7 @@ LAPSE = """
 def test_the_statement_reads_both_dates_values_and_the_guarantees():
     s = vul.read("statement.pdf", [FRONT, RETURNS, LAPSE])
     assert s and s.kind == "B" and s.issued == date(2020, 3, 3) and s.as_of == date(2026, 6, 30)
-    assert s.premium == Decimal("6000.00") and s.current["fund"] == Decimal("46000.00")
+    assert s.premium == Decimal("6300.00") and s.current["fund"] == Decimal("46000.00")
     assert s.previous["surrender"] == Decimal("4000.00") and s.current["cash"] == Decimal("43700.00")
     assert (s.paid, s.needed, s.lifetime_needed, s.lifetime_age) == (Decimal(46000), Decimal(4600), Decimal(23000), 80)
     assert s.returns == ("4.5", "8.2") and vul.policy_year(s) == 7
@@ -50,9 +50,9 @@ def test_shares_say_how_the_figures_compare_without_any_of_them():
         "cash value: 95% of the net payments made so far; the contract fund is 100% of them",
         "annual premium: 3.00% of the insurance amount (the death benefit less the fund)",
         "no-lapse guarantee: needs 10% of the payments made so far; the one to age 80 needs 50% of them",
-        "death benefit: 5.3x the contract fund",
+        "death benefit: 5.6x the contract fund",
         "fund return: 4.5%, 8.2% (this year to date, then a year since the contract date)"]
-    assert not any(figure in " ".join(lines) for figure in ("6,000", "46,000", "246,000", "2,300", "23,000"))
+    assert not any(figure in " ".join(lines) for figure in ("6,300", "46,000", "256,000", "2,300", "23,000"))
 
 
 def test_other_documents_are_not_statements():

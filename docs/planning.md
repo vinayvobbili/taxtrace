@@ -52,7 +52,7 @@ deduction and the Roth IRA's limit in both cases. The income itself is masked.
 ## A change of job
 
 ```bash
-taxtrace jobchange --year 2026 --confirm leave=2026-12-11 --confirm start=2026-12-14 --confirm new_salary=196,000
+taxtrace jobchange --year 2026 --confirm leave=2026-12-08 --confirm start=2026-12-16 --confirm new_salary=150,000
 taxtrace jobchange --year 2026 --confirm loan=12,000 --confirm loan_repaid=no   # what's kept stays for the next run
 ```
 

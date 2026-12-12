@@ -68,11 +68,11 @@ def test_the_moves_are_stacked_so_a_bracket_isnt_counted_twice(stub: dict):
 
 
 def test_rental_tax_and_what_a_job_change_found_join_the_list(stub: dict):
-    change = {"leave": "2026-12-11", "cases": [{}, {"loan_cost": "3000.00", "loan_taxed": "12000",
+    change = {"leave": "2026-12-08", "cases": [{}, {"loan_cost": "3000.00", "loan_taxed": "12000",
                                                      "social_security_back": "900.00"}]}
     plan = moves.build(2026, stub=stub, returns=[LAST_YEAR], jobchange=change, confirmed={"rental_tax": "3000"})
     got = by_key(plan)
-    assert got["rental_tax"].amount == 3000 and got["loan"].saving == 3000 and got["loan"].by == date(2026, 12, 11)
+    assert got["rental_tax"].amount == 3000 and got["loan"].saving == 3000 and got["loan"].by == date(2026, 12, 8)
     assert got["social_security"].saving == 900
 
 

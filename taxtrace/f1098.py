@@ -37,7 +37,7 @@ LABELS = {  # the first words of each box's label, as the form prints them
 FIELDS = {"lender_tin": "RECIPIENT'S/LENDER'S TIN", "payer_tin": "PAYER'S/BORROWER'S TIN",
           "account": "Account number", "year": "For calendar year", "lender": "RECIPIENT'S/LENDER'S name"}
 AMOUNTS = ("1", "2", "4", "5", "6", "10")
-# an amount, with any description the lender printed right after it ("$1,486.20COUNTYTAX")
+# an amount, with any description the lender printed right after it ("$1,500.00COUNTYTAX")
 AMOUNT = re.compile(r"^(-?\(?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?\)?)([A-Za-z*].*)?$")
 DAY = re.compile(rf"^(?:{DATE})$")
 COUNT = re.compile(r"^\d{1,2}$")

@@ -15,29 +15,29 @@ from taxtrace import agi, cli, d400, entry, k1, text, w2
 EMPLOYER = "Initech Payroll Services"
 
 
-def irs_copy(top: float = 0.0, wages: str = "152,400.17") -> list:
+def irs_copy(top: float = 0.0, wages: str = "150,000.00") -> list:
     """The positions of the IRS's own form, one copy, starting `top` points down the page."""
     rows = [
         (157, 38.5, "a Employee’s social security number"), (170, 49.0, "XXX-XX-4410"),
         (42, 62.5, "b Employer identification number (EIN)"), (50, 74.0, "88-7654321"),
         (339, 62.5, "1"), (348, 62.5, "Wages, tips, other compensation"), (345, 74.0, wages),
-        (461, 62.5, "2"), (471, 62.5, "Federal income tax withheld"), (470, 74.0, "22,310.44"),
+        (461, 62.5, "2"), (471, 62.5, "Federal income tax withheld"), (470, 74.0, "22,000.00"),
         (42, 86.5, "c Employer’s name, address, and ZIP code"), (50, 98.0, EMPLOYER), (50, 108.0, "44 Birch Road"),
-        (339, 86.5, "3"), (348, 86.5, "Social security wages"), (345, 98.0, "171,000.00"),
-        (461, 86.5, "4"), (471, 86.5, "Social security tax withheld"), (470, 98.0, "10,602.00"),
-        (339, 110.5, "5"), (348, 110.5, "Medicare wages and tips"), (345, 122.0, "178,000.00"),
-        (461, 110.5, "6"), (471, 110.5, "Medicare tax withheld"), (470, 122.0, "2,581.00"),
+        (339, 86.5, "3"), (348, 86.5, "Social security wages"), (345, 98.0, "170,000.00"),
+        (461, 86.5, "4"), (471, 86.5, "Social security tax withheld"), (470, 98.0, "10,540.00"),
+        (339, 110.5, "5"), (348, 110.5, "Medicare wages and tips"), (345, 122.0, "175,000.00"),
+        (461, 110.5, "6"), (471, 110.5, "Medicare tax withheld"), (470, 122.0, "2,537.50"),
         (339, 134.5, "7"), (348, 134.5, "Social security tips"), (461, 134.5, "8"), (471, 134.5, "Allocated tips"),
         (335, 170.5, "11"), (349, 170.5, "Nonqualified plans"),
         (461, 158.5, "10"), (471, 158.5, "Dependent care benefits"),
         (458, 182.5, "12a"), (471, 182.5, "See instructions for box 12"), (458, 190.0, "C"), (475, 194.0, "D"),
         (510, 194.0, "24,500.00"), (458, 197.0, "o"),
-        (458, 206.5, "12b"), (458, 214.0, "C"), (475, 218.0, "DD"), (510, 218.0, "19,250.10"),
+        (458, 206.5, "12b"), (458, 214.0, "C"), (475, 218.0, "DD"), (510, 218.0, "19,000.00"),
         (458, 230.5, "12c"), (458, 238.0, "Co"), (458, 254.5, "12d"), (458, 262.0, "C"),
         (42, 182.5, "e Employee’s first name and initial"), (50, 196.0, "Jordan Q Quillfeather"),
         (38, 290.5, "15 State Employer’s state ID number"), (40, 303.0, "CO"), (70, 303.0, "12-3456"),
-        (197, 290.5, "16"), (209, 290.5, "State wages, tips, etc."), (205, 303.0, "152,400.17"),
-        (284, 290.5, "17"), (296, 290.5, "State income tax"), (295, 303.0, "6,081.00"),
+        (197, 290.5, "16"), (209, 290.5, "State wages, tips, etc."), (205, 303.0, "150,000.00"),
+        (284, 290.5, "17"), (296, 290.5, "State income tax"), (295, 303.0, "6,000.00"),
         (363, 290.5, "18"), (375, 290.5, "Local wages, tips, etc."),
         (449, 290.5, "19"), (461, 290.5, "Local income tax"),
         (58, 340.7, "W-2"), (289, 340.7, "2026"), (106, 346.3, "Wage and Tax Statement"),
@@ -73,9 +73,9 @@ def test_the_irs_forms_boxes_are_read_under_their_labels(tmp_path: Path):
     assert len(found) == 1  # two copies on a page are one form
     f = found[0]
     assert {b: str(v.amount) for b, v in f.amounts.items()} == {
-        "1": "152400.17", "2": "22310.44", "3": "171000.00", "4": "10602.00", "5": "178000.00", "6": "2581.00",
-        "16": "152400.17", "17": "6081.00"}
-    assert {c: str(v.amount) for c, v in f.box_12.items()} == {"D": "24500.00", "DD": "19250.10"}
+        "1": "150000.00", "2": "22000.00", "3": "170000.00", "4": "10540.00", "5": "175000.00", "6": "2537.50",
+        "16": "150000.00", "17": "6000.00"}
+    assert {c: str(v.amount) for c, v in f.box_12.items()} == {"D": "24500.00", "DD": "19000.00"}
     assert (f.year, f.ein, f.employee, f.state) == (2026, "88-7654321", "4410", "CO")
     assert f.employer == EMPLOYER
     assert f.failed == []
@@ -91,9 +91,9 @@ def test_the_irs_forms_own_page_with_made_up_values():
     assert len(found) == 1
     f = found[0]
     assert {b: str(v.amount) for b, v in f.amounts.items()} == {
-        "1": "152400.17", "2": "22310.44", "3": "171000.00", "4": "10602.00", "5": "178000.00", "6": "2581.00",
-        "16": "152400.17", "17": "6081.00"}
-    assert {c: str(v.amount) for c, v in f.box_12.items()} == {"D": "24500.00", "DD": "19250.10"}
+        "1": "150000.00", "2": "22000.00", "3": "170000.00", "4": "10540.00", "5": "175000.00", "6": "2537.50",
+        "16": "150000.00", "17": "6000.00"}
+    assert {c: str(v.amount) for c, v in f.box_12.items()} == {"D": "24500.00", "DD": "19000.00"}
     assert (f.year, f.ein, f.employee, f.state, f.employer) == (2026, "88-7654321", "4410", "CO", EMPLOYER)
     assert f.failed == []
     assert f.questions == []
@@ -158,13 +158,13 @@ def test_a_blank_form_or_its_instructions_arent_a_w2(tmp_path: Path):
 
 
 def test_arithmetic_that_doesnt_hold_fails_a_check(tmp_path: Path):
-    wrong = [(x, y, "1,000.00" if p == "10,602.00" else "10.00" if p == "2,581.00" else p) for x, y, p in irs_copy()]
+    wrong = [(x, y, "1,000.00" if p == "10,540.00" else "10.00" if p == "2,537.50" else p) for x, y, p in irs_copy()]
     failed = {c.what for c in read(draw(tmp_path / "w2.pdf", [wrong]))[0].failed}
     assert failed == {"box 4 is 6.2% of box 3", "box 6 is at least 1.45% of box 5"}
 
 
 def test_more_tax_than_145_percent_is_the_additional_medicare_tax(tmp_path: Path):
-    more = [(x, y, "4,000.00" if p == "2,581.00" else p) for x, y, p in irs_copy()]
+    more = [(x, y, "4,000.00" if p == "2,537.50" else p) for x, y, p in irs_copy()]
     assert read(draw(tmp_path / "w2.pdf", [more]))[0].failed == []
 
 
@@ -194,12 +194,12 @@ def test_the_command_saves_the_values_and_prints_them_masked(workspace_home, tmp
     path = draw(tmp_path / "docs" / "2026 W-2 Initech.pdf", [irs_copy() + irs_copy(396)])
     assert cli.main(["w2", str(path)]) == 0
     out = printed(capsys)
-    for secret in ("152,400", "22,310", "24,500", "7654321", "4410", "Initech Payroll", "Quillfeather"):
+    for secret in ("150,000", "22,000", "24,500", "7654321", "4410", "Initech Payroll", "Quillfeather"):
         assert secret not in out
     assert "2026 Form W-2" in out
     saved = json.loads((workspace_home / "forms" / "2026 W-2 Initech.json").read_text())
     assert saved[0]["form"] == "W-2"
-    assert saved[0]["amounts"]["1"]["amount"] == "152400.17"
+    assert saved[0]["amounts"]["1"]["amount"] == "150000.00"
     assert saved[0]["box_12"]["D"]["amount"] == "24500.00"
 
 
@@ -262,14 +262,14 @@ def test_a_real_w2_replaces_the_pay_stub_everywhere(tmp_path: Path):
     sheet = entry.build(2026, forms=[stub, form], k1s=[], returns=[], today=date(2027, 2, 1))
     wages = next(s for s in sheet.sections if s.title.startswith("Wages"))
     got = {r.what: (r.value, r.status) for r in wages.rows}
-    assert got["Box 1, Wages, tips, other compensation"] == ("152,400.17", entry.READY)
-    assert got["Box 2, Federal income tax withheld"] == ("22,310.44", entry.READY)
+    assert got["Box 1, Wages, tips, other compensation"] == ("150,000.00", entry.READY)
+    assert got["Box 2, Federal income tax withheld"] == ("22,000.00", entry.READY)
     assert got["Box 12 code D"] == ("24,500.00", entry.READY)
-    assert got["Box 17, CO, State income tax"] == ("6,081.00", entry.READY)
+    assert got["Box 17, CO, State income tax"] == ("6,000.00", entry.READY)
     assert EMPLOYER in wages.title
     assert "Form W-2" not in sheet.coming
     federal = agi.build(2026, forms=[stub, form], k1s=[], returns=[])
-    assert federal.line("1z").amount == Decimal("152400.17")
+    assert federal.line("1z").amount == Decimal("150000.00")
     assert federal.line("1z").status == agi.READY
     withheld, status, _ = d400._withheld(2026, [stub, form], [])
-    assert (withheld, status) == (Decimal("6081.00"), d400.READY)
+    assert (withheld, status) == (Decimal("6000.00"), d400.READY)

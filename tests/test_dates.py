@@ -12,7 +12,7 @@ def test_dates_reads_both_shapes_inside_the_window():
     page = ("November_ 5, 2026      Customer Number\n"
             "Effective date: 03/01/2027\n"
             "Date of Birth: 01/02/2026\n"
-            "Pat Example 04/09/1981 and 13/45/2026\n")
+            "Pat Example 01/01/1980 and 13/45/2026\n")
     assert text.dates(page, 2025, 2031) == [(date(2026, 11, 5), "November_ 5, 2026 Customer Number"),
                                             (date(2027, 3, 1), "Effective date: 03/01/2027")]
 

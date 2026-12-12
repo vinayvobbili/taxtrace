@@ -22,11 +22,11 @@ FORM_1098 = [
     (456, 274.5, "Form 1098"), (500, 286.5, "Mortgage Interest Statement"),
     (440, 303.0, "For calendar year"), (454, 310.3, "2025"),
     (324, 321.6, "1"), (333, 321.6, "M ortgage interest received from payer(s)/borrower(s)*"), (567, 321.6, "Copy B"),
-    (323, 329.2, "$"), (388, 329.2, "6,842.17"), (561, 329.2, "For Payer/"),
+    (323, 329.2, "$"), (388, 329.2, "6,800.00"), (561, 329.2, "For Payer/"),
     (22, 334.6, "PAYER’S/BORROWER’S name, street address (including apt. no.)"),
     (324, 340.3, "2"), (333, 338.0, "Outstanding mortgage principal"),
     (444, 340.3, "3"), (453, 338.0, "Mortgage origination date"), (564, 338.0, "Borrower"),
-    (323, 345.8, "$"), (351, 345.8, "171,305.62"), (456, 347.9, "06/14/2017"), (552, 351.8, "1 and 10 is important"),
+    (323, 345.8, "$"), (351, 345.8, "170,000.00"), (456, 347.9, "03/01/2018"), (552, 351.8, "1 and 10 is important"),
     (324, 357.8, "4"), (333, 357.8, "Refund of overpaid interest"),
     (444, 357.8, "5"), (453, 357.8, "Mortgage insurance premiums"),
     (323, 365.9, "$"), (441, 365.9, "$"),
@@ -37,9 +37,9 @@ FORM_1098 = [
     (323, 405.8, "8"), (332, 405.8, "Address or description of property securing mortgage"),
     (340, 417.8, PROPERTY[0]), (340, 423.8, PROPERTY[1]), (388, 423.8, PROPERTY[2]),
     (323, 434.5, "9"), (332, 434.5, "Number of properties securing"),
-    (436, 434.5, "10"), (449, 434.5, "Other"), (448, 441.5, "$1,486.20COUNTYTAX"),
+    (436, 434.5, "10"), (449, 434.5, "Other"), (448, 441.5, "$1,500.00COUNTYTAX"),
     (322, 452.1, "11"), (335, 452.1, "Mortgage acquisition date"),
-    (436, 452.1, "Account number (see instructions)"), (463, 459.5, "0048213377"),
+    (436, 452.1, "Account number (see instructions)"), (463, 459.5, "0000012345"),
     (323, 470.8, "RECIPIENT’S/LENDER’S TIN"), (454, 470.8, "PAYER’S/BORROWER’S TIN"),
     (343, 477.5, "88-7654321"), (461, 477.5, "XXX-XX-4410"),
     (19, 490.7, "Form 1098 (Rev. 1-2025) (Keep for your records) www.irs.gov/Form1098"),
@@ -47,7 +47,7 @@ FORM_1098 = [
     (23, 645.4, "Account number. May show an account or other unique number"),
     (23, 662.4, "Box 1. Shows the mortgage interest received by the recipient/lender"),
 ]
-SECRETS = ["6,842", "6842", "171,305", "1,486", "0048213377", "7654321", "4410", "Thistledown", "Quenby", "2208"]
+SECRETS = ["6,800", "6800", "170,000", "1,500", "0000012345", "7654321", "4410", "Thistledown", "Quenby", "2208"]
 
 
 def read(path: Path) -> list[f1098.F1098]:
@@ -59,11 +59,11 @@ def test_each_box_is_read_under_its_label(tmp_path: Path):
     path = draw(tmp_path / "1098.pdf", [FORM_1098, FORM_1098])
     first, copy = read(path)
     assert {box: v.amount for box, v in first.amounts.items()} == {
-        "1": Decimal("6842.17"), "2": Decimal("171305.62"), "10": Decimal("1486.20")}
+        "1": Decimal("6800.00"), "2": Decimal("170000.00"), "10": Decimal("1500.00")}
     assert (first.year, first.lender, first.lender_tin, first.payer, first.account) == (
-        2025, LENDER, "88-7654321", "4410", "0048213377")
+        2025, LENDER, "88-7654321", "4410", "0000012345")
     assert (first.origination, first.acquisition, first.address, first.properties) == (
-        "06/14/2017", "", " ".join(PROPERTY), None)
+        "03/01/2018", "", " ".join(PROPERTY), None)
     assert (first.other, first.corrected, first.same_address) == ("COUNTYTAX", False, False)
     assert first.failed == [] and len(first.checks) == 3
     assert [q.text.split(" (")[0] for q in first.questions] == ["box 10"]
@@ -81,9 +81,9 @@ def test_a_corrected_form_with_a_refund_and_no_property_asks(tmp_path: Path):
 
 
 def test_interest_out_of_line_with_the_principal_fails(tmp_path: Path):
-    (found,) = read(draw(tmp_path / "1098.pdf", [edited(FORM_1098, **{"171,305.62": "17,130.56"})]))
+    (found,) = read(draw(tmp_path / "1098.pdf", [edited(FORM_1098, **{"170,000.00": "17,000.00"})]))
     assert [(c.what, c.quote) for c in found.failed] == [
-        ("box 1 is under 15% of box 2's principal", "6,842.17 against 17,130.56")]
+        ("box 1 is under 15% of box 2's principal", "6,800.00 against 17,000.00")]
 
 
 def test_other_forms_are_not_read_as_a_1098(tmp_path: Path):
@@ -101,5 +101,5 @@ def test_cli_prints_no_amounts_or_names(tmp_path: Path, workspace_home: Path, ca
     assert "2025 Form 1098 from ##-#######, amounts in boxes 1, 2, 10; 3 of 3 checks pass, 1 questions" in out
     assert "box 1: #,###.## at" in out
     saved = json.loads((workspace_home / "forms" / "2025 Mortgage 1098.json").read_text())
-    assert saved[0]["form"] == "1098" and saved[0]["amounts"]["1"]["amount"] == "6842.17"
+    assert saved[0]["form"] == "1098" and saved[0]["amounts"]["1"]["amount"] == "6800.00"
     assert saved[0]["amounts"]["10"]["label"] == "Other" and saved[0]["address"] == " ".join(PROPERTY)

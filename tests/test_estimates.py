@@ -14,7 +14,7 @@ from taxtrace import cli, estimates
 FILED = {"file": "2025 Return.pdf", "year": 2025,
          "carryovers": [{"section": "Other", "label": "Federal tax liability for 2025 calculation",
                          "amounts": {"amount": "32000"}, "page": 80, "quote": ""}],
-         "f1040": {"lines": {"11a": "211875", "24": "32000", "32": "0", "34": "1214", "36": "0"}, "pages": [1, 2]}}
+         "f1040": {"lines": {"11a": "198000", "24": "32000", "32": "0", "34": "1500", "36": "0"}, "pages": [1, 2]}}
 
 
 def plan(**confirmed) -> estimates.Plan:
@@ -55,7 +55,7 @@ def test_last_years_agi_at_most_150000_takes_100_percent_and_separate_filers_750
 
 
 def test_without_the_worksheet_the_tax_is_line_24_less_line_32_and_without_a_return_its_a_question():
-    bare = {**FILED, "carryovers": [], "f1040": {"lines": {"11": "211875", "24": "32500", "32": "500"}}}
+    bare = {**FILED, "carryovers": [], "f1040": {"lines": {"11": "198000", "24": "32500", "32": "500"}}}
     assert estimates.build(2026, returns=[bare]).last_tax == Decimal(32000)
     assert estimates.build(2026, returns=[]).questions[0].text.startswith("the 2025 return isn't read")
     assert "how much federal tax" in plan().questions[-1].text and plan().quarters == []
@@ -78,7 +78,7 @@ def test_cli_prints_no_amounts(workspace_home: Path, capsys):
     assert "quarter 1, due Apr 15, 2026: short #,###.##" in out and "quarter 4, due Jan 15, 2027: short" in out
     assert "more withholding before December 31 of #,###.## meets every quarter; a January payment of #,###.## " \
            "meets quarter 4 only" in out
-    for secret in ("27200", "27,200", "35,200", "2,000", "8,000", "211875"):
+    for secret in ("27200", "27,200", "35,200", "2,000", "8,000", "198000"):
         assert secret not in out
     saved = json.loads((workspace_home / "estimates" / "2026.json").read_text())
     assert saved["more_withholding"] == "8000.00" and saved["quarters"][0]["short"] == "2000.00"

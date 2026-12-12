@@ -24,14 +24,14 @@ SCHEDULE_HEAD = [
 ]
 SCHEDULE = [
     *SCHEDULE_HEAD,
-    "         1     RENTAL PROPERTY       7/22/16          287,450                       287,450   48,903    S/L   MM"
-    "   27.5  .03636   10,452",
+    "         1     RENTAL PROPERTY       9/15/16          280,000                       280,000   45,000    S/L   MM"
+    "   27.5  .03636   10,181",
     "         2     NEW ROOF              3/09/20           12,600                        12,600      267    S/L   MM"
     "   27.5  .03636      458",
-    "           Total Buildings                            300,050    0    0    0      300,050   49,170"
-    "                     10,910",
-    "           Grand Total Depreciation                   300,050    0    0    0      300,050   49,170"
-    "                     10,910",
+    "           Total Buildings                            292,600    0    0    0      292,600   45,267"
+    "                     10,639",
+    "           Grand Total Depreciation                   292,600    0    0    0      292,600   45,267"
+    "                     10,639",
 ]
 AMT_SCHEDULE = [
     "      10/02/21              2021 Federal Alternative Minimum Tax Depreciation Schedule            Page  1",
@@ -67,10 +67,10 @@ LISTING = [
     f"     {NAME}                                        ###-##-4410",
     "   No.   Description Date  Cost  Basis Adj  Business %  179  Bonus  Basis  Life Method Rate  Prior  Current"
     "  Accumulated  AMT Current",
-    "    1 8813 WILLOWMERE LN    07222016 287,450*    100.00          287,450 27.5 SL    MM  3.636  4,766  10,452"
-    "    15,218    10,452",
-    "      Totals              287,450                            287,450              4,766    10,452    15,218"
-    "    10,452",
+    "    1 8813 BIRCHWOOD LN     09152016 280,000*    100.00          280,000 27.5 SL    MM  3.636  2,971  10,181"
+    "    13,152    10,181",
+    "      Totals              280,000                            280,000              2,971    10,181    13,152"
+    "    10,181",
 ]
 # the listing as the later returns print it: dashed dates, a land row with no method, and next year's worksheet
 LISTING_2025 = [
@@ -79,20 +79,20 @@ LISTING_2025 = [
     f"     {NAME}                                        ###-##-4410",
     "   No.   Description Date  Cost  Basis Adj  Business %  179  Bonus  Basis  Life Method Rate  Prior  Current"
     "  Accumulated  AMT Current",
-    "    1 8813 WILLOWMERE LN    07-14-2017 268,400*    100.00          268,400 27.5 SL    MM  3.636  72,786   9,759"
-    "    82,545     9,759",
-    "    2 LAND                  07-14-2017  45,000     100.00                0      N/A",
-    "      Totals              313,400                            268,400             72,786     9,759    82,545"
-    "     9,759",
-    "      Land Amount          45,000",
+    "    1 8813 BIRCHWOOD LN     10-02-2016 260,000*    100.00          260,000 27.5 SL    MM  3.636  77,603   9,454"
+    "    87,057     9,454",
+    "    2 LAND                  10-02-2016  40,000     100.00                0      N/A",
+    "      Totals              300,000                            260,000             77,603     9,454    87,057"
+    "     9,454",
+    "      Land Amount          40,000",
 ]
 NEXT_YEAR = [
     "                          Next Year's Depreciation Worksheet",
     "                                                    2025",
     f"     {NAME}                                        ###-##-4410",
     "   Form Multi-Form Description            Date        Basis   Method       Life   Deduction",
-    "   E    1 8813 WILLOWMERE LN              07-14-2017  268,400 SL     MM    27.5       9,759",
-    "        TOTAL                                                                          9,759",
+    "   E    1 8813 BIRCHWOOD LN               10-02-2016  260,000 SL     MM    27.5       9,454",
+    "        TOTAL                                                                          9,454",
 ]
 WORKSHEET_5 = [
     "                                      Worksheet 5",
@@ -118,7 +118,7 @@ def test_amounts_in_the_preparers_styles():
     assert prior.amount("1,234.") == 1234
     assert prior.amount("-1,234.50") == Decimal("-1234.50")
     assert prior.amount("(980)") == -980
-    assert prior.amount("287,450*") == 287450
+    assert prior.amount("280,000*") == 280000
     with pytest.raises(ValueError):
         prior.amount("S/L")
 
@@ -159,13 +159,13 @@ def test_every_quote_is_on_its_page(return_2021: Path):
 
 
 def test_a_total_that_doesnt_add_up_fails_its_check(tmp_path: Path):
-    wrong = [ln.replace("10,910", "10,990") if "Grand Total" in ln else ln for ln in SCHEDULE]
+    wrong = [ln.replace("10,639", "10,699") if "Grand Total" in ln else ln for ln in SCHEDULE]
     found = read(make_pdf(tmp_path / "2021 Return.pdf", [wrong]))
     assert [c.what for c in found.failed] == ["the rows' current depreciation adds up to the totals line"]
 
 
 def test_two_copies_that_disagree_are_a_question(tmp_path: Path):
-    other = [ln.replace("48,903", "48,930") for ln in SCHEDULE]
+    other = [ln.replace("45,000", "45,300") for ln in SCHEDULE]
     found = read(make_pdf(tmp_path / "2021 Return.pdf", [SCHEDULE, other]))
     assert [q.text for q in found.questions] == [
         "Asset 1 is on page 1 and again on page 2, with a different prior: which copy is the filed one?"]
@@ -180,7 +180,7 @@ def test_a_schedule_for_another_year_is_skipped(tmp_path: Path):
     assert [c.what for c in found.failed] == [
         "asset 1: next year's schedule (page 2) starts from this year's accumulated depreciation",
         "asset 2: next year's schedule (page 2) starts from this year's accumulated depreciation"]
-    rolled = [ln.replace("2021 Federal", "2022 Federal").replace("48,903", "59,355").replace("   267 ", "   725 ")
+    rolled = [ln.replace("2021 Federal", "2022 Federal").replace("45,000", "55,181").replace("   267 ", "   725 ")
               for ln in SCHEDULE]
     assert not read(make_pdf(tmp_path / "2021 R.pdf", [SCHEDULE, rolled])).failed
 
@@ -201,8 +201,8 @@ def test_the_older_layout(tmp_path: Path):
     found = read(make_pdf(tmp_path / "2017 Return.pdf", [LISTING, WORKSHEET_5]))
     (house,) = found.assets
     assert (house.description, house.placed_in_service, house.cost, house.prior, house.current, house.method) == (
-        "8813 WILLOWMERE LN", "07222016", 287450, 4766, 10452, "SL")
-    assert house.accumulated == 15218
+        "8813 BIRCHWOOD LN", "09152016", 280000, 2971, 10181, "SL")
+    assert house.accumulated == 13152
     (rental,) = found.unallowed
     assert (rental.activity, rental.form_line, rental.loss, rental.ratio, rental.unallowed) == (
         "1", "E P1 22", 11204, 1, 9860)
@@ -213,14 +213,14 @@ def test_the_later_listing_with_land_and_next_years_worksheet(tmp_path: Path):
     found = read(make_pdf(tmp_path / "2025 Return.pdf", [LISTING_2025, NEXT_YEAR]))
     house, land = found.assets
     assert (house.placed_in_service, house.in_service().isoformat(), house.basis, house.prior, house.current) == (
-        "07-14-2017", "2017-07-14", 268400, 72786, 9759)
-    assert (land.description, land.cost, land.basis, land.accumulated, land.method) == ("LAND", 45000, 0, 0, "N/A")
+        "10-02-2016", "2016-10-02", 260000, 77603, 9454)
+    assert (land.description, land.cost, land.basis, land.accumulated, land.method) == ("LAND", 40000, 0, 0, "N/A")
     assert not found.failed, found.failed
     assert not found.questions
     assert [c.what for c in found.checks if "next year" in c.what] == [
         "asset 1: next year's depreciation worksheet (page 2) takes a full year at its rate, or what's left of its "
         "basis", "next year's depreciation worksheet's rows add up to its total"]
-    off = [ln.replace("9,759", "9,795") for ln in NEXT_YEAR]
+    off = [ln.replace("9,454", "9,544") for ln in NEXT_YEAR]
     assert len(read(make_pdf(tmp_path / "2025 R.pdf", [LISTING_2025, off])).failed) == 1  # the rows still add up
     # land numbered like its building, as some preparers do, doesn't stand in for the building
     shared = [ln.replace("    2 LAND", "    1 LAND") for ln in LISTING_2025]
@@ -233,13 +233,13 @@ def test_the_later_listing_with_land_and_next_years_worksheet(tmp_path: Path):
 def test_cli_writes_the_values_and_prints_none(return_2021: Path, workspace_home: Path, capsys):
     assert cli.main(["prior", str(return_2021), "--layout"]) == 0
     out = printed(capsys)
-    for secret in ("12,422", "287,450", "Vexley", "Quenby", "10,452"):
+    for secret in ("12,422", "280,000", "Vexley", "Quenby", "10,181"):
         assert secret not in out
     assert "2 assets" in out and "2 activities" in out
-    assert "prior 4.68 years, current 1.00 years" in out  # 48,903 and 10,452 at 10,452 a year
+    assert "prior 4.42 years, current 1.00 years" in out  # 45,000 and 10,181 at 10,181 a year
     saved = json.loads((workspace_home / "carryforwards" / "2021 Vexley Return.json").read_text())
     assert saved["year"] == 2021
-    assert saved["assets"][0]["accumulated"] == "59355"
+    assert saved["assets"][0]["accumulated"] == "55181"
     assert saved["unallowed"][1]["unallowed"] == "2366"
 
 
@@ -257,17 +257,17 @@ def test_cli_prints_the_words_of_other_pages_in_the_same_run(return_2021: Path, 
 
 def test_a_full_year_at_the_rate_and_the_last_year(return_2021: Path):
     house, roof = read(return_2021).assets
-    assert (house.rate, house.annual, roof.annual) == (Decimal("0.03636"), 10452, 458)
-    assert house.in_service().isoformat() == "2016-07-22"
+    assert (house.rate, house.annual, roof.annual) == (Decimal("0.03636"), 10181, 458)
+    assert house.in_service().isoformat() == "2016-09-15"
     years = prior.roll(house, 2021, 2023)
-    assert [(y.year, y.depreciation, y.accumulated) for y in years] == [(2022, 10452, 69807), (2023, 10452, 80259)]
+    assert [(y.year, y.depreciation, y.accumulated) for y in years] == [(2022, 10181, 65362), (2023, 10181, 75543)]
     house.prior = house.basis - house.current - 100  # 100 left of the basis at the end of 2021
     (final,) = prior.roll(house, 2021, 2022)
     assert (final.depreciation, final.last) == (100, True)
 
 
-# the 2021 schedule as it should follow the 2017 listing: 15,218 through 2017, then 10,452 a year for 2018-2020
-FOLLOWS_2017 = [ln.replace("48,903", "46,574").replace("49,170", "46,841") for ln in SCHEDULE]
+# the 2021 schedule as it should follow the 2017 listing: 13,152 through 2017, then 10,181 a year for 2018-2020
+FOLLOWS_2017 = [ln.replace("45,000", "43,695").replace("45,267", "43,962") for ln in SCHEDULE]
 
 
 def test_returns_years_apart_are_checked_against_each_other(tmp_path: Path):
@@ -287,12 +287,12 @@ def test_cli_projects_the_missing_years(tmp_path: Path, workspace_home: Path, ca
     assert cli.main(["prior", str(folder), "--project", "2025"]) == 0
     out = printed(capsys)
     assert "across returns: 1 of 1 checks pass" in out
-    assert "projected 2 assets from the 2021 return through 2025" in out and "10,452" not in out
+    assert "projected 2 assets from the 2021 return through 2025" in out and "10,181" not in out
     saved = json.loads((workspace_home / "carryforwards" / "projected-2025.json").read_text())
     house = saved["assets"][0]
-    assert (house["from"]["year"], house["annual"], house["placed_in_service"]) == (2021, "10452", "2016-07-22")
+    assert (house["from"]["year"], house["annual"], house["placed_in_service"]) == (2021, "10181", "2016-09-15")
     assert [y["year"] for y in house["years"]] == [2022, 2023, 2024, 2025]
-    assert house["years"][-1]["accumulated"] == str(46574 + 10452 + 4 * 10452)
+    assert house["years"][-1]["accumulated"] == str(43695 + 10181 + 4 * 10181)
     assert cli.main(["prior", str(folder), "--project", "2017"]) == 1
 
 
