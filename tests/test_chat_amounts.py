@@ -162,8 +162,8 @@ def home(workspace_home: Path) -> Path:
 
 
 def ask(question: str, privacy: str, masked: bool = False) -> list:
-    return list(chat.answer(chat.clean([{"role": "user", "content": question}]), chat.Settings(order=("claude", "agy", "local"), privacy=privacy),
-                            masked=masked))
+    settings = chat.Settings(order=("claude", "agy", "local"), privacy=privacy)
+    return list(chat.answer(chat.clean([{"role": "user", "content": question}]), settings, masked=masked))
 
 
 def test_amounts_mode_sends_the_amount_and_the_saved_figures_and_no_identifier(home, runners):

@@ -88,7 +88,8 @@ def test_a_question_with_an_amount_or_a_listed_name_stays_on_this_mac_unmasked(d
     assert out[0]["note"].startswith("Your question has an amount")
     assert out[1] == {"offer": "Is $##,### of interest from my savings account taxable?"}
     calls.clear()
-    out = list(chat.answer(chat.clean([{"role": "user", "content": "Is $12,480 of interest taxable?"}]), cloud(), masked=True))
+    question = chat.clean([{"role": "user", "content": "Is $12,480 of interest taxable?"}])
+    out = list(chat.answer(question, cloud(), masked=True))
     assert list(calls) == ["claude"] and calls["claude"][1][-1]["content"] == "Is $##,### of interest taxable?"
     assert not any(isinstance(p, dict) and "offer" in p for p in out)
     calls.clear()
