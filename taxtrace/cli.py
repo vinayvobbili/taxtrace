@@ -2267,6 +2267,38 @@ def entry_sheet(home: Path, year: int, expected: list[str] | None = None):
                        moves=saved(workspace.MOVES))
 
 
+def cmd_insights(args: argparse.Namespace) -> int:
+    """What the page's Insights screen can draw, year by year: which years have a whole return (filed, or built and
+    projected), what each chart has, and why a year or a part is missing. Nothing is written.
+
+    What's printed has no amounts: years, line numbers and plain words. The charts themselves, with the amounts, are
+    on the page (`taxtrace ui`, the Insights tab), on this computer only.
+    """
+    from . import insights
+
+    home = workspace.outside_git(workspace.home())
+    terms = workspace.redact_terms()
+    screen = insights.build(home)
+    if not screen["coverage"]:
+        print("Nothing to chart yet: no filed return read (`taxtrace prior`) and no year built (`taxtrace agi`, `tax`)")
+        return 0
+    for row in screen["coverage"]:
+        file = f" ({redact.redact(row['file'], terms, bare_years=True).text.strip()})" if row.get("file") else ""
+        print(f"{row['year']}  {row['status']:<9} {row['words']}{file}")
+    for y in screen["years"]:
+        drawn = [name for name in ("sankey", "waterfall", "brackets") if "missing" not in y[name]]
+        print(f"{y['year']}: {', '.join(drawn) or 'no single-year chart'}"
+              + "".join(f"\n  {name}: {y[name]['missing']}" for name in ("sankey", "waterfall", "brackets")
+                        if "missing" in y[name])
+              + "".join(f"\n  derived: {k}, {how}" for k, how in y["derived"].items())
+              + "".join(f"\n  missing: {m}" for m in y["missing"]))
+    for name in ("race", "rental", "moves"):
+        part = screen[name]
+        print(f"{name}: {part['missing']}" if "missing" in part else f"{name}: ready"
+              + "".join(f"\n  {n}" for n in part.get("notes", [])))
+    return 0
+
+
 def cmd_entry(args: argparse.Namespace) -> int:
     """A year's entry sheet into <workspace>/entry/<year>.txt: everything the return asks for, section by section,
     each value with its source and whether it's ready, an estimate or missing, from what the other commands saved.
@@ -2895,6 +2927,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="settle what Form 8582's special allowance needs, kept for later runs: magi=AMOUNT "
                         "(modified adjusted gross income), lived_apart=yes|no (married filing separately)")
     p.set_defaults(func=cmd_passive)
+    p = sub.add_parser("insights", help="what the Insights screen can chart, year by year (no amounts)",
+                       description=cmd_insights.__doc__)
+    p.set_defaults(func=cmd_insights)
     p = sub.add_parser("keychain", help="approve Keychain reads with Apple Watch or Touch ID (macOS)",
                        description=cmd_keychain.__doc__)
     p.add_argument("action", choices=["setup", "status", "read", "check", "store", "release"],

@@ -1,10 +1,11 @@
 // -- screens: the hash picks one (#import, #entry), anything else is the overview; #todo-<line> scrolls to that to-do card
-const VIEWS = ["home", "import", "entry", "budget"];
+const VIEWS = ["home", "import", "entry", "budget", "insights"];
 let entryLoaded = false, budgetLoaded = false;
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1)), view = VIEWS.includes(hash) ? hash : "home";
   if (view === "entry" && !entryLoaded) { entryLoaded = true; loadEntry(); }
   if (view === "budget" && !budgetLoaded) { budgetLoaded = true; loadBudget(); }
+  if (view === "insights") loadInsights();  // each visit: the last charts stay while the new figures load behind them
   for (const v of VIEWS) {
     $("view-" + v).hidden = v !== view;
     if (v === view) $("tab-" + v).setAttribute("aria-current", "page"); else $("tab-" + v).removeAttribute("aria-current");

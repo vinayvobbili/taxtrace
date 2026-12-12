@@ -1,0 +1,98 @@
+/* Insights: the screen's layout, the chart cards, the years strip, the tooltip and the large view (the reading window,
+   feedback.css). Each chart's marks are in insights-charts.css. */
+
+/* the charts' colours, one per kind of money, the same in every chart */
+:root {
+  --h-wages: #0ea5e9; --h-rent: #22c55e; --h-interest: #06b6d4; --h-gains: #14b8a6; --h-other: #94a3b8; --h-gross: #6366f1;
+  --h-pretax: #8b5cf6; --h-rentCash: #f59e0b; --h-depreciation: #84cc16; --h-standard: #3b82f6; --h-adjustments: #a855f7;
+  --h-losses: #64748b; --h-taxable: #64748b; --h-takeHome: #14b8a6; --h-federal: #f43f5e; --h-fica: #f97316; --h-state: #ec4899;
+  --r-wages: #0ea5e9; --r-rent: #22c55e; --r-interest: #06b6d4; --r-gains: #14b8a6;
+  --r-standard: #6366f1; --r-k401: #8b5cf6; --r-hsa: #a855f7; --r-mortgage: #ec4899; --r-depreciation: #d946ef; --r-rentalOther: #f472b6;
+  --k-0: #22c55e; --k-1: #14b8a6; --k-2: #6366f1; --k-3: #a855f7; --k-4: #ec4899; --k-5: #f97316; --k-6: #ef4444;
+}
+
+/* the years strip: a chip per year, its state in an icon; the year shown is lit */
+#insights-bar { flex-wrap: wrap; } #insights-bar[hidden] { display: none; }
+.ix-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.ix-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--chip); background-image: var(--gloss-sheen-chip); box-shadow: var(--gloss-edge-panel); color: var(--text);
+  font: inherit; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .15s, background .15s; }
+.ix-chip:hover { transform: translateY(-1px); }
+.ix-chip.on { color: #fff; border-color: transparent; background: var(--pg); }
+.ix-chip.s-none, .ix-chip.s-partial { color: var(--muted); border-style: dashed; }
+.ix-chip span { font-size: 12px; }
+
+.ix-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ix-tiles .stat .num small { font-size: 14px; margin-left: 6px; opacity: .85; }
+.t-owe { --tile: linear-gradient(135deg, #ef4444, #f59e0b); }
+
+/* the cards */
+.ix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+:root[data-width="wide"] .ix-grid, :root[data-width="full"] .ix-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ix-grid > .empty, .ix-grid > .wait-wrap, .ix-grid > .skel-card { grid-column: auto; }
+.ix-grid > .empty { grid-column: 1 / -1; }
+.ix-card.full { grid-column: 1 / -1; }
+.ix-card.wide { grid-column: span 2; }
+.ix-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 14px; cursor: zoom-in; overflow: hidden;
+  animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms); transition: transform .2s, box-shadow .2s; }
+.ix-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--gg); }
+.ix-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.ix-head { display: flex; align-items: center; gap: 10px; }
+.ix-head h3 { margin: 0; font-size: 16.5px; letter-spacing: -.01em; flex: 1; }
+.ix-yr { font-size: 12px; font-weight: 750; color: var(--muted); padding: 2px 9px; border-radius: 999px; background: var(--chip); font-variant-numeric: tabular-nums; }
+.ix-ico { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 10px; font-size: 17px;
+  background-image: var(--gloss-sheen), var(--gg); box-shadow: var(--gloss-edge), 0 8px 18px -10px rgba(16, 32, 42, .5); }
+.ix-open { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel-solid); color: var(--muted); cursor: pointer; transition: color .15s, background .15s, transform .15s; }
+.ix-open:hover, .ix-open:focus-visible { color: #fff; background: var(--gg); border-color: transparent; transform: scale(1.08); }
+.ix-tells { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.ix-tells b, .ix-bigtells b { font-weight: 750; background: var(--gg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ix-body { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; }
+.ix-chartbox { flex: 1; min-height: 0; min-width: 0; overflow: hidden; position: relative; }
+.ix-svg { display: block; overflow: visible; font-family: inherit; }
+.ix-svg text { fill: var(--text); font-size: 12px; }
+.ix-card.in .ix-svg { animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+.ix-foot { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.ix-none { flex: 1; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; padding: 18px; border-radius: 14px;
+  border: 1.5px dashed var(--line); color: var(--muted); }
+.ix-none p { margin: 0; max-width: 46ch; font-size: 13.5px; }
+.ix-none-ico { font-size: 26px; }
+
+/* the tooltip */
+.ix-tip { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; display: grid; gap: 2px; max-width: 300px; padding: 10px 13px;
+  font-size: 13px; color: var(--text); border-radius: 12px; border: 1.5px solid transparent;
+  background: linear-gradient(var(--panel-solid), var(--panel-solid)) padding-box, var(--grad) border-box; box-shadow: 0 18px 40px -16px rgba(8, 16, 22, .45); }
+.ix-tip[hidden] { display: none; }
+.ix-tip b { font-size: 13.5px; }
+.ix-tip span { color: var(--muted); }
+.ix-tip .big { font-size: 19px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--text); }
+.ix-tip .note { font-size: 12.5px; margin-top: 3px; padding-top: 5px; border-top: 1px solid var(--line); }
+
+/* the large view: the reading window, wider and taller, the chart beside how to read it */
+.bmodal.reader.ix-reader, :root[data-width] .bmodal.reader.ix-reader { width: min(1560px, 94vw); height: min(920px, 90vh); max-height: 90vh; }
+.ix-reader .rd-body { flex: 1; min-height: 0; overflow: hidden; }
+.ix-reader .rd-body.two { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); }
+.ix-reader .rd-main { min-height: 0; display: flex; flex-direction: column; }
+.ix-reader .rd-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 8px 20px; border-left: 1px solid var(--line); }
+.ix-mchart { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; }
+.ix-rtitle { display: inline-flex; align-items: center; gap: 10px; }
+.ix-bigtells { margin: 0; font-size: 18px !important; line-height: 1.45; font-weight: 500; }
+.ix-real { color: var(--muted); font-size: 13px; }
+.ix-passes, .ix-movelist { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.ix-passes li { color: var(--muted); transition: color .3s; } .ix-passes li.on { color: var(--text); }
+.ix-passes li b { font-variant-numeric: tabular-nums; margin-right: 2px; }
+.ix-movelist li { display: grid; gap: 2px; } .ix-movelist li span { color: var(--muted); font-size: 13px; }
+.ix-movelist li.done b { text-decoration: line-through; color: var(--muted); }
+@media screen {
+  .ix-reader *::-webkit-scrollbar, .ix-body::-webkit-scrollbar { width: 14px; height: 14px; }
+  .ix-reader *::-webkit-scrollbar-thumb, .ix-body::-webkit-scrollbar-thumb { border-width: 2px; }
+}
+
+@media (max-width: 980px) {
+  .ix-grid, :root[data-width] .ix-grid { grid-template-columns: 1fr; }
+  .ix-card.wide { grid-column: auto; }
+  .ix-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ix-reader .rd-body.two { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: max-content; overflow-y: auto; }
+  .ix-reader .ix-mchart { min-height: 62vh; }
+  .ix-reader .rd-side { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 0; overflow: visible; }
+}

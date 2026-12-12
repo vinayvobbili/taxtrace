@@ -56,7 +56,7 @@ def test_the_preparers_export_is_sorted_by_year_and_the_drivers_license_is_skipp
 def test_the_w2_is_read_with_its_checks_and_every_value_keeps_its_page_and_quote(household):
     assert "amounts in boxes 1, 2, 3, 4, 5, 6, 16, 17" in household.said["w2"]
     assert "5 of 5 checks pass" in household.said["w2"]
-    saved = json.loads(next((household.home / "forms").glob("*W-2*.json")).read_text())[0]
+    saved = json.loads((household.home / "forms" / "2026 W-2 Initech.json").read_text())[0]
     assert saved["employer"] == "Initech Payroll Services" and saved["state"] == "CO"
     assert saved["amounts"]["1"]["amount"] == "120000.00" and saved["amounts"]["1"]["quote"] == "120,000.00"
     assert saved["amounts"]["4"]["page"] == 1
@@ -75,7 +75,7 @@ def test_the_entry_sheet_and_the_moves_are_the_real_commands_output(household):
     assert "Box 1a, Ordinary dividends: 1,500.00" in sheet and "9,000.00" in sheet
     assert "[missing]" in sheet and "[estimate]" in sheet
     plan = json.loads((household.home / "moves" / "2026.json").read_text())
-    assert [m["key"] for m in plan["moves"]] == ["401k", "charity"]
+    assert [m["key"] for m in plan["moves"]] == ["losses", "401k", "charity"]  # `sales` ran, so losses are ranked
 
 
 def test_the_to_do_list_is_dated_from_the_day_it_is_built(household):
@@ -108,7 +108,7 @@ def test_the_to_do_items_mention_the_entry_sheets_sections(household):
         mp.setenv("TAXTRACE_HOME", str(household.home))
         sheet = web.entry_screen(2026)
     linked = {s["title"].split(" (")[0]: [t["title"] for t in s["todo"]] for s in sheet["sections"] if s["todo"]}
-    assert "Stock and property sales" in linked and "Payments" in linked
+    assert "Stock and property sales" in linked  # Payments is whole: the September payment was confirmed
 
 
 def test_held_keeps_a_load_waiting_until_released_then_puts_it_back(demo, tmp_path: Path):

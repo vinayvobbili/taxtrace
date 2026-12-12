@@ -47,7 +47,7 @@ Early. What works today:
 - `taxtrace entry`: the year's entry sheet, to type into a filing site (see [Entry sheet](https://github.com/vinayvobbili/taxtrace/blob/main/docs/return.md#entry-sheet)).
 - `taxtrace budget`: a household budget against your bank and card exports: `init`, `import`, `rules`, `basis`, `check` and `status`
   (see [Budget](https://github.com/vinayvobbili/taxtrace/blob/main/docs/budget.md#budget)).
-- `taxtrace ui`: the workspace in the browser, with an Import screen (drop files in, filed as `import` files them), the entry sheet as a table, the Budget tab and a chat (see [Chat](https://github.com/vinayvobbili/taxtrace/blob/main/docs/chat.md#chat)).
+- `taxtrace ui`: the workspace in the browser, with an Import screen (drop files in, filed as `import` files them), the entry sheet as a table, the Budget tab, the Insights tab's charts and a chat (see [Chat](https://github.com/vinayvobbili/taxtrace/blob/main/docs/chat.md#chat)).
 
 - `taxtrace agi`: the year's federal adjusted gross income, against the filed return when there is one (see
   [Adjusted gross income](https://github.com/vinayvobbili/taxtrace/blob/main/docs/return.md#adjusted-gross-income)).
@@ -55,3 +55,10 @@ Early. What works today:
 - `taxtrace w2`: reads Form W-2s into the entry sheet, `agi` and `d400` (see [Form W-2](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#form-w-2)).
 - `taxtrace tax`: Form 1040's lines 12e to 24 with Form 1116's credit (see [Total tax](https://github.com/vinayvobbili/taxtrace/blob/main/docs/return.md#total-tax)).
 - `taxtrace yoy`: a year against the one before (see [Year over year](https://github.com/vinayvobbili/taxtrace/blob/main/docs/return.md#year-over-year)).
+- `taxtrace insights`: what the page's Insights tab can chart, year by year: which years have a whole return (filed,
+  or built and projected), what each chart has, what was worked out from other lines (line 11 less line 15 for the
+  deductions, line 33 less line 24 for the refund) and why a year or a part is missing. It prints no amounts. The
+  charts themselves (where each dollar went, the years racing, refund or owed, the brackets, the rental's scorecard
+  and the year's moves) are on the Insights tab of `taxtrace ui`, on this computer only: nothing of it goes to the
+  chat or a model. The brackets for 2021 to 2026 are the IRS's yearly inflation adjustments (the sources are in
+  `taxtrace/brackets.py`).

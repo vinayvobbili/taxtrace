@@ -1,6 +1,6 @@
 """Screenshots of every screen of the page on the made-up household: light and dark, at each width setting and narrow.
 
-    python scripts/videos/page_shots.py OUT_DIR [--views home,import,entry,budget] [--themes light,dark]
+    python scripts/videos/page_shots.py OUT_DIR [--views home,import,entry,budget,insights] [--themes light,dark]
                                                 [--sizes standard,wide,full,narrow] [--whole] [--click SELECTOR]
 
 Builds the demo workspace (demo.py) in a temporary folder, serves `taxtrace ui` on a free port, and writes
@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 
 SIZES = {"standard": (1440, 900, ""), "wide": (1920, 1080, "wide"), "full": (2560, 1300, "full"),
          "narrow": (760, 1000, "")}
-VIEWS = ("home", "import", "entry", "budget")
+VIEWS = ("home", "import", "entry", "budget", "insights")
 THEMES = ("light", "dark")
 
 

@@ -68,6 +68,14 @@ def overview() -> dict:
             "documents": sum(len(f["documents"]) for f in folders)}
 
 
+def insights_screen() -> dict:
+    """The Insights tab: every year's figures and charts from what taxtrace saved (`insights`), for this page only:
+    nothing is written, and none of it goes to the chat or a model."""
+    from . import insights
+
+    return insights.build(workspace.home())
+
+
 def plans() -> dict:
     """The latest year's moves, with its job change and stock sales, as those commands last saved them."""
     root = workspace.home()
@@ -302,6 +310,8 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
                                                       "path": str(todo.path()), "exists": items is not None})
                 if method == "GET" and url.path == "/api/moves":
                     return self._json(HTTPStatus.OK, plans())
+                if method == "GET" and url.path == "/api/insights":  # amounts for this page only, never a model
+                    return self._json(HTTPStatus.OK, insights_screen())
                 if method == "GET" and url.path == "/api/entry":
                     asked = (parse_qs(url.query).get("year") or [""])[0]
                     if asked and not re.fullmatch(r"20\d\d", asked):

@@ -1,11 +1,12 @@
 // -- Tuck, the mascot: an original squirrel who files things, drawn here in the theme's colours. Moods: hello (waves),
 // reading (a receipt, eyes following the lines), cheer (hops, confetti), rest (dozes on an acorn), oops (a worried look),
-// folder (carries one in), coin (holds a gold coin), clipboard (ticks a list), head (the face alone, for buttons). He goes
+// folder (carries one in), coin (holds a gold coin), clipboard (ticks a list), chart (holds up a bar chart, its bars
+// growing), head (the face alone, for buttons). He goes
 // where nothing else is: empty states, the loading panel, a finished to-do, and each screen's headline, beside it.
 // -- Tuck's drawing (pure: tested on its own)
 // headOnly: the face alone, in the mood's look (the chat's header and replies: reading while he thinks, cheer after)
 function tuckSvg(mood = "hello", headOnly = false) {
-  const head = mood === "head" || headOnly, looksDown = mood === "reading" || mood === "clipboard";
+  const head = mood === "head" || headOnly, looksDown = mood === "reading" || mood === "clipboard" || mood === "chart";
   const eyes = mood === "cheer" ? '<path class="tk-stroke" d="M43 47 Q47 41.5 51 47"/><path class="tk-stroke" d="M61 47 Q65 41.5 69 47"/>'
     : mood === "rest" ? '<path class="tk-stroke" d="M43 45.5 Q47 49.5 51 45.5"/><path class="tk-stroke" d="M61 45.5 Q65 49.5 69 45.5"/>'
     : `<g class="tk-eyes${looksDown ? " tk-read" : ""}">` + (looksDown
@@ -47,7 +48,11 @@ function tuckSvg(mood = "hello", headOnly = false) {
     clipboard: '<rect class="tk-board" x="41" y="68" width="30" height="34" rx="3"/><rect class="tk-paper" x="44" y="72" width="24" height="27" rx="1"/>'
       + '<rect class="tk-clip" x="50" y="65.5" width="12" height="6" rx="2"/><path class="tk-tick" d="M47 79 l2 2 3.6 -3.8 M47 87 l2 2 3.6 -3.8"/>'
       + '<path class="tk-rule" d="M55 79.5 h10 M55 87.5 h10 M47 94.5 h17"/>'
-      + '<circle class="tk-fur" cx="41.5" cy="87" r="5"/><circle class="tk-fur" cx="70.5" cy="87" r="5"/>' };
+      + '<circle class="tk-fur" cx="41.5" cy="87" r="5"/><circle class="tk-fur" cx="70.5" cy="87" r="5"/>',
+    chart: '<rect class="tk-board" x="38" y="68" width="36" height="32" rx="3"/><rect class="tk-paper" x="41" y="71" width="30" height="26" rx="1"/>'
+      + '<rect class="tk-bar tk-bar1" x="45" y="85" width="5" height="9" rx="1"/><rect class="tk-bar tk-bar2" x="53.5" y="80" width="5" height="14" rx="1"/>'
+      + '<rect class="tk-bar tk-bar3" x="62" y="75" width="5" height="19" rx="1"/><path class="tk-trend" d="M45 82 L52 77 L58 78.5 L67 71.5"/>'
+      + '<circle class="tk-fur" cx="39" cy="88" r="5"/><circle class="tk-fur" cx="73" cy="88" r="5"/>' };
   const extra = mood === "cheer" ? '<g class="tk-conf"><rect class="c1" x="14" y="28" width="7" height="3.4" rx="1" transform="rotate(-24 17 30)"/>'
       + '<circle class="c2" cx="98" cy="22" r="2.8"/><rect class="c3" x="100" y="76" width="7" height="3.4" rx="1" transform="rotate(30 103 78)"/>'
       + '<circle class="c4" cx="16" cy="76" r="2.6"/><path class="c3" d="M24 12 l1.8 3.8 4 .8 -4 .8 -1.8 3.8 -1.8 -3.8 -4 -.8 4 -.8 z"/>'
@@ -75,7 +80,7 @@ function setMascot(on) {
 }
 $("mascot").innerHTML = tuckSvg("head");
 // each screen's headline gets a small Tuck at its right, in the screen's pose
-const HEAD_POSES = { home: "reading", import: "folder", entry: "clipboard", budget: "coin" };
+const HEAD_POSES = { home: "reading", import: "folder", entry: "clipboard", budget: "coin", insights: "chart" };
 for (const [view, mood] of Object.entries(HEAD_POSES)) $("view-" + view).querySelector(".pagehead").append(tuck(mood, 84));
 try { setMascot(localStorage.getItem("taxtrace-mascot") !== "off"); } catch { setMascot(true); }
 $("mascot").addEventListener("click", () => {

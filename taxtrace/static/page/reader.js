@@ -28,6 +28,8 @@ function openReader(items, at, render, { what = "item" } = {}) {
     body.scrollTop = 0;
     pos.textContent = `${at + 1} of ${items.length}`;
     prev.disabled = at === 0; next.disabled = at === items.length - 1;
+    // what had focus (a chart's button) went with the old item: keep it in the window, or the arrows stop working
+    if (dlg.open && !dlg.contains(document.activeElement)) (next.disabled ? prev : next).focus();
   };
   prev.addEventListener("click", () => show(at - 1));
   next.addEventListener("click", () => show(at + 1));

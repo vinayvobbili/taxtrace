@@ -1,0 +1,132 @@
+/* Insights: each chart's marks (the screen's layout is insights.css) */
+
+/* Sankey */
+.ix-sankey .lnk { fill: none; opacity: .5; cursor: pointer; transition: opacity .2s; }
+.ix-sankey.focus .lnk { opacity: .1; } .ix-sankey.focus .lnk.on { opacity: .9; }
+.ix-sankey .lnk:hover { opacity: .9; }
+:root[data-theme="dark"] .ix-sankey .lnk { opacity: .72; }
+:root[data-theme="dark"] .ix-sankey.focus .lnk { opacity: .12; } :root[data-theme="dark"] .ix-sankey.focus .lnk.on { opacity: 1; }
+.ix-sankey.grow .lnk { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ix-draw 1s var(--d) cubic-bezier(.4, .1, .2, 1) forwards; }
+@keyframes ix-draw { to { stroke-dashoffset: 0; } }
+.ix-sankey .node { cursor: pointer; stroke: var(--panel-solid); stroke-width: 1; outline: none; }
+.ix-sankey .node:focus-visible { stroke: var(--text); stroke-width: 2.5; }
+.ix-labels text { paint-order: stroke; stroke: var(--panel-solid); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.ix-sankey .lbl { font-size: 12.5px; font-weight: 650; }
+.ix-sankey .amt { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ix-sankey .share { fill: var(--muted); font-weight: 600; }
+
+/* the race */
+.ix-race-ctl { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.ix-play { padding: 7px 14px; min-width: 104px; justify-content: center; color: #fff; border: 0; background-image: var(--gloss-fill), var(--gg) !important;
+  box-shadow: var(--gloss-edge), 0 10px 22px -12px rgba(16, 120, 140, .7) !important; }
+.ix-scrubwrap { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.ix-scrub { width: 100%; appearance: none; -webkit-appearance: none; height: 8px; border-radius: 99px; background: var(--sb-track-h), var(--chip); cursor: pointer; margin: 6px 0 0; }
+.ix-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff;
+  background: var(--sb-sheen), var(--sb-thumb); box-shadow: 0 2px 8px rgba(16, 32, 42, .35); }
+.ix-ticks { display: flex; justify-content: space-between; }
+.ix-ticks button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 650; padding: 1px 2px; cursor: pointer;
+  font-variant-numeric: tabular-nums; border-radius: 6px; }
+.ix-ticks button.on { color: var(--text); font-weight: 800; }
+.ix-ticks button:hover { color: var(--accent); }
+.ix-racebox { min-height: 220px; }
+.ix-race .rbar { transition: transform .55s cubic-bezier(.3, .8, .3, 1); cursor: default; }
+.ix-race .rbar.now { transition: none; }
+.ix-race .rbar .fill { fill: var(--c); }
+.ix-race .rbar.unk .fill { fill: none; stroke: var(--c); stroke-dasharray: 3 3; }
+.ix-race .rbar .shine { fill: #fff; opacity: .26; pointer-events: none; }
+.ix-race .rbar .name { fill: #fff; font-size: 12.5px; font-weight: 750; pointer-events: none; }
+.ix-race .rbar .name.out { fill: var(--text); font-weight: 650; }
+.ix-race .rbar.unk .name { fill: var(--muted); }
+.ix-race .rbar .val { fill: var(--muted); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ix-race .ix-bigyear { font-size: 64px; font-weight: 900; fill: var(--text); opacity: .12; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ix-race .gridlines line { stroke: var(--line); stroke-dasharray: 3 4; }
+.ix-race .gridlines text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ix-race-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-top: 4px; flex-wrap: wrap; }
+.ix-ticker { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; padding: 5px 12px; border-radius: 99px; background: var(--chip);
+  background-image: var(--gloss-sheen-chip); box-shadow: var(--gloss-edge-panel); animation: rise .3s both; }
+.ix-ticker b { font-variant-numeric: tabular-nums; }
+.ix-ticker .muted { color: var(--muted); }
+.ix-finish { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; animation: rise .4s cubic-bezier(.2, .7, .2, 1) both; }
+.ix-finish[hidden] { display: none; }
+.ix-finish b { color: var(--good); }
+.ix-legend { display: inline-flex; gap: 12px; font-size: 12px; color: var(--muted); align-items: center; }
+.ix-legend i { display: inline-block; width: 22px; height: 10px; border-radius: 99px; margin-right: 5px; vertical-align: -1px; }
+.ix-legend .inc { background: linear-gradient(90deg, var(--r-rent), var(--r-wages)); }
+.ix-legend .ded { background: linear-gradient(90deg, var(--r-standard), var(--r-mortgage)); }
+
+/* the waterfall */
+.ix-fall-ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.ix-verdict { display: inline-flex; align-items: baseline; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.ix-verdict .n { font-size: 24px; font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; min-width: 6ch; }
+.ix-verdict.good .n { color: var(--good); } .ix-verdict.bad .n { color: var(--bad); }
+.ix-fallbox { min-height: 300px; }
+.ix-fall .ptitle, .ix-rental .ptitle { font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+.ix-fall .zero, .ix-ladder .zero { stroke: var(--muted); stroke-width: 1.2; opacity: .6; }
+.ix-fall .step { stroke: var(--muted); stroke-dasharray: 3 3; opacity: .7; }
+.ix-fall .wbar { cursor: default; animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 80ms); }
+.ix-fall .wbar .fill { fill: var(--h-pretax); }
+.ix-fall .wbar.start .fill { fill: var(--h-wages); } .ix-fall .wbar.total .fill { fill: var(--h-gross); } .ix-fall .wbar.up .fill { fill: var(--h-fica); }
+.ix-fall .wbar.pay .fill { fill: var(--h-interest); } .ix-fall .wbar.refund .fill { fill: var(--good); } .ix-fall .wbar.owe .fill { fill: var(--bad); }
+.ix-fall .wbar .shine { fill: #fff; opacity: .25; pointer-events: none; }
+.ix-fall .wbar:hover .fill { filter: brightness(1.1); }
+.ix-fall .val { font-weight: 800; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ix-fall .wbar.refund .val { fill: var(--good); } .ix-fall .wbar.owe .val { fill: var(--bad); }
+.ix-fall .xl { fill: var(--muted); font-size: 11px; }
+
+/* the rental */
+.ix-rental .gridl, .ix-ladder .gridl { stroke: var(--line); stroke-dasharray: 3 4; }
+.ix-rental .axis, .ix-ladder .axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ix-rental .axis.yr { font-weight: 700; fill: var(--text); }
+.ix-rental .rgroup { animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 90ms); }
+.ix-rental .rgroup.proj :is(.rent, .cost) { opacity: .6; stroke: var(--text); stroke-dasharray: 4 3; stroke-width: 1.2; }
+.ix-rental .rent { fill: var(--h-rent); }
+.ix-rental .shine { fill: #fff; opacity: .25; pointer-events: none; }
+.ix-rental .cost { stroke: var(--panel-solid); stroke-width: 1; }
+.ix-rental .hatch { stroke: rgba(255, 255, 255, .6); stroke-width: 2.4; }
+.ix-rental .rent:hover, .ix-rental .cost:hover { filter: brightness(1.1); }
+.ix-rental .net { font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ix-rental .net.pos { fill: var(--good); } .ix-rental .net.neg { fill: var(--bad); }
+.ix-rental .acc-area { fill: color-mix(in srgb, var(--h-depreciation) 22%, transparent); }
+.ix-rental .acc-line { fill: none; stroke: var(--h-depreciation); stroke-width: 2.5; stroke-linejoin: round; }
+.ix-rental .acc-dot { fill: var(--panel-solid); stroke: var(--h-depreciation); stroke-width: 2.5; cursor: default; }
+.ix-rental .acc-val { font-size: 11px; font-weight: 750; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.ix-rkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.ix-movekey { margin-top: 6px; } .ix-movekey .done { text-decoration: line-through; opacity: .6; }
+.ix-rkey.ix-movekey i { border-radius: 50%; }
+.ix-rkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+
+/* the bracket staircase */
+.ix-ladder .step .empty { fill: color-mix(in srgb, var(--c) 9%, transparent); stroke: color-mix(in srgb, var(--c) 40%, transparent); stroke-dasharray: 4 3; }
+.ix-ladder .step .fill { fill: var(--c); }
+.ix-ladder .step .shine { fill: #fff; opacity: .25; pointer-events: none; }
+.ix-ladder .step:hover .fill { filter: brightness(1.1); }
+.ix-ladder .rate { font-size: 13px; font-weight: 850; fill: var(--c); }
+.ix-ladder .roomline { stroke: var(--accent-2); stroke-width: 2; opacity: .45; }
+.ix-ladder .roomlbl { font-size: 12.5px; font-weight: 800; fill: var(--accent-2); paint-order: stroke; stroke: var(--panel-solid); stroke-width: 4px; }
+.ix-ladder .roomlbl.sub { font-size: 11.5px; font-weight: 650; }
+.ix-ladder .marker { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ix-ladder .mlabel { font-size: 12.5px; font-weight: 800; }
+.ix-ladder .eff { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 7 4; }
+.ix-ladder .efflbl { font-size: 12px; font-weight: 750; fill: var(--warn); paint-order: stroke; stroke: var(--panel-solid); stroke-width: 4px; }
+
+/* the moves */
+.ix-movetotal { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); min-height: 34px; }
+.ix-movetotal .n { font-size: 22px; font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; min-width: 6ch;
+  background: var(--grad-warm); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ix-movebox { min-height: 200px; }
+.ix-moves .bub { cursor: pointer; outline: none; }
+.ix-moves .float { animation: ix-bob 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); }
+@keyframes ix-bob { 50% { transform: translateY(-4px); } }
+.ix-moves .fill { fill: var(--c); transition: opacity .25s, filter .2s; filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--c) 45%, transparent)); }
+.ix-moves .bub:hover .fill { filter: brightness(1.08) drop-shadow(0 10px 18px color-mix(in srgb, var(--c) 55%, transparent)); }
+.ix-moves .bub:focus-visible .fill { stroke: var(--text); stroke-width: 3; }
+.ix-moves .shine { fill: #fff; opacity: .3; pointer-events: none; }
+.ix-moves .save { fill: #fff; font-weight: 850; font-variant-numeric: tabular-nums; pointer-events: none; }
+.ix-moves .mname { fill: rgba(255, 255, 255, .95); font-size: 11.5px; font-weight: 650; pointer-events: none; }
+.ix-moves .done .fill { opacity: .3; }
+.ix-moves .done .save { fill: var(--good); }
+.ix-moves .done .mname { fill: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ix-moves .float, .ix-sankey.grow .lnk { animation: none; stroke-dashoffset: 0; }
+}

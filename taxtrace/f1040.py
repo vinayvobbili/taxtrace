@@ -7,7 +7,8 @@ gain (7), the additional income from Schedule 1 (8: the rental, the K-1s), the t
 repeating it), the total tax (24), the tax withheld (25d), the year's estimated tax payments (26), the refundable
 credits (32), the total payments (33), the overpayment (34), what of it was applied to next year's estimated tax
 (36) and the estimated tax penalty (38). A line left empty is zero. A preparer's worksheet titled "Form 1040" that
-"is not filed with the return" isn't the form.
+"is not filed with the return" isn't the form. The 2021 to 2024 forms are read too, in their own numbers and words:
+2021's wages are line 1 and its line 8 "other income", and the deduction is line 12 (12a and 12c in 2021).
 
 The form's own arithmetic is checked: line 11 is line 9 less line 10, line 33 adds up lines 25d, 26 and 32, line
 34 is line 33 less line 24 when that's more than zero, and line 36 is part of line 34.
@@ -23,7 +24,9 @@ from . import text
 from .f8995 import AMOUNT, _amount
 from .prior import CENT, Check
 
-PAGE_1 = ("add lines 1a through 1h", "this is your total income")  # not NC's D-400, also an "Income Tax Return"
+# page 1's words, any one set (not NC's D-400, also an "Income Tax Return"): 2022 on, and 2021's single wages line
+PAGE_1 = (("add lines 1a through 1h", "this is your total income"),
+          ("wages, salaries, tips", "add lines 1, 2b, 3b", "this is your total income"))
 PAGE_2 = re.compile(r"^Form\s+1040\s+\((?:19|20)\d\d\).*\bPage\s*2\b")  # "Form 1040 (2025) <names> Page 2"
 HEAD = 8  # lines: a preparer's page 1 can open with the SSN's box ahead of the form's title
 LINE = re.compile(rf"(?<!\S)(?P<no>\d{{1,2}}[a-ez]?)\s+(?P<amount>{AMOUNT})\s*$")
@@ -41,7 +44,13 @@ LINES = {
     "24": ("this is your total tax",), "25d": ("add lines 25a",), "26": ("estimated tax payments",),
     "32": ("total other payments",), "33": ("total payments",), "34": ("amount you overpaid",),
     "36": ("applied to your",), "38": ("estimated tax penalty",),
+    # the 2021 to 2024 forms' own numbers: 2021's wages are one line (1), and 2021 to 2024 number the deduction 12
+    # (12a and 12c in 2021) and the QBI deduction 13
+    "1": ("wages, salaries, tips",), "12": ("standard deduction or itemized",),
+    "12a": ("standard deduction or itemized",), "12c": ("add lines 12a and 12b",), "13": ("qualified business income",),
 }
+# a line whose label read differently in an earlier year: other words that also make it the line
+EARLIER = {"8": (("other income from schedule 1",),), "14": (("add lines 12",),)}
 
 
 @dataclass
@@ -62,7 +71,14 @@ def is_page(page: str) -> bool:
     if "not filed" in " ".join(text.headings(page, HEAD)):
         return False
     flat = " ".join(page.lower().split())  # page 1's title can be drawn, not text: its own lines say what it is
-    return any(PAGE_2.match(line) for line in text.headings(page, 3)) or all(p in flat for p in PAGE_1)
+    return any(PAGE_2.match(line) for line in text.headings(page, 3)) or \
+        any(all(p in flat for p in words) for words in PAGE_1)
+
+
+def _labelled(no: str, row: str) -> bool:
+    """Whether a row ending in line `no`'s number and an amount holds that line's label, in any year's words."""
+    flat = " ".join(row.lower().split())
+    return any(all(w in flat for w in words) for words in (LINES.get(no), *EARLIER.get(no, ())) if words)
 
 
 def read(pages: list[str]) -> tuple[Filed | None, list[Check]]:
@@ -75,8 +91,7 @@ def read(pages: list[str]) -> tuple[Filed | None, list[Check]]:
         for row in page.splitlines():
             if m := QUALIFIED.search(row):
                 filed.lines.setdefault("3a", _amount(m.group("amount")))
-            if (m := LINE.search(row)) and (words := LINES.get(m.group("no"))) and \
-                    all(w in " ".join(row.lower().split()) for w in words):
+            if (m := LINE.search(row)) and _labelled(m.group("no"), row):
                 filed.lines.setdefault(m.group("no"), _amount(m.group("amount")))
     if not filed.pages:
         return None, []

@@ -25,6 +25,9 @@
 
 /* include: page/feedback.css */
 
+/* include: page/insights.css */
+/* include: page/insights-charts.css */
+
 /* include: page/look.css */
 /* include: page/media.css */
 </style>
@@ -38,6 +41,7 @@
       <a id="tab-import" href="#import" data-view="import"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Import</a>
       <a id="tab-entry" href="#entry" data-view="entry"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Entry sheet</a>
       <a id="tab-budget" href="#budget" data-view="budget"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Budget</a>
+      <a id="tab-insights" href="#insights" data-view="insights"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-5M11 20V9M16 20v-7"/><path d="M4 10c4-1 7-4 9-7l2 4 5-2"/></svg>Insights</a>
     </nav>
     <div class="spacer"></div>
     <span class="shield" id="shield" title="Before a question goes to Claude or agy, its amounts become # and names become *. A question with your values in it is answered on this Mac.">
@@ -125,6 +129,20 @@
     <div id="budget-body" aria-live="polite"></div>
   </div>
 
+  <div class="view" id="view-insights" hidden>
+    <div class="pagehead tk-head">
+      <h1>Your money's story, <span class="g">in pictures</span></h1>
+      <p class="sub">Every year taxtrace has read, from the filed returns and this year's builds. Click any chart to open it large.
+        The amounts stay on this page: they never go to the chat or a model.</p>
+    </div>
+    <div class="sheet-bar" id="insights-bar">
+      <label for="insights-year">Year shown <select id="insights-year"></select></label>
+      <div class="ix-strip" id="insights-strip" role="group" aria-label="The years and what each has"></div>
+    </div>
+    <div class="hero b-stats ix-tiles" id="insights-tiles"></div>
+    <div class="ix-grid" id="insights-cards" aria-live="polite"></div>
+  </div>
+
   <div class="view" id="view-home">
   <div class="pagehead tk-head">
     <h1>Your return, <span class="g">every number traced</span></h1>
@@ -183,6 +201,15 @@ const TOKEN = "__TAXTRACE_TOKEN__";
 // include: page/entry.js
 // include: page/budget.js
 // include: page/budget-charts.js
+
+// include: page/insights-kit.js
+// include: page/insights-sankey.js
+// include: page/insights-race.js
+// include: page/insights-fall.js
+// include: page/insights-steps.js
+// include: page/insights-rental.js
+// include: page/insights-moves.js
+// include: page/insights.js
 
 // include: page/chat.js
 

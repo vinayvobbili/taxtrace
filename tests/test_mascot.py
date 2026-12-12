@@ -11,7 +11,7 @@ import pytest
 
 from taxtrace import web
 
-MOODS = ["hello", "reading", "cheer", "rest", "oops", "folder", "coin", "clipboard", "head"]
+MOODS = ["hello", "reading", "cheer", "rest", "oops", "folder", "coin", "clipboard", "chart", "head"]
 DRAWING = ("// -- Tuck's drawing", "// -- end of Tuck's drawing")
 LINES = ("// -- Tuck's lines", "// -- end of Tuck's lines")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node isn't installed")
@@ -44,6 +44,7 @@ def test_every_mood_is_a_whole_svg_of_its_own():
     assert "tk-wave" in by["hello"] and "tk-paper" in by["reading"] and "tk-conf" in by["cheer"]
     assert "tk-z" in by["rest"] and "tk-drop" in by["oops"]
     assert "tk-folder" in by["folder"] and "tk-coin" in by["coin"] and "tk-board" in by["clipboard"]
+    assert "tk-bar" in by["chart"] and "tk-trend" in by["chart"]
     # the chat's faces: the head alone, in the mood's look
     faces = _node(_block(DRAWING), '["hello", "reading", "cheer"].map(m => tuckSvg(m, true))')
     assert all("tk-tail" not in f and 'viewBox="27 12 66 62"' in f for f in faces) and len(set(faces)) == 3
@@ -136,8 +137,8 @@ def test_each_screen_headline_has_its_own_tuck_beside_it():
     page = _page()
     poses = re.search(r"const HEAD_POSES = (\{[^}]*\});", page).group(1)
     assert json.loads(re.sub(r"(\w+):", r'"\1":', poses)) == {
-        "home": "reading", "import": "folder", "entry": "clipboard", "budget": "coin"}
-    assert page.count('<div class="pagehead tk-head">') == 4
+        "home": "reading", "import": "folder", "entry": "clipboard", "budget": "coin", "insights": "chart"}
+    assert page.count('<div class="pagehead tk-head">') == 5
     # his own room at the right, so he never covers the headline, the figures or a table
     assert ':root:not([data-mascot="off"]) .pagehead.tk-head { padding-right: 104px;' in page
     assert ".tk-head > .tk { position: absolute; right: 4px;" in page

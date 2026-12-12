@@ -28,6 +28,9 @@ def flow():
 def test_steps_and_the_extra_to_do(flow):
     assert flow.parse_step("click:.pagehead .ibtn.info") == ("click", ".pagehead .ibtn.info")
     assert flow.parse_step("fill:#doc-find=w-2") == ("fill", "#doc-find=w-2")
+    assert flow.parse_step("hover:.ix-sankey .lnk") == ("hover", ".ix-sankey .lnk")
+    assert flow.off_site("https://cdn.example.com/x.js", "http://taxtrace.localhost:9/")
+    assert not flow.off_site("http://taxtrace.localhost:9/api/insights", "http://taxtrace.localhost:9/")
     for bad in ("tap:#x", "click:", "fill:#doc-find", "wait:soon", "shot"):
         with pytest.raises(SystemExit):
             flow.parse_step(bad)

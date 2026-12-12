@@ -4,7 +4,9 @@
 
 `build` draws the documents a tax preparer's export would hold (a W-2 and a 1098 with real print positions, so the
 real readers read them), imports them with the real `taxtrace import`, reads them with `taxtrace w2` and `1098`, saves
-the other forms as the readers would have, and writes `moves` and `entry` with the real commands. A second batch (a
+the other forms as the readers would have, adds five filed years before this one (demo_history.py, for the Insights
+screen), builds this year with the real `sales`, `rental`, `agi`, `tax` and `estimates`, and writes `moves` and
+`entry` with the real commands. A second batch (a
 1099-INT, an older return, the W-2 again, a passport) waits in a folder for the Import screen's file picker. Nothing
 reads ~/TaxData: TAXTRACE_HOME is set to the folder for as long as the build runs. Every name, town and amount is
 invented.
@@ -25,6 +27,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # demo_history.py, beside this file
+import demo_history as history
 
 YEAR = 2026
 TAXPAYER = "Pat Rivera"
@@ -105,6 +110,7 @@ PAYSTUB = {"form": "paystub", "file": "2026 Initech paystub.pdf", "year": YEAR, 
            "deferred": {"pretax": {"current": "900.00", "year_to_date": "18000.00", "label": "401k"}},
            "salary": {"current": "5000.00", "year_to_date": "100000.00", "label": "Salary"},
            "taxable_wages": {"current": "4000.00", "year_to_date": "96000.00", "label": "Taxable"}}
+RENTAL_2026 = ("rent=22800", "repairs=800", "fair_rental_days=365", "personal_use_days=0")  # what the owner knows
 DIVIDENDS = {"form": "1099-DIV", "file": "2026 Umbrella Brokerage 1099.pdf", "page": 3, "year": YEAR,
              "payer_tin": "12-3456789", "account": "U100",
              "amounts": {"1a": {"amount": "1500.00", "label": "Ordinary dividends", "page": 3}}}
@@ -207,7 +213,8 @@ def workspace_at(home: Path) -> Iterator[None]:
             os.environ["TAXTRACE_HOME"] = before
 
 
-HELD = ("overview", "entry_screen", "budget_screen")  # what the page's slow screens load: the Overview, Entry, Budget
+# what the page's slow screens load: the Overview, Entry, Budget and Insights
+HELD = ("overview", "entry_screen", "budget_screen", "insights_screen")
 
 
 @contextlib.contextmanager
@@ -268,6 +275,15 @@ def build(home: Path, scratch: Path, today: date | None = None) -> Run:
     command(run, "1098")
     save(home, "forms", "paystub.json", PAYSTUB)
     save(home, "forms", "2026 Umbrella Brokerage 1099.json", [DIVIDENDS])
+    history.write(home, draw)  # the five filed years before this one and their W-2s, for the Insights screen
+    # this year's return, built the way a person would: the sales and the duplex (its rent and repairs confirmed, the
+    # rest still open), the filing status, then the income, the tax and an estimated payment made in September
+    command(run, "sales", "--year", str(YEAR))
+    command(run, "rental", "--year", str(YEAR), *(f"--confirm={c}" for c in RENTAL_2026))
+    command(run, "foreign", "--year", str(YEAR), "--confirm=filing=single")
+    command(run, "agi", "--year", str(YEAR))
+    command(run, "tax", "--year", str(YEAR))
+    command(run, "estimates", "--year", str(YEAR), f"--confirm=paid_{YEAR}-09-15=1000")
     write_todo(home, today)
     command(run, "moves", "--year", str(YEAR))
     command(run, "entry", "--year", str(YEAR), "--expect", "K-1=Globex Partners")  # a form still to come

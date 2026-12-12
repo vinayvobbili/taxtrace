@@ -42,8 +42,17 @@ const SCREEN_INFO = {
       "Turn on Demo data to try it with a made-up household."],
     tip: "Lines over budget come first in each group, with an OVER badge; NEAR means close to it.",
   },
+  insights: {
+    title: "Insights",
+    about: "Your returns as pictures: where each dollar went, how the years compare, the refund or bill, the brackets, the rental and the year's moves.",
+    can: ["Pick the year the one-year charts show; the strip of years says which are here and why any is missing.",
+      "Open any chart large; the arrows step to the next one.", "Play the race and watch each year overtake the last.",
+      "Hover a band, bar or bubble for its amount, and for how a figure was worked out when no form printed it.",
+      "Tick a move off to see what's still on the table (on this page only)."],
+    tip: "Run taxtrace prior after importing an older return, and that year joins the charts. The amounts stay on this page: they never go to the chat or a model.",
+  },
 };
-const KEYS = [["/", "find a document by name"], ["← →", "step in a reading window"], ["Esc", "close a window"]];
+const KEYS =[["/", "find a document by name"], ["← →", "step in a reading window"], ["Esc", "close a window"]];
 function screenInfo(view) {
   const s = SCREEN_INFO[view];
   return { title: `About ${s.title}`, cls: `info-${view}`,

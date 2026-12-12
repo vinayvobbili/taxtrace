@@ -30,7 +30,13 @@
 .tk-coin-big { font-size: 16px; } .tk-coin-rim { fill: none; stroke: #f59e0b; stroke-width: 1.4; }
 .tk-folder { fill: #fcd34d; stroke: var(--tk-line); stroke-width: 1.4; stroke-linejoin: round; } .tk-folder-back { fill: #f59e0b; stroke: var(--tk-line); stroke-width: 1.4; stroke-linejoin: round; }
 .tk-board { fill: #a16207; stroke: var(--tk-line); stroke-width: 1.4; } .tk-clip { fill: #94a3b8; stroke: var(--tk-line); stroke-width: 1.2; }
-/* gentle motion: a breath, a tail swish, a blink; a wave, reading along, a hop, a doze. Off with reduced motion. */
+.tk-bar1 { fill: #14b8a6; } .tk-bar2 { fill: #6366f1; } .tk-bar3 { fill: #22c55e; }
+.tk-trend { fill: none; stroke: #f43f5e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* gentle motion: a breath, a tail swish, a blink; a wave, reading along, a hop, a doze, bars growing. Off with reduced
+   motion. */
+.tk-bar { animation: tk-grow 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+.tk-bar2 { animation-delay: .3s; } .tk-bar3 { animation-delay: .6s; }
+@keyframes tk-grow { 0%, 100% { transform: scaleY(.55); } 40%, 80% { transform: none; } }
 .tk-me { animation: tk-breathe 3.8s ease-in-out infinite; transform-box: view-box; transform-origin: 56px 112px; }
 .tk-tail { animation: tk-swish 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 70px 100px; }
 .tk-eyes { animation: tk-blink 5s infinite; transform-box: fill-box; transform-origin: center; }

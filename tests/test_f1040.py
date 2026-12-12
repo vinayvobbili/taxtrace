@@ -67,6 +67,37 @@ def test_a_sum_that_doesnt_add_up_fails_and_prior_saves_the_lines(tmp_path: Path
     assert found.to_json()["f1040"]["lines"]["24"] == "31906"
 
 
+PAGE_2021 = [  # the 2021 form: one wages line, "other income" on line 8, the deduction on 12a and 12c
+    "Filing Status   X Single",
+    "1   Wages, salaries, tips, etc. Attach Form(s) W-2 ......................  1    78,000",
+    "2a  Tax-exempt interest ....  2a  0      b  Taxable interest ........  2b   200",
+    "7   Capital gain or (loss). Attach Schedule D if required ............  7    4,000",
+    "8   Other income from Schedule 1, line 10 ............................  8    0",
+    "9   Add lines 1, 2b, 3b, 4b, 5b, 6b, 7, and 8. This is your total income ....  9   82,200",
+    "11  Subtract line 10 from line 9. This is your adjusted gross income ......  11   82,200",
+    "12a Standard deduction or itemized deductions (from Schedule A) ...  12a  12,550",
+    "c   Add lines 12a and 12b .........................................  12c  12,550",
+    "14  Add lines 12c and 13 ..........................................  14   12,550",
+    "15  Subtract line 14 from line 11. If zero or less, enter -0-. This is your taxable income  15  69,650",
+]
+PAGE_2022 = [  # 2022 to 2024: the deduction is line 12, the QBI deduction 13
+    "z   Add lines 1a through 1h ......................................  1z   84,000",
+    "9   Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7, and 8. This is your total income ....  9   84,000",
+    "12  Standard deduction or itemized deductions (from Schedule A) ...  12   12,950",
+    "13  Qualified business income deduction from Form 8995 or Form 8995-A ...  13   0",
+    "14  Add lines 12 and 13 ...........................................  14   12,950",
+]
+
+
+def test_the_2021_to_2024_forms_are_read_in_their_own_words(tmp_path: Path):
+    path = make_pdf(tmp_path / "2021 Return.pdf", [PAGE_2021])
+    filed, _ = f1040.read(text.pages(path))
+    assert filed.lines == {"1": 78000, "2b": 200, "7": 4000, "8": 0, "9": 82200, "11": 82200, "12a": 12550,
+                           "12c": 12550, "14": 12550, "15": 69650}
+    path = make_pdf(tmp_path / "2022 Return.pdf", [PAGE_2022])
+    assert f1040.read(text.pages(path))[0].lines == {"1z": 84000, "9": 84000, "12": 12950, "13": 0, "14": 12950}
+
+
 def test_a_return_without_the_form_has_none(tmp_path: Path):
     path = make_pdf(tmp_path / "2025 Return.pdf", [WORKSHEET])
     assert f1040.read(text.pages(path)) == (None, [])

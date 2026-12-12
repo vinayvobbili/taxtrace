@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>taxtrace · Insights (mock)</title>
+<!-- A clickable mock of an Insights tab, on a made-up household. It opens as a file: the app's own stylesheets, Tuck and
+     the theme and width switches come straight from taxtrace/static/page; the charts are drawn as SVG here, with no
+     library and nothing loaded from the network. -->
+<link rel="icon" href="../../taxtrace/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../taxtrace/static/page/base.css">
+<link rel="stylesheet" href="../../taxtrace/static/page/screens.css">
+<link rel="stylesheet" href="../../taxtrace/static/page/budget.css">
+<link rel="stylesheet" href="../../taxtrace/static/page/tuck.css">
+<link rel="stylesheet" href="../../taxtrace/static/page/look.css">
+<link rel="stylesheet" href="../../taxtrace/static/page/media.css">
+<link rel="stylesheet" href="insights.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><img class="mark" src="../../taxtrace/static/icon.svg" alt="" width="34" height="34"><b>taxtrace</b></div>
+    <nav class="tabs" id="tabs" aria-label="Screens">
+      <a id="tab-home" href="#home" data-view="home"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Overview</a>
+      <a id="tab-import" href="#import" data-view="import"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Import</a>
+      <a id="tab-entry" href="#entry" data-view="entry"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Entry sheet</a>
+      <a id="tab-budget" href="#budget" data-view="budget"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Budget</a>
+      <a id="tab-insights" href="#insights" data-view="insights"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-5M11 20V9M16 20v-7"/><path d="M4 10c4-1 7-4 9-7l2 4 5-2"/></svg>Insights</a>
+    </nav>
+    <div class="spacer"></div>
+    <span class="shield" id="shield" title="Before a question goes to Claude or agy, its amounts become # and names become *.">
+      <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span id="shield-text">Cloud models see masked text only</span></span>
+    <div class="widths" id="widths" role="group" aria-label="Page width">
+      <button type="button" data-w="">Standard</button><button type="button" data-w="wide">Wide</button><button type="button" data-w="full">Full</button>
+    </div>
+    <button class="theme tk-switch" id="mascot" type="button" aria-pressed="true" title="Tuck, the squirrel" aria-label="Show Tuck, the squirrel"></button>
+    <div class="widths themes" id="themes" role="group" aria-label="Theme">
+      <button type="button" data-t="" title="Theme: System (follows this computer)" aria-label="Theme: System">◐</button><button type="button" data-t="light" title="Theme: Light" aria-label="Theme: Light">☀</button><button type="button" data-t="dark" title="Theme: Dark" aria-label="Theme: Dark">☾</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="view" id="view-insights">
+    <div class="pagehead tk-head">
+      <h1>Your money's story, <span class="g">in pictures</span><span class="demo-note">Made-up household</span></h1>
+      <p class="sub">Sam and Robin Lindqvist's 2026, projected to December 31, and the five years before it. Click any chart to open it large.</p>
+    </div>
+    <div class="hero b-stats ix-tiles" id="insights-tiles"></div>
+    <div class="ix-grid" id="insights-cards"></div>
+  </div>
+
+  <div class="view" id="view-home" hidden>
+    <div class="pagehead tk-head"><h1>Your return, <span class="g">every number traced</span></h1><p class="sub">The real Overview screen.</p></div>
+    <div class="card ix-stub"><b>This mock shows only the new Insights tab.</b><p>Overview, Import, Entry sheet and Budget stay as they are in the app.</p><a class="btn go" href="#insights">Back to Insights</a></div>
+  </div>
+  <div class="view" id="view-import" hidden>
+    <div class="pagehead tk-head"><h1>Bring your documents <span class="g">in</span></h1><p class="sub">The real Import screen.</p></div>
+    <div class="card ix-stub"><b>This mock shows only the new Insights tab.</b><p>Overview, Import, Entry sheet and Budget stay as they are in the app.</p><a class="btn go" href="#insights">Back to Insights</a></div>
+  </div>
+  <div class="view" id="view-entry" hidden>
+    <div class="pagehead tk-head"><h1>The entry sheet, <span class="g">section by section</span></h1><p class="sub">The real Entry sheet screen.</p></div>
+    <div class="card ix-stub"><b>This mock shows only the new Insights tab.</b><p>Overview, Import, Entry sheet and Budget stay as they are in the app.</p><a class="btn go" href="#insights">Back to Insights</a></div>
+  </div>
+  <div class="view" id="view-budget" hidden>
+    <div class="pagehead tk-head"><h1>Where our money <span class="g">goes</span></h1><p class="sub">The real Budget screen.</p></div>
+    <div class="card ix-stub"><b>This mock shows only the new Insights tab.</b><p>Overview, Import, Entry sheet and Budget stay as they are in the app.</p><a class="btn go" href="#insights">Back to Insights</a></div>
+  </div>
+</main>
+
+<script src="../../taxtrace/static/page/core.js"></script>
+<script src="../../taxtrace/static/page/tuck.js"></script>
+<script src="js/data.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/sankey.js"></script>
+<script src="js/race.js"></script>
+<script src="js/waterfall.js"></script>
+<script src="js/brackets.js"></script>
+<script src="js/rental.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/insights.js"></script>
+</body>
+</html>
