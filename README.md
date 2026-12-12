@@ -63,6 +63,10 @@ Start by putting your documents in a workspace folder, one subfolder per tax yea
 
 The page has a guide, Tuck: a squirrel in an accountant's green eyeshade. A small Tuck sits beside each screen's headline, in a pose for that screen (reading on the Overview, carrying a folder on Import, ticking a clipboard on the Entry sheet, holding a coin on Budget), in his own space so he never covers a figure or a table. He turns up in empty states and when a to-do is ticked off, and while a screen loads: skeleton cards show its layout at once, and past a second a panel floats over them with Tuck perched on its top edge, a rotating tax tip, money tip or joke (a new one every 10 seconds), a progress bar and the seconds against the last load's time. The squirrel button in the header hides him, and the browser remembers it; he stays still with reduced motion, and never prints.
 
+## Insights
+
+The Insights tab of `taxtrace ui` draws charts across your filed years: where the money went (a Sankey), a year-by-year race, a waterfall from income to tax, the bracket stack, a rental scorecard and the year's tax-saving moves. They are built from what taxtrace already saved, drawn on the page and kept on your computer. `taxtrace insights` lists which years have a whole return (filed, or built and projected) and why a year or a chart is missing; it prints years and plain words, never amounts. The demo household (invented figures) has five filed years, so the tab is full from the first run.
+
 ## Limits
 
 - Not tax advice, and not a filing tool: you type the entry sheet into your own tax software, and a preparer should review the result.
