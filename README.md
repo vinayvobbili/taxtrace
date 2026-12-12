@@ -30,7 +30,7 @@ The real sheet is a plain text file, `entry/<year>.txt`, with one such row per l
 
 ## How well does it work
 
-More than 500 tests (`pytest`), run by CI on Python 3.11 and 3.13. Every fixture is invented, and a test builds a workspace full of made-up amounts and names and checks that none of them appear in any MCP tool's output. This is not a measured accuracy rate against real returns. A filed return, when you have one, is the cross-check: `agi`, `tax` and `d400` compare each line with it and say which way and roughly how far it differs.
+More than 1,000 tests (`pytest`), all run by CI on Python 3.11 and 3.13; the push check runs a smoke subset (`pytest -m smoke`), and `serial heavy -- scripts/check --full` runs everything locally. Every fixture is invented, and a test builds a workspace full of made-up amounts and names and checks that none of them appear in any MCP tool's output. This is not a measured accuracy rate against real returns. A filed return, when you have one, is the cross-check: `agi`, `tax` and `d400` compare each line with it and say which way and roughly how far it differs.
 
 ## Install
 

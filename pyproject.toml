@@ -64,3 +64,4 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["smoke: the subset scripts/check runs before every push (tests/conftest.py SMOKE says what is in it)"]

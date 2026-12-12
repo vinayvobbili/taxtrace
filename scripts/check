@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Run what CI runs (ruff, then pytest) before a push, on the newest supported Python only to keep the push
-# fast; CI also tests the oldest (3.11). Then the privacy audit if one is configured. Needs uv
+# What runs before every push (the pre-push hook): the budget guards, ruff, a smoke subset of the tests
+# (tests/conftest.py SMOKE) on the newest supported Python only, and the privacy audit. The whole suite runs in CI
+# (3.11 and 3.13), or here with --full. The guards and the audit are the parts that are never optional. Needs uv
 # (https://docs.astral.sh/uv/), which downloads each Python on first use. Each version gets its own
 # environment (.venv-py3.13, ...), so the .venv you work in is left alone. Add 3.11 to VERSIONS to run both.
 #
@@ -19,19 +20,24 @@ VERSIONS=(3.13)
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/check [--serial]
+Usage: scripts/check [--full] [--serial]
 
-Runs the budget guards, ruff and pytest (every core, in parallel), then the privacy audit (when PRE_PUSH_AUDIT is set).
+Runs the budget guards, ruff and the smoke tests (the `smoke` marker: tests/conftest.py says what is in it; every
+core, in parallel), then the privacy audit (when PRE_PUSH_AUDIT is set). The audit and the guards run in every mode.
 
+  --full       run the whole test suite instead of the smoke tests (what CI runs); a whole run goes through
+               `serial heavy -- scripts/check --full`
   --serial     run the tests one at a time instead of on every core (to chase an order-dependent failure)
   -h, --help   show this help
 USAGE
 }
 
 SERIAL=0
+FULL=0
 while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
+    --full) FULL=1; shift ;;
     --serial) SERIAL=1; shift ;;
     *) echo "scripts/check: unknown option '$1' (see --help)" >&2; exit 2 ;;
   esac
@@ -61,7 +67,11 @@ for v in "${VERSIONS[@]}"; do
     echo "scripts/check: pytest-xdist isn't installed in $env, so the tests run one at a time (pip install pytest-xdist)" >&2
     workers=()
   fi
-  "$env/bin/python" -m pytest -q ${workers[@]+"${workers[@]}"}
+  selection=(-m smoke)
+  if ((FULL)); then
+    selection=()
+  fi
+  "$env/bin/python" -m pytest -q ${selection[@]+"${selection[@]}"} ${workers[@]+"${workers[@]}"}
 done
 
 if [[ -n "${PRE_PUSH_AUDIT:-}" ]]; then

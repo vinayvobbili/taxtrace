@@ -4,12 +4,25 @@
 
 ```bash
 git config core.hooksPath .githooks   # once: every push first runs scripts/check
-scripts/check                         # budget guards, then ruff + pytest on Python 3.13 (CI runs 3.11 and 3.13)
+scripts/check                         # budget guards, ruff, the smoke tests on Python 3.13, the privacy audit
+serial heavy -- scripts/check --full  # the whole suite, as CI runs it (3.11 and 3.13 there)
 python scripts/build_vocab.py         # rebuild the redaction vocabulary from IRS publications
 ```
 
+Tests: a push runs the smoke subset only, and CI runs everything. While you work, run the test files for the area
+you changed plus `pytest -m smoke`. `tests/conftest.py` has the `SMOKE` dict (a file or node id and the reason it is
+there): a test belongs in it only when a mistake in what it guards costs money or data (a masked value that prints, a
+form read that passes unchecked, a private file that leaves the workspace) or breaks a contract with the outside (the
+MCP tools, the page's API, the import), and it is quick. The subset stays under two minutes. A whole-suite run goes
+through `serial heavy --` (toolbelt's lock, so parallel runs take turns); the `pre-push` lock name is for the hook
+alone.
+
+Write a test for a bug that reached you, logic where a mistake costs money or data, a contract with the outside
+world, and to check your own work while building. Skip tests for wording, CSS, colours, pixel positions, item counts,
+source layout, a fake's own behaviour and timing thresholds. A test that flakes twice is fixed within a day or deleted.
+
 Set `PRE_PUSH_AUDIT` to a command that scans a repository for personal data and exits non-zero on a
-finding, and `scripts/check` runs it too, with the repository's path appended.
+finding, and `scripts/check` runs it too, with the repository's path appended, in every mode.
 
 Every fixture is invented: no real person, place or amount appears in this repository. The workspace's
 `budget/` folder is never read as documents, and git and the package builds exclude budget, rules, ledger and

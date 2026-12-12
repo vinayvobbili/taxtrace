@@ -7,6 +7,38 @@ from pathlib import Path
 
 import pytest
 
+# The tests `scripts/check` runs before every push (`pytest -m smoke`); CI runs everything. A test earns a place only
+# when a mistake in what it guards costs money or data (a masked value that prints, a form read that passes unchecked,
+# a private file that leaves the workspace) or breaks a contract with the outside (the MCP tools, the page's API, the
+# import), and it is quick. Wording and layout are CI's job. Keep the whole subset under two minutes.
+SMOKE = {
+    "tests/test_mcp_smoke.py": "the MCP server's stdio handshake",
+    "tests/test_mcp_tools.py": "every MCP tool's schema and output: no value, name or ID leaves in any of them",
+    "tests/test_redact.py": "document redaction masks names, numbers and addresses and keeps tax words",
+    "tests/test_chat_amounts.py": "what an online model may see: amounts and dates stay masked unless the mode is on",
+    "tests/test_chat.py::test_claude_gets_only_masked_text_and_no_tools": "the cloud chat is sent masked text only",
+    "tests/test_chat.py::test_the_canary_check_fails_when_the_code_word_gets_out": "the leak canary works",
+    "tests/test_budget_guards.py": "no budget file reaches a source list, the chat, the page, the review or MCP",
+    "tests/test_check_budget_guards.py": "the push check refuses a tracked budget file or a workspace in the repo",
+    "tests/test_check_script.py": "scripts/check itself: the privacy audit and budget guards run in every mode",
+    "tests/test_import.py": "importing sorts into the workspace, twice changes nothing, identity papers are skipped",
+    "tests/test_locked.py": "a locked PDF opens through the keychain and the password is never kept or printed",
+    "tests/test_gate.py::test_tax_document_passwords_come_through_the_helper": "passwords go through the helper only",
+    "tests/test_w2.py": "the W-2 reading: every value traced to its page and checked",
+    "tests/test_f1099.py": "the 1099 readings pass their checks or fail loudly",
+    "tests/test_f1098.py": "the 1098 reading passes its checks or fails loudly",
+    "tests/test_k1.py": "the K-1 reading passes its checks or fails loudly",
+    "tests/test_web_import.py": "the page's import endpoint wants its token and refuses unsafe names and git folders",
+    "tests/test_web_entry.py": "the entry sheet's API: token, year check, and the sheet it returns",
+    "tests/test_site.py::test_page_is_self_contained": "the landing page ships what it links",
+}
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if any(item.nodeid == key or item.nodeid.startswith((key + "::", key + "[")) for key in SMOKE):
+            item.add_marker(pytest.mark.smoke)
+
 
 def printed(capsys: pytest.CaptureFixture) -> str:
     """What a command printed, its temporary folders left out: pytest numbers them (pytest-350), and a check that
