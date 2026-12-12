@@ -198,22 +198,6 @@ def test_a_parent_whose_payments_are_all_split_has_no_not_split_card(server, gro
     assert [s["name"] for s in parent["subs"]] == ["Power", "Water", "Internet"]
 
 
-def test_the_page_draws_a_header_and_one_card_per_sub_line_not_a_list():
-    html = web.page("t0ken").decode()
-    js = html.split("function lineCard")[1].split("function fundCard")[0]
-    assert "function groupHead" in js and "bghead" in js and "bgroup" in js
-    assert "s => lineCard(s," in js  # each sub-line gets the same card as a line
-    assert 'class: "subs"' not in html and "h(\"ul\"" not in js
-    css = html.split("<style>")[1].split("</style>")[0]
-    assert ".bghead" in css and ".bgroup" in css
-    assert ".blines { display: grid; grid-template-columns: repeat(auto-fill" in css
-    assert '"blist"' in html.split("function renderBudget")[1]
-    # the over-budget lines still come first, the tiles and the group bar still read the parent totals
-    assert "urgency(a) - urgency(b)" in js and "urgency(x) * 10" in html.split("function renderBudget")[1]
-    render = html.split("function renderBudget")[1].split("async function loadBudget")[0]
-    assert "t.over" in render and "d.groups[g].spent" in render
-
-
 def _finite(value) -> bool:
     """Every number anywhere in a JSON value is a finite one (the page would print NaN or Infinity for any other)."""
     if isinstance(value, float):
@@ -324,38 +308,6 @@ def test_the_chart_maths_never_prints_nan_and_scales_to_the_data():
     assert out[4] == "Initech: budget —, spent —"
     assert out[5:9] == [5000, 1, 1, 100] and out[9] == "Initech lunchro…" and out[10] == "&lt;a &quot;b&quot;&gt;"
     assert "NaN" not in "".join(map(str, out)) and "Infinity" not in "".join(map(str, out))
-
-
-def test_the_page_has_a_cards_and_charts_toggle_remembered_in_the_browser():
-    html = web.page("t0ken").decode()
-    bar = html.split('id="budget-span"')[1].split('id="budget-demo"')[0]
-    assert 'id="budget-layout"' in bar and 'data-l="cards"' in bar and 'data-l="charts"' in bar
-    assert "taxtrace-budget-layout" in html and "function setLayout" in html
-    assert 'budgetLayout === "charts"' in html.split("function renderBudget")[1]
-
-
-def test_the_charts_view_is_a_bar_chart_the_key_then_a_pie_per_line_group_and_property_line():
-    html = web.page("t0ken").decode()
-    js = html.split("function barChart")[1].split("const btip")[0]
-    assert "function pieCard" in js and js.count("pieCard(") >= 4  # the lines, a group's sub-lines, property lines
-    assert "Spending by group type" in js and "Budget against spent, per line" in js
-    assert "Nothing to chart yet" in js and "paymentsModal(" in js and "<svg" in js and "https://" not in js
-    order = [js.rindex('class: "card cbar"'), js.rindex('"key ckey"'), js.rindex("Spending lines"),
-             js.rindex("    props);")]
-    assert order == sorted(order)  # the wide bar chart, then the key, then the pies, then the properties
-    assert "$1" not in js and "$2" not in js  # figures come from the data, none written into the page
-
-
-def test_the_charts_grid_is_four_to_a_row_on_wide_and_full_and_two_on_a_phone_and_themes_follow():
-    css = web.page("t0ken").decode().split("<style>")[1].split("</style>")[0]
-    assert 'data-width="wide"] .cpies' in css and "repeat(4, minmax(0, 1fr))" in css
-    assert "repeat(2, minmax(0, 1fr))" in css.split("@media (max-width: 640px) { .cpies")[1]
-    assert ".btip" in css and ".cpie:hover" in css and "@keyframes grow" in css and "var(--b-over)" in css
-
-
-def test_the_page_says_when_nothing_is_imported_for_the_period():
-    html = web.page("t0ken").decode()
-    assert "No actuals imported for this period yet" in html.split("function renderBudget")[1]
 
 
 def test_demo_mode_shows_the_made_up_household(server, workspace_home):

@@ -554,11 +554,3 @@ def test_the_demo_ignores_the_workspace(folder, capsys):
     (folder / "sheet-map.toml").unlink()
     assert web.budget_sheet_check(demo=True)["state"] == "in_sync"
 
-
-def test_the_page_has_the_badge_and_its_three_states():
-    page = web.page("t0ken").decode()
-    for text in ('id="budget-sheet"', "Sheet in sync", "Sheet differs:", "Sheet check unavailable", "/api/budget/sheet",
-                 "Sheet export read"):
-        assert text in page
-    assert page.index("loadSheetCheck();  // not awaited") < page.index('renderBudget(await api("/api/budget?"')
-

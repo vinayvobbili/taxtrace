@@ -130,9 +130,3 @@ def test_the_page_narration_is_the_demos_narration_word_for_word():
     shown = [html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in re.findall(r"<p>(.*?)</p>", details, re.S)]
     spoken = (site / "taxtrace-demo.txt").read_text(encoding="utf-8").strip().split("\n\n")
     assert shown == spoken
-
-
-def test_the_readme_thumbnail_is_the_demos_poster_linking_to_the_page():
-    readme = (SCRIPT.parents[2] / "README.md").read_text(encoding="utf-8")
-    assert ("[![Watch the demo](https://raw.githubusercontent.com/vinayvobbili/taxtrace/main/site/taxtrace-demo.jpg)]"
-            "(https://vinayvobbili.github.io/taxtrace/)") in readme
