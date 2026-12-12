@@ -1,3 +1,3 @@
 """Prepare a US federal + state return from your own documents, every number traced to the page it came from."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
