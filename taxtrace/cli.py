@@ -2950,9 +2950,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("ui", help="open the workspace and a chat in the browser", description=cmd_ui.__doc__)
     p.add_argument("--port", type=int, default=8766, help="port on 127.0.0.1 (default: 8766)")
     p.add_argument("--no-open", action="store_true", help="don't open the browser")
-    p.add_argument("--models", default="claude,agy,local",
-                   help="the chat's models, tried in this order (default: claude,agy,local; also gemini: agy with "
-                        "a Gemini model)")
+    p.add_argument("--models", default="local",
+                   help="the chat's models, tried in this order (default: local, this Mac only; also claude, agy and "
+                        "gemini: agy with a Gemini model)")
     p.add_argument("--keychain", default="anthropic",
                    help="Keychain item with the Anthropic API key, if ANTHROPIC_API_KEY isn't set (default: anthropic)")
     p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked",
@@ -2962,7 +2962,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_ui)
     p = sub.add_parser("models", help="which of the chat's models are ready, and why one isn't",
                        description=cmd_models.__doc__)
-    p.add_argument("--models", default="claude,agy,local", help="the models to look at, as for `ui`")
+    p.add_argument("--models", default="local", help="the models to look at, as for `ui`")
     p.add_argument("--keychain", default="anthropic", help="Keychain item with the Anthropic API key, as for `ui`")
     p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked", help="as for `ui`")
     p.set_defaults(func=cmd_models)
@@ -2973,7 +2973,7 @@ def build_parser() -> argparse.ArgumentParser:
                                        "(macOS)", description=cmd_service.__doc__)
     p.add_argument("action", choices=["install", "uninstall", "status"])
     p.add_argument("--port", type=int, default=8766, help="install: port on 127.0.0.1 (default: 8766)")
-    p.add_argument("--models", default="claude,agy,local", help="install: the chat's models, as for `ui`")
+    p.add_argument("--models", default="local", help="install: the chat's models, as for `ui`")
     p.add_argument("--keychain", default="anthropic", help="install: Keychain item with the Anthropic API key")
     p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked",
                    help="install: what Claude and agy see, as for `ui`")

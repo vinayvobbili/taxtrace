@@ -9,7 +9,7 @@ taxtrace ui                      # opens http://taxtrace.localhost:8766/
 ```
 
 The page lists your workspace by folder, brings documents in (see [Import](#import)) and has a chat for tax rules, forms and what a document is for.
-It answers with the first model in `--models` (default `claude,agy,local`) that can, and moves on to the
+It answers with the first model in `--models` (default `local`: this Mac only; `claude,agy,local` tries the cloud first, and the Settings tab can switch to it) that can, and moves on to the
 next when one can't (no key, quota used up, not installed):
 
 - `claude`: Anthropic's API, with `ANTHROPIC_API_KEY` or a Keychain item holding the key (`--keychain`,

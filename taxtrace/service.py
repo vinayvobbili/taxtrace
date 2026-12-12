@@ -89,7 +89,7 @@ def _wait_gone(seconds: float = GONE_WAIT):
         time.sleep(0.2)
 
 
-def install(port: int = PORT, models: str = "claude,agy,local", keychain: str = "anthropic",
+def install(port: int = PORT, models: str = "local", keychain: str = "anthropic",
             privacy: str = "masked") -> str:
     """Write and load the agent (replacing one installed before); returns the page's address."""
     _mac()

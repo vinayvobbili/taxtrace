@@ -41,12 +41,17 @@ def runners(monkeypatch):
             calls[name] = (system, messages)
             return iter([f"answer from {name}", {"stats": {"output_tokens": 3}}])
         return run
-    monkeypatch.setattr(chat, "RUNNERS", {b: runner(b) for b in chat.BACKENDS})
+    monkeypatch.setattr(chat, "RUNNERS", {b: runner(b) for b in chat.KNOWN})
     return calls, fail
 
 
+def cloud(**changes) -> chat.Settings:
+    """The Settings tab's cloud order: the default (this Mac only) is covered in test_ui_settings."""
+    return chat.Settings(order=("claude", "agy", "local"), **changes)
+
+
 def ask(question: str, history: list[dict] | None = None) -> list:
-    return list(chat.answer(chat.clean([*(history or []), {"role": "user", "content": question}])))
+    return list(chat.answer(chat.clean([*(history or []), {"role": "user", "content": question}]), cloud()))
 
 
 def test_a_question_without_values_goes_to_claude_masked(docs, runners):
@@ -83,7 +88,7 @@ def test_a_question_with_an_amount_or_a_listed_name_stays_on_this_mac_unmasked(d
     assert out[0]["note"].startswith("Your question has an amount")
     assert out[1] == {"offer": "Is $##,### of interest from my savings account taxable?"}
     calls.clear()
-    out = list(chat.answer(chat.clean([{"role": "user", "content": "Is $12,480 of interest taxable?"}]), masked=True))
+    out = list(chat.answer(chat.clean([{"role": "user", "content": "Is $12,480 of interest taxable?"}]), cloud(), masked=True))
     assert list(calls) == ["claude"] and calls["claude"][1][-1]["content"] == "Is $##,### of interest taxable?"
     assert not any(isinstance(p, dict) and "offer" in p for p in out)
     calls.clear()
@@ -289,7 +294,7 @@ def test_the_local_model_server_streams_its_answer_and_names_no_model(model_serv
     assert sent["model"] == "local" and sent["stream"]
     assert sent["messages"][0] == {"role": "system", "content": "Rules."}
     assert sent["chat_template_kwargs"] == {"enable_thinking": False}
-    assert chat.status()[2]["ready"]
+    assert chat.status(cloud())[2]["ready"]
 
 
 def test_a_busy_or_missing_local_server_is_a_reason_to_try_the_next_model(model_server, monkeypatch):
@@ -298,7 +303,7 @@ def test_a_busy_or_missing_local_server_is_a_reason_to_try_the_next_model(model_
     monkeypatch.setenv("LOCAL_LLM_URL", "http://127.0.0.1:9/v1")
     with pytest.raises(chat.Unavailable, match=r"no local model server at http://127.0.0.1:9/v1"):
         chat._local("Rules.", [{"role": "user", "content": "Which form?"}], chat.Settings())
-    local = chat.status()[2]
+    local = chat.status(cloud())[2]
     assert not local["ready"] and "no local model server answers" in local["why"]
 
 
@@ -306,12 +311,12 @@ def test_the_local_model_must_be_on_this_computer(model_server, monkeypatch):
     monkeypatch.setenv("LOCAL_LLM_URL", "http://models.globex.example:8010/v1")
     with pytest.raises(chat.Unavailable, match="must be on this computer"):
         chat._local("Rules.", [{"role": "user", "content": "Which form?"}], chat.Settings())
-    assert model_server == [] and "must be on this computer" in chat.status()[2]["why"]
+    assert model_server == [] and "must be on this computer" in chat.status(cloud())[2]["why"]
 
 
 @pytest.fixture
 def server(docs, runners):
-    srv = web.serve(0, open_browser=False, token="t0ken")
+    srv = web.serve(0, open_browser=False, token="t0ken", settings=cloud())
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield srv
     srv.shutdown()
@@ -356,7 +361,7 @@ def test_status_lists_the_models_in_order_and_the_workspace(server):
 
 
 def test_the_page_is_told_when_the_amounts_mode_is_on(docs, runners):
-    srv = web.serve(0, open_browser=False, token="t0ken", settings=chat.Settings(privacy="amounts"))
+    srv = web.serve(0, open_browser=False, token="t0ken", settings=cloud(privacy="amounts"))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
         data = json.loads(request(srv, "GET", "/api/status")[1])

@@ -11,7 +11,7 @@ taxtrace does not file anything. You point it at a folder of your documents (W-2
 Three rules hold everywhere:
 
 1. **Nothing is guessed.** Every value carries the file, the page and the exact text it was read from, and a check rejects a value whose text is not on that page.
-2. **Your documents never leave your machine.** Reading them is plain code and text recognition, not an AI model; the only model that sees your real values is a local one on your Mac (Apple's MLX, for example). The optional chat can use a cloud model, which by default only ever sees masked text: digits become `#`, and words outside the IRS's own vocabulary become `*`. An opt-in amounts mode (`--privacy amounts`) lets amounts through for better answers while SSNs, account numbers, birth dates and names stay masked.
+2. **Your documents never leave your machine.** Reading them is plain code and text recognition, not an AI model; the only model that sees your real values is a local one on your Mac (Apple's MLX, for example). The optional chat answers on your Mac only until you turn a cloud order on in the Settings tab; a cloud model then only ever sees masked text: digits become `#`, and words outside the IRS's own vocabulary become `*`. An opt-in amounts mode (`--privacy amounts`) lets amounts through for better answers while SSNs, account numbers, birth dates and names stay masked.
 3. **Nothing is decided silently.** A receipt that could be a repair or an improvement, a missing 1099, a rate choice: each is a question with the evidence next to it.
 
 ## What the demo shows

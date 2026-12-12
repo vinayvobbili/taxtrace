@@ -65,7 +65,7 @@ def test_install_passes_the_amounts_mode_on_and_says_so(launchd, capsys):
     assert "Cloud models see: amounts, identifiers masked" in capsys.readouterr().out
     args = plistlib.loads(service.plist_path().read_bytes())["ProgramArguments"]
     assert args[-4:] == ["--keychain", "anthropic", "--privacy", "amounts"]
-    assert args[args.index("--models") + 1] == "claude,agy,local"
+    assert args[args.index("--models") + 1] == "local"
     assert service.status()["privacy"] == "amounts"
     cli.main(["service", "status"])
     assert "Cloud models see: amounts" in capsys.readouterr().out
@@ -83,9 +83,9 @@ def test_the_path_finds_agy_homebrew_and_the_install_shells_tools(launchd, tmp_p
 
 def test_install_says_when_claude_lacks_its_sdk(launchd, monkeypatch, capsys):
     monkeypatch.setattr(chat, "importlib_missing", lambda module: True)
-    assert cli.main(["service", "install"]) == 0
+    assert cli.main(["service", "install", "--models", "claude,agy,local"]) == 0
     assert "taxtrace[chat]" in capsys.readouterr().err
-    assert cli.main(["service", "install", "--models", "local"]) == 0
+    assert cli.main(["service", "install"]) == 0
     assert capsys.readouterr().err == ""
 
 

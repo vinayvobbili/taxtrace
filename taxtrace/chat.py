@@ -43,7 +43,7 @@ from urllib.parse import urlsplit
 
 from . import redact, review, text, workspace
 
-BACKENDS = ("claude", "agy", "local")  # the default order: the strongest model first, this Mac's last
+BACKENDS = ("local",)  # the default order: this Mac only; the cloud orders are a choice in the Settings tab
 # What a cloud model may see: "masked" (the default: every digit) or "amounts" (money kept, identifiers masked)
 PRIVACY = ("masked", "amounts")
 MAX_FIGURES = 12000  # characters of saved figures sent with a question in the amounts mode

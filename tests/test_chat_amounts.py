@@ -132,7 +132,7 @@ def runners(monkeypatch):
             calls[name] = (system, messages)
             return iter([f"answer from {name}"])
         return run
-    monkeypatch.setattr(chat, "RUNNERS", {b: runner(b) for b in chat.BACKENDS})
+    monkeypatch.setattr(chat, "RUNNERS", {b: runner(b) for b in chat.KNOWN})
     return calls
 
 
@@ -162,7 +162,7 @@ def home(workspace_home: Path) -> Path:
 
 
 def ask(question: str, privacy: str, masked: bool = False) -> list:
-    return list(chat.answer(chat.clean([{"role": "user", "content": question}]), chat.Settings(privacy=privacy),
+    return list(chat.answer(chat.clean([{"role": "user", "content": question}]), chat.Settings(order=("claude", "agy", "local"), privacy=privacy),
                             masked=masked))
 
 

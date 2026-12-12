@@ -15,6 +15,11 @@ from taxtrace import chat, ui_settings, web, workspace
 
 def test_a_saved_choice_is_merged_applied_and_survives_a_restart(workspace_home: Path):
     assert ui_settings.load() == {}
+    assert ui_settings.view(chat.Settings())["chat_order"] == "local"  # nothing saved: this Mac only
+    ui_settings.save({"chat_order": "cloud"})
+    cloud = chat.Settings()
+    ui_settings.apply(cloud, ui_settings.load())
+    assert cloud.order == ("claude", "agy", "local")
     ui_settings.save({"chat_order": "local"})
     ui_settings.save({"privacy": "amounts"})
     assert ui_settings.load() == {"chat_order": "local", "privacy": "amounts"}
@@ -53,7 +58,7 @@ def test_the_settings_endpoint_shows_and_saves_over_http(workspace_home: Path):
 
     try:
         status, shown = call("GET")
-        assert status == 200 and shown["chat_order"] == "cloud" and shown["workspace"] == str(workspace_home)
+        assert status == 200 and shown["chat_order"] == "local" and shown["workspace"] == str(workspace_home)
         status, shown = call("POST", {"chat_order": "local"})
         assert status == 200 and shown["chat_order"] == "local" and shown["saved"] == ["chat_order"]
         assert call("POST", {"chat_order": "nope"})[0] == 400

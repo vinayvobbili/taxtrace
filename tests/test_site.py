@@ -40,9 +40,9 @@ def test_private_section_names_the_cloud_exception_the_code_has():
         assert fact in exception, fact
     # the same facts, in the code
     chat = (ROOT / "taxtrace" / "chat.py").read_text(encoding="utf-8")
-    assert 'BACKENDS = ("claude", "agy", "local")' in chat
+    assert 'BACKENDS = ("local",)' in chat
     assert "Claude and agy only ever see masked text" in chat
-    assert '"--models", default="claude,agy,local"' in CLI
+    assert '"--models", default="local"' in CLI
     assert "No accounts, no usage data." in private and "Federal Reserve" in private
     assert "FRED" in (ROOT / "taxtrace" / "fx.py").read_text(encoding="utf-8")
 
