@@ -23,7 +23,7 @@
   .bghead { grid-template-columns: auto minmax(0, 1fr); } .bgfig, .bghead .meter, .bgyear, .bgnote { grid-column: 1 / -1; } .bgyear { text-align: left; }
   .nettile { justify-self: start; text-align: left; } }
 @media (max-width: 640px) {
-  .bar { padding: 10px 16px; flex-wrap: wrap; } .shield span, .widths:not(.themes) { display: none; } main { padding: 20px 16px 100px; } h1 { font-size: 26px; }
+  .bar { padding: 10px 16px; flex-wrap: wrap; } .shield span { display: none; } main { padding: 20px 16px 100px; } h1 { font-size: 26px; }
   .tabs { order: 9; width: 100%; overflow-x: auto; } .tabs a { flex: 1; justify-content: center; padding: 7px 10px; }
   .imp-stats, .entry-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .drop { padding: 28px 16px 22px; }
   .etable thead { display: none; } .etable, .etable tbody { display: block; }

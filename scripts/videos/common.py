@@ -157,7 +157,7 @@ def demo_running(scrollbars: bool = False) -> Iterator[Demo]:
     TAXTRACE_HOME is the temporary folder for the whole block, so nothing can read a real workspace. The page shows
     the workspace as ~/TaxData. The chat answers with canned replies (see pretend_models). scrollbars: Chromium draws
     the page's scrollbars (headless hides them by default), to look at them in a screenshot."""
-    from taxtrace import web
+    from taxtrace import ui_settings, web
 
     with tempfile.TemporaryDirectory(prefix="taxtrace-video-") as tmp:
         root = Path(tmp)
@@ -173,7 +173,13 @@ def demo_running(scrollbars: bool = False) -> Iterator[Demo]:
                 data = sheet(year)
                 return {**data, "file": data["file"] and data["file"].replace(str(home), SHOWN_HOME)}
 
-            web.overview, web.entry_screen = overview, entry_screen
+            settings_view = ui_settings.view
+
+            def settings_screen(settings) -> dict:  # the Settings tab's folders, as the person's own
+                return {k: v.replace(str(home), SHOWN_HOME) if isinstance(v, str) else v
+                        for k, v in settings_view(settings).items()}
+
+            web.overview, web.entry_screen, ui_settings.view = overview, entry_screen, settings_screen
             server = web.serve(port=0, open_browser=False)
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
@@ -184,6 +190,6 @@ def demo_running(scrollbars: bool = False) -> Iterator[Demo]:
                     finally:
                         browser.close()
             finally:
-                web.overview, web.entry_screen = shown, sheet
+                web.overview, web.entry_screen, ui_settings.view = shown, sheet, settings_view
                 server.shutdown()
                 server.server_close()

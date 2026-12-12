@@ -41,9 +41,11 @@ BUDGET = "budget"  # the household budget: its plan, rules, bank and card export
 # never read as documents should one be made in the workspace by hand.
 STATEMENTS = "statements"
 PASTED = "pasted"
+SETTINGS = "settings.json"  # what the page's Settings tab saves for the server (ui_settings.py); no secret in it
 # taxtrace's own files and folders in the workspace, never read back as documents: its output and its settings
 DERIVED = {OCR_CACHE, REDACTED, MANIFEST, TERMS_FILE, CARRYFORWARDS, K1, PASSIVE, FORMS, SCHEDULE_E, FOREIGN, FX, QBI,
-           ESTIMATES, IRA, JOBCHANGE, SALES, MOVES, ENTRY, AGI, D400, TAX, YOY, TODO, BUDGET, STATEMENTS, PASTED}
+           ESTIMATES, IRA, JOBCHANGE, SALES, MOVES, ENTRY, AGI, D400, TAX, YOY, TODO, BUDGET, STATEMENTS, PASTED,
+           SETTINGS}
 KEYCHAIN_SERVICE = "taxtrace"
 KEYCHAIN_DEFAULT = "default"  # tried after the file's own entry: one password for every return a preparer sends
 

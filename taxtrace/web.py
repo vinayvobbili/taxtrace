@@ -23,7 +23,20 @@ from importlib import resources
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, budget, budget_demo, budget_sheet, chat, cli, entry, importer, text, todo, workspace
+from . import (
+    __version__,
+    budget,
+    budget_demo,
+    budget_sheet,
+    chat,
+    cli,
+    entry,
+    importer,
+    text,
+    todo,
+    ui_settings,
+    workspace,
+)
 
 APP_HOST = "taxtrace.localhost"  # browsers and macOS send every *.localhost name to this machine, never the web
 PORT = 8766  # jobwatch's is 8765
@@ -303,6 +316,12 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
                 if method == "GET" and url.path == "/api/status":
                     return self._json(HTTPStatus.OK, {"models": chat.status(settings), "privacy": settings.privacy,
                                                       "workspace": overview()})
+                if method == "GET" and url.path == "/api/settings":  # looks at no model and no Keychain item
+                    return self._json(HTTPStatus.OK, ui_settings.view(settings))
+                if method == "POST" and url.path == "/api/settings":  # saved, and the running chat uses it at once
+                    saved = ui_settings.save(body)
+                    ui_settings.apply(settings, saved)
+                    return self._json(HTTPStatus.OK, ui_settings.view(settings))
                 if method == "GET" and url.path == "/api/todo":
                     on = todo.today()
                     items = todo.load(on)
@@ -368,7 +387,9 @@ def serve(port: int = PORT, open_browser: bool = True, settings: chat.Settings |
     """Start the server (port 0 picks a free one); call serve_forever() on the result. Its `url` is the page's."""
     token = token or secrets.token_urlsafe(24)
     port_ref = [port]
-    server = _Server(("127.0.0.1", port), make_handler(settings or chat.Settings(), token, port_ref))
+    settings = settings or chat.Settings()
+    ui_settings.apply(settings, ui_settings.load())  # what the Settings tab saved last time beats the command line
+    server = _Server(("127.0.0.1", port), make_handler(settings, token, port_ref))
     port_ref[0] = server.server_address[1]
     server.url = f"http://{APP_HOST}:{port_ref[0]}/"
     print(f"taxtrace is running at {server.url}  (workspace: {workspace.home()}). Press Ctrl+C to stop.",

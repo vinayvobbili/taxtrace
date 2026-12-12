@@ -77,10 +77,6 @@ main { max-width: 1400px; margin: 0 auto; padding: 30px 32px 110px; }
 :root[data-width="wide"] main, :root[data-width="wide"] .bar { max-width: 2400px; }
 :root[data-width="full"] main, :root[data-width="full"] .bar { max-width: none; }
 :root[data-width="wide"] .layout, :root[data-width="full"] .layout { grid-template-columns: minmax(0, 1fr) 380px; }
-.widths { display: flex; gap: 2px; padding: 3px; background: var(--chip); border-radius: 11px; }
-.widths button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
-.widths button:hover { color: var(--text); }
-.widths button.on { background: var(--panel-solid); color: var(--text); box-shadow: 0 1px 3px rgba(16, 32, 42, .12); }
 .pagehead { margin-bottom: 20px; animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
 h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.03em; margin: 0; font-weight: 800; }
 h1 .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }

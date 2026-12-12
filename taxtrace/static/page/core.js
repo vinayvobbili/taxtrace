@@ -16,30 +16,21 @@ async function api(path, body) {
   return data;
 }
 
-// -- theme: System (follows the computer, day and night), Light or Dark, picked in the header (kept in this browser)
+// -- the page's own choices are kept in this browser (localStorage, "taxtrace-<name>"); the Settings tab (settings.js)
+// is where they are changed. Applied here, first, so the page opens in the right colours.
+function browserGet(name, fallback = "") { try { return localStorage.getItem("taxtrace-" + name) || fallback; } catch { return fallback; } }
+function browserSet(name, value) { try { localStorage.setItem("taxtrace-" + name, value); } catch { /* not kept: fine */ } }
+
+// theme: System (follows the computer, day and night), Light or Dark
 const THEMES = ["", "light", "dark"];
 function setTheme(t) {
   t = THEMES.includes(t) ? t : "";
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-  for (const b of $("themes").children) b.setAttribute("aria-pressed", String(b.dataset.t === t));
 }
-try { setTheme(localStorage.getItem("taxtrace-theme") || ""); } catch { setTheme(""); }
-$("themes").addEventListener("click", e => {
-  const t = e.target.closest("button")?.dataset.t;
-  if (t === undefined) return;
-  setTheme(t);
-  try { localStorage.setItem("taxtrace-theme", t); } catch { /* fine */ }
-});
+setTheme(browserGet("theme"));
 
-// -- page width: Standard, Wide or Full, for a wide monitor (kept in this browser)
+// page width: Standard, Wide or Full, for a wide monitor
 function setWidth(w) {
   if (w) document.documentElement.dataset.width = w; else delete document.documentElement.dataset.width;
-  for (const b of $("widths").children) b.classList.toggle("on", b.dataset.w === (w || ""));
 }
-try { setWidth(localStorage.getItem("taxtrace-width") || ""); } catch { setWidth(""); }
-$("widths").addEventListener("click", e => {
-  const w = e.target.closest("button")?.dataset.w;
-  if (w === undefined) return;
-  setWidth(w);
-  try { localStorage.setItem("taxtrace-width", w); } catch { /* fine */ }
-});
+setWidth(browserGet("width"));

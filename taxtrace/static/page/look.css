@@ -79,10 +79,6 @@ h2[data-ico]::before { content: attr(data-ico); width: auto; height: auto; borde
   font-size: 15px; letter-spacing: 0; line-height: 1; }
 .stat .lbl .si { margin-right: 6px; font-size: 14px; }
 
-/* the theme choice: System, Light, Dark, the one in use lit like the width's */
-.themes button { font-size: 14px; min-width: 30px; padding: 5px 8px; }
-.themes button[aria-pressed="true"] { background: var(--panel-solid); color: var(--text); box-shadow: 0 1px 3px rgba(16, 32, 42, .12); }
-
 /* a dialog holds the scroll: the page behind stays where it was, and a pane that reaches its end doesn't scroll on */
 html { scrollbar-gutter: stable; }
 html:has(dialog[open]) { overflow: hidden; }

@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 
 SIZES = {"standard": (1440, 900, ""), "wide": (1920, 1080, "wide"), "full": (2560, 1300, "full"),
          "narrow": (760, 1000, "")}
-VIEWS = ("home", "import", "entry", "budget", "insights")
+VIEWS = ("home", "import", "entry", "budget", "insights", "settings")
 THEMES = ("light", "dark")
 
 

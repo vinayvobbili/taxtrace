@@ -29,6 +29,8 @@
 /* include: page/insights.css */
 /* include: page/insights-charts.css */
 
+/* include: page/settings.css */
+
 /* include: page/look.css */
 /* include: page/media.css */
 </style>
@@ -43,18 +45,13 @@
       <a id="tab-entry" href="#entry" data-view="entry"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Entry sheet</a>
       <a id="tab-budget" href="#budget" data-view="budget"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Budget</a>
       <a id="tab-insights" href="#insights" data-view="insights"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-5M11 20V9M16 20v-7"/><path d="M4 10c4-1 7-4 9-7l2 4 5-2"/></svg>Insights</a>
+      <a id="tab-settings" href="#settings" data-view="settings"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
     </nav>
     <div class="spacer"></div>
     <span class="shield" id="shield" title="Before a question goes to Claude or agy, its amounts become # and names become *. A question with your values in it is answered on this Mac.">
       <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
       <span id="shield-text">Cloud models see masked text only</span></span>
-    <div class="widths" id="widths" role="group" aria-label="Page width">
-      <button type="button" data-w="">Standard</button><button type="button" data-w="wide">Wide</button><button type="button" data-w="full">Full</button>
-    </div>
     <button class="theme tk-switch" id="mascot" type="button" aria-pressed="true" title="Tuck, the squirrel" aria-label="Show Tuck, the squirrel"></button>
-    <div class="widths themes" id="themes" role="group" aria-label="Theme">
-      <button type="button" data-t="" title="Theme: System (follows this computer)" aria-label="Theme: System">◐</button><button type="button" data-t="light" title="Theme: Light" aria-label="Theme: Light">☀</button><button type="button" data-t="dark" title="Theme: Dark" aria-label="Theme: Dark">☾</button>
-    </div>
   </div>
 </header>
 <main>
@@ -144,6 +141,14 @@
     <div class="ix-grid" id="insights-cards" aria-live="polite"></div>
   </div>
 
+  <div class="view" id="view-settings" hidden>
+    <div class="pagehead tk-head">
+      <h1>Settings, <span class="g">in one place</span></h1>
+      <p class="sub" id="settings-where">How the page looks, who answers the chat and what it is shown, and where everything is kept.</p>
+    </div>
+    <div class="settings-grid" id="settings-cards" aria-live="polite"></div>
+  </div>
+
   <div class="view" id="view-home">
   <div class="pagehead tk-head">
     <h1>Your return, <span class="g">every number traced</span></h1>
@@ -215,6 +220,11 @@ const TOKEN = "__TAXTRACE_TOKEN__";
 // include: page/insights.js
 
 // include: page/chat.js
+
+// include: page/settings-info.js
+// include: page/settings-kit.js
+// include: page/settings-cards.js
+// include: page/settings.js
 
 load(); loadTodo(); loadPlan(); route();
 </script>

@@ -51,6 +51,16 @@ const SCREEN_INFO = {
       "Tick a move off to see what's still on the table (on this page only)."],
     tip: "Run taxtrace prior after importing an older return, and that year joins the charts. The amounts stay on this page: they never go to the chat or a model.",
   },
+  settings: {
+    title: "Settings",
+    about: "Everything you can change, in one place: how the page looks, who answers the chat and what a cloud model is shown, the budget's layout, and where your workspace is kept.",
+    can: ["Pick the theme and the page width; they are kept in this browser.",
+      "Choose the chat's models: this Mac only, or Claude, agy and this Mac in order. It is saved in your workspace and used at once.",
+      "Choose what Claude and agy see: masked text, or amounts with identifiers still masked.",
+      "Press i beside a setting to read what it does, and the arrows to step to the next one.",
+      "Read the privacy rules, the workspace's location, the version and the keyboard shortcuts."],
+    tip: "API keys and passwords are never entered or shown here. They stay in your Keychain, set up with the commands in the docs.",
+  },
 };
 const KEYS =[["/", "find a document by name"], ["← →", "step in a reading window"], ["Esc", "close a window"]];
 function screenInfo(view) {
@@ -58,7 +68,7 @@ function screenInfo(view) {
   return { title: `About ${s.title}`, cls: `info-${view}`,
     main: [h("p", { class: "rd-lead" }, s.about), h("h4", {}, "What you can do"),
       h("ul", { class: "rd-list" }, s.can.map(c => h("li", {}, c)))],
-    side: [tuck(HEAD_POSES[view], 92), h("div", { class: "how" }, h("b", {}, "Tip: "), s.tip),
+    side: [tuck(HEAD_POSES[view] || "hello", 92), h("div", { class: "how" }, h("b", {}, "Tip: "), s.tip),
       s.video ? h("a", { class: "btn rd-video", href: `${TUTORIALS}#${s.video}`, target: "_blank", rel: "noopener" },
         "▶ Watch the 1-minute tutorial") : null,
       view === "home" ? h("dl", { class: "rd-keys" }, KEYS.flatMap(([k, v]) => [h("dt", {}, h("kbd", {}, k)), h("dd", {}, v)])) : null] };
