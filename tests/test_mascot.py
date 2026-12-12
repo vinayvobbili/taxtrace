@@ -11,9 +11,12 @@ import pytest
 
 from taxtrace import web
 
-MOODS = ["hello", "reading", "cheer", "rest", "oops", "folder", "coin", "clipboard", "chart", "head"]
+MOODS = ["hello", "reading", "cheer", "rest", "oops", "folder", "coin", "clipboard", "chart", "magnifier", "calculator",
+         "receipts", "writing", "thinking", "head"]
+LOOKS = ["happy", "down", "joy", "giggle", "sleepy", "worried", "think", "dizzy", "grumpy", "surprised"]
 DRAWING = ("// -- Tuck's drawing", "// -- end of Tuck's drawing")
 LINES = ("// -- Tuck's lines", "// -- end of Tuck's lines")
+TRICKS = ("// -- Tuck's tricks", "// -- end of Tuck's tricks")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node isn't installed")
 
 
@@ -48,6 +51,51 @@ def test_every_mood_is_a_whole_svg_of_its_own():
     # the chat's faces: the head alone, in the mood's look
     faces = _node(_block(DRAWING), '["hello", "reading", "cheer"].map(m => tuckSvg(m, true))')
     assert all("tk-tail" not in f and 'viewBox="27 12 66 62"' in f for f in faces) and len(set(faces)) == 3
+    assert "tk-calc" in by["calculator"] and "tk-lens" in by["magnifier"] and "tk-unroll" in by["receipts"]
+    assert "tk-write" in by["writing"] and "tk-dots" in by["thinking"]
+
+
+@needs_node
+def test_each_look_gives_the_same_pose_its_own_face_and_a_party_hat_goes_on_top():
+    faces = _node(_block(DRAWING), f"{json.dumps(LOOKS)}.map(l => tuckSvg('coin', false, l))")
+    assert len(set(faces)) == len(LOOKS)
+    for face in faces:
+        ET.fromstring(face)
+        assert "tk-coin" in face  # the prop stays in his paws whatever his face
+    hat = _node(_block(DRAWING), "tuckSvg('hello', false, 'joy', true)")
+    assert "tk-hat" in hat and "tk-hat" not in faces[0]
+
+
+@needs_node
+def test_quick_clicks_climb_from_a_giggle_to_grumpy_and_a_prop_is_played_with_first():
+    probe = ("[[1,2,3,4,5,6,7,9].map(s => tuckPick(s, 'hello', 'hop', .5)),"
+             " tuckPick(1, 'calculator', 'hop', .5), tuckPick(1, 'calculator', 'play', .5),"
+             " tuckPick(1, 'hello', 'hop', .01), tuckPick(1, 'hello', 'party', .01),"
+             " Array.from({ length: 40 }, (_, i) => tuckPick(1, 'hello', 'spin', i / 40 + .03))]")
+    ladder, prop, after_play, party, no_party_twice, spread = _node(_block(TRICKS), probe)
+    assert ladder[2:] == ["giggle", "giggle", "dizzy", "dizzy", "grumpy", "grumpy"]
+    assert ladder[0] in _node(_block(TRICKS), "TUCK_TRICKS")  # hello holds no prop: a trick
+    assert prop == "play" and after_play != "play" and party == "party" and no_party_twice != "party"
+    assert "spin" not in spread  # never the trick just played
+
+
+@needs_node
+def test_the_idle_cycle_takes_up_props_in_turn_and_naps_after_a_quiet_spell():
+    probe = ("[[0,1,2,3].map(s => tuckIdleNext('reading', 'reading', s, 0)), tuckIdleNext('reading', 'receipts', 3, 0),"
+             " tuckIdleNext('reading', 'magnifier', 0, TUCK_NAP_MS), tuckIdleNext('reading', 'rest', 1, 0),"
+             " tuckIdleNext('oops', 'oops', 0, 0)]")
+    cycle, wrap, nap, woke, alone = _node(_block(TRICKS), probe)
+    assert [c["act"] for c in cycle] == ["swap", "glance", "tail", "swap"] and cycle[0]["pose"] == "magnifier"
+    assert wrap == {"pose": "reading", "act": "swap"}  # back round to his own pose
+    assert nap == {"pose": "rest", "act": "nap"} and woke["pose"] == "reading"
+    assert alone["act"] != "swap"  # a pose with no stand-ins keeps it
+
+
+def test_his_lines_and_reactions_carry_no_amounts():
+    texts = re.findall(r'"([A-Z][^"]{10,}[.!])"', _block(TRICKS))
+    assert len(texts) >= 30
+    for text in texts:
+        assert "$" not in text and "%" not in text and not re.search(r"\d", text), text
 
 
 @needs_node

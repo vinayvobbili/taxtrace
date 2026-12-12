@@ -148,6 +148,8 @@ function ixShow(year) {
   $("insights-year").value = String(year);
   $("insights-strip").replaceChildren(...ixYears(ixData));
   $("insights-tiles").replaceChildren(...ixTiles(ixYearNow()));
+  const balance = ixYearNow()?.tiles?.balance;  // Tuck reacts to the year's refund or bill
+  if (balance != null) tuckReact(balance >= 0 ? "refund" : "owe", $("insights-tiles"));
   for (const c of IX_CHARTS) c.live?.destroy?.();
   $("insights-cards").replaceChildren(...IX_CHARTS.map(ixCard));
 }

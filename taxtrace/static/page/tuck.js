@@ -1,74 +1,9 @@
-// -- Tuck, the mascot: an original squirrel who files things, drawn here in the theme's colours. Moods: hello (waves),
-// reading (a receipt, eyes following the lines), cheer (hops, confetti), rest (dozes on an acorn), oops (a worried look),
-// folder (carries one in), coin (holds a gold coin), clipboard (ticks a list), chart (holds up a bar chart, its bars
-// growing), head (the face alone, for buttons). He goes
-// where nothing else is: empty states, the loading panel, a finished to-do, and each screen's headline, beside it.
-// -- Tuck's drawing (pure: tested on its own)
-// headOnly: the face alone, in the mood's look (the chat's header and replies: reading while he thinks, cheer after)
-function tuckSvg(mood = "hello", headOnly = false) {
-  const head = mood === "head" || headOnly, looksDown = mood === "reading" || mood === "clipboard" || mood === "chart";
-  const eyes = mood === "cheer" ? '<path class="tk-stroke" d="M43 47 Q47 41.5 51 47"/><path class="tk-stroke" d="M61 47 Q65 41.5 69 47"/>'
-    : mood === "rest" ? '<path class="tk-stroke" d="M43 45.5 Q47 49.5 51 45.5"/><path class="tk-stroke" d="M61 45.5 Q65 49.5 69 45.5"/>'
-    : `<g class="tk-eyes${looksDown ? " tk-read" : ""}">` + (looksDown
-      ? '<ellipse class="tk-ink" cx="47" cy="47.5" rx="4" ry="4.4"/><ellipse class="tk-ink" cx="65" cy="47.5" rx="4" ry="4.4"/>'
-        + '<circle class="tk-glint" cx="48.3" cy="46.2" r="1.3"/><circle class="tk-glint" cx="66.3" cy="46.2" r="1.3"/>'
-      : '<ellipse class="tk-ink" cx="47" cy="46" rx="4" ry="5"/><ellipse class="tk-ink" cx="65" cy="46" rx="4" ry="5"/>'
-        + '<circle class="tk-glint" cx="48.5" cy="44.2" r="1.6"/><circle class="tk-glint" cx="66.5" cy="44.2" r="1.6"/>') + "</g>";
-  const mouth = mood === "cheer" ? '<path class="tk-ink" d="M50 58.5 Q56 69 62 58.5 Z"/><rect class="tk-tooth" x="53.8" y="58.4" width="4.4" height="3.2" rx=".8"/>'
-    : mood === "oops" ? '<path class="tk-stroke" d="M50.5 62 Q53.25 59.5 56 62 Q58.75 64.5 61.5 62"/>'
-    : '<rect class="tk-tooth" x="53.8" y="59.4" width="4.4" height="3.6" rx=".8"/><path class="tk-stroke" d="M50 58.6 Q53 61.6 56 58.6 Q59 61.6 62 58.6"/>';
-  const face = '<path class="tk-fur" d="M38 41 L35 19 L52 30 Z"/><path class="tk-pink" d="M40 36 L38.5 25 L48 31 Z"/>'
-    + '<path class="tk-fur" d="M74 41 L77 19 L60 30 Z"/><path class="tk-pink" d="M72 36 L73.5 25 L64 31 Z"/>'
-    + '<path class="tk-tuft" d="M35 20 q-3 -3 -2 -6 M35 20 q1 -3.5 3 -5 M77 20 q3 -3 2 -6 M77 20 q-1 -3.5 -3 -5"/>'
-    + '<circle class="tk-fur" cx="56" cy="48" r="22"/>'
-    + '<g transform="rotate(-38 80 31)"><rect class="tk-pencil" x="72" y="29" width="16" height="4.2" rx="1"/><path class="tk-pencil" d="M88 29 L93 31.1 L88 33.2 Z"/>'
-    + '<path class="tk-lead" d="M91.4 30.4 L93 31.1 L91.4 31.8 Z"/><rect class="tk-eraser" x="69.6" y="29" width="3" height="4.2" rx="1"/></g>'
-    + '<path class="tk-visor" d="M33.5 37.5 Q56 23 78.5 37.5 L81.5 42.5 Q56 30 30.5 42.5 Z"/><path class="tk-band" d="M35.5 36.5 Q56 23.5 76.5 36.5"/>'
-    + '<ellipse class="tk-cream" cx="56" cy="57" rx="11.5" ry="8"/><circle class="tk-cheek" cx="40" cy="55" r="3.8"/><circle class="tk-cheek" cx="72" cy="55" r="3.8"/>'
-    + eyes + (mood === "oops" ? '<path class="tk-stroke" d="M42.5 41.5 L50 39.5 M62 39.5 L69.5 41.5"/>' : "")
-    + '<ellipse class="tk-ink" cx="56" cy="52.6" rx="3.3" ry="2.4"/>' + mouth;
-  if (head) return `<svg viewBox="27 12 66 62" aria-hidden="true">${face}</svg>`;
-  const paws = { hello: '<ellipse class="tk-fur" cx="43" cy="81" rx="5" ry="8" transform="rotate(25 43 81)"/>'
-      + '<g class="tk-wave"><ellipse class="tk-fur" cx="81" cy="63" rx="5.2" ry="10.5" transform="rotate(38 81 63)"/></g>',
-    reading: '<path class="tk-paper" d="M41 69 h30 v27 l-3.75 3 -3.75 -3 -3.75 3 -3.75 -3 -3.75 3 -3.75 -3 -3.75 3 -3.75 -3 Z"/>'
-      + '<path class="tk-rule" d="M46 76 h20 M46 81.5 h13 M46 87 h17"/><path class="tk-tick" d="M47 92 l2.2 2.2 4.4 -4.6"/>'
-      + '<circle class="tk-fur" cx="41.5" cy="84" r="5"/><circle class="tk-fur" cx="70.5" cy="84" r="5"/>',
-    cheer: '<ellipse class="tk-fur" cx="31" cy="63" rx="5.2" ry="10.5" transform="rotate(-38 31 63)"/>'
-      + '<ellipse class="tk-fur" cx="81" cy="63" rx="5.2" ry="10.5" transform="rotate(38 81 63)"/>',
-    rest: '<ellipse class="tk-nut" cx="56" cy="89" rx="9" ry="10"/><path class="tk-cap" d="M45.5 85 Q56 72 66.5 85 Z"/><path class="tk-stroke" d="M56 75.5 v-3.5"/>'
-      + '<circle class="tk-fur" cx="46" cy="88" r="5"/><circle class="tk-fur" cx="66" cy="88" r="5"/>',
-    oops: '<ellipse class="tk-fur" cx="38" cy="66" rx="5" ry="7.5" transform="rotate(-20 38 66)"/>'
-      + '<ellipse class="tk-fur" cx="74" cy="66" rx="5" ry="7.5" transform="rotate(20 74 66)"/>',
-    folder: '<path class="tk-folder-back" d="M37 74 h12 l3 4 h22 v22 h-37 Z"/><rect class="tk-paper" x="42" y="71" width="26" height="14" rx="1"/>'
-      + '<path class="tk-rule" d="M46 76 h18 M46 80.5 h11"/><path class="tk-folder" d="M35.5 81 h40 l-2.5 19 h-35 Z"/>'
-      + '<circle class="tk-fur" cx="38" cy="91" r="5"/><circle class="tk-fur" cx="73" cy="91" r="5"/>',
-    coin: '<circle class="tk-coin" cx="56" cy="85" r="13"/><circle class="tk-coin-rim" cx="56" cy="85" r="9.5"/>'
-      + '<text class="tk-coin-s tk-coin-big" x="56" y="90.6" text-anchor="middle">$</text>'
-      + '<circle class="tk-fur" cx="43" cy="88" r="5"/><circle class="tk-fur" cx="69" cy="88" r="5"/>',
-    clipboard: '<rect class="tk-board" x="41" y="68" width="30" height="34" rx="3"/><rect class="tk-paper" x="44" y="72" width="24" height="27" rx="1"/>'
-      + '<rect class="tk-clip" x="50" y="65.5" width="12" height="6" rx="2"/><path class="tk-tick" d="M47 79 l2 2 3.6 -3.8 M47 87 l2 2 3.6 -3.8"/>'
-      + '<path class="tk-rule" d="M55 79.5 h10 M55 87.5 h10 M47 94.5 h17"/>'
-      + '<circle class="tk-fur" cx="41.5" cy="87" r="5"/><circle class="tk-fur" cx="70.5" cy="87" r="5"/>',
-    chart: '<rect class="tk-board" x="38" y="68" width="36" height="32" rx="3"/><rect class="tk-paper" x="41" y="71" width="30" height="26" rx="1"/>'
-      + '<rect class="tk-bar tk-bar1" x="45" y="85" width="5" height="9" rx="1"/><rect class="tk-bar tk-bar2" x="53.5" y="80" width="5" height="14" rx="1"/>'
-      + '<rect class="tk-bar tk-bar3" x="62" y="75" width="5" height="19" rx="1"/><path class="tk-trend" d="M45 82 L52 77 L58 78.5 L67 71.5"/>'
-      + '<circle class="tk-fur" cx="39" cy="88" r="5"/><circle class="tk-fur" cx="73" cy="88" r="5"/>' };
-  const extra = mood === "cheer" ? '<g class="tk-conf"><rect class="c1" x="14" y="28" width="7" height="3.4" rx="1" transform="rotate(-24 17 30)"/>'
-      + '<circle class="c2" cx="98" cy="22" r="2.8"/><rect class="c3" x="100" y="76" width="7" height="3.4" rx="1" transform="rotate(30 103 78)"/>'
-      + '<circle class="c4" cx="16" cy="76" r="2.6"/><path class="c3" d="M24 12 l1.8 3.8 4 .8 -4 .8 -1.8 3.8 -1.8 -3.8 -4 -.8 4 -.8 z"/>'
-      + '<circle class="tk-coin" cx="108" cy="46" r="7"/><text class="tk-coin-s" x="104.8" y="50">$</text></g>'
-    : mood === "rest" ? '<text class="tk-z" x="84" y="26">z</text><text class="tk-z" x="92" y="16">z</text>'
-    : mood === "oops" ? '<path class="tk-drop" d="M84 40 q3.5 5 0 7.5 q-3.5 -2.5 0 -7.5 z"/>' : "";
-  const tail = "M70 99 C97 99 111 78 105 56 C100 37 82 29 76 42 C72 51 83 55 87 47";
-  return '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="56" cy="113" rx="34" ry="4.5" fill="currentColor" opacity=".1"/>'
-    + `<g class="${mood === "cheer" ? "tk-hop" : "tk-me"}"><g class="tk-tail"><path class="tk-tail-o" d="${tail}"/><path class="tk-tail-f" d="${tail}"/><path class="tk-tail-s" d="${tail}"/></g>`
-    + '<ellipse class="tk-dark" cx="44" cy="108" rx="9" ry="4.6"/><ellipse class="tk-dark" cx="68" cy="108" rx="9" ry="4.6"/>'
-    + '<ellipse class="tk-fur" cx="56" cy="84" rx="24" ry="25"/><ellipse class="tk-cream" cx="56" cy="89" rx="15" ry="17"/>'
-    + face + (paws[mood] || paws.hello) + `</g>${extra}</svg>`;
-}
-// -- end of Tuck's drawing
+// -- Tuck on the page (his drawing is tuck-art.js, his tricks and reactions tuck-tricks.js)
+// Tuck in a pose (tuck-art.js), `width` pixels wide. He is a button wherever he is: a click or Enter plays a trick
+// (tuck-tricks.js). data-pose is the pose he was put in; the class stays plain (a pose's name may be a part's class).
 function tuck(mood = "hello", width = 108) {
-  return Object.assign(h("span", { class: `tk tk-${mood}`, style: `width:${width}px` }), { innerHTML: tuckSvg(mood) });
+  return Object.assign(h("span", { class: "tk", style: `width:${width}px`, "data-pose": mood, role: "button", tabindex: "0",
+    "aria-label": "Tuck, the squirrel: press for a trick", title: "Click me! I know a few tricks." }), { innerHTML: tuckSvg(mood) });
 }
 const mascotOn = () => document.documentElement.dataset.mascot !== "off";
 function setMascot(on) {
@@ -164,7 +99,11 @@ function tuckEmpty(mood, title, says, ...body) {
   return h("div", { class: "card empty tk-empty" }, tuck(mood), h("div", { class: "t" }, h("b", {}, title),
     says ? h("p", { class: "tk-only" }, says) : null, body.length ? h("p", {}, ...body) : null));
 }
-function oops(message) { return tuckEmpty("oops", "Something went sideways", "Hm, that didn't work. Nothing was changed.", message); }
+function oops(message) {  // Tuck in it frets a moment once it is on screen (tuckReact)
+  const card = tuckEmpty("oops", "Something went sideways", "Hm, that didn't work. Nothing was changed.", message);
+  if (typeof tuckReact === "function") setTimeout(() => tuckReact("error", card.querySelector(".tk")), 300);
+  return card;
+}
 // -- the loading panel: skeleton cards in the spot at once; a wait past a second adds the panel over them, Tuck perched
 // on it, the seconds against the last run's (kept in this browser; the screen's guess the first time), then "still
 // working" past it, and a new line every 10 s (the first at once). Only into an empty spot: data already on screen stays

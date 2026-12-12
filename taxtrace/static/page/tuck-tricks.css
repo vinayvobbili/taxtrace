@@ -1,0 +1,72 @@
+/* Tuck's tricks, moods and reactions (tuck-tricks.js). He is a button wherever he is; every trick moves the drawing
+   inside his own box (nothing around him shifts), the bubble and the loose bits are on a layer over the page that takes
+   no clicks. Off under prefers-reduced-motion (the page's rule) and with the setting at calm. */
+.tk[role="button"] { cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.tk[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tk svg { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.tk[role="button"]:hover:not([data-trick]) svg { transform: rotate(-4deg) scale(1.04); }
+.tk .tk-eyes { translate: var(--look-x, 0) var(--look-y, 0); transition: translate .12s ease-out; }
+/* the acts */
+.tk[data-trick="hop"] svg, .tk[data-trick="party"] svg { animation: tkx-hop .8s cubic-bezier(.3, .7, .4, 1) 2; }
+.tk[data-trick="spin"] svg { animation: tkx-spin .9s ease-in-out; }
+.tk[data-trick="flip"] svg { animation: tkx-flip 1s ease-in-out; transform-origin: 50% 60%; }
+.tk[data-trick="tail"] .tk-tail, .tk[data-idle="tail"] .tk-tail { animation: tkx-fluff .34s ease-in-out 5; }
+.tk:is([data-trick="wiggle"], [data-trick="giggle"]) svg { animation: tkx-wiggle .45s ease-in-out 4; }
+.tk:is([data-trick="acorn"], [data-trick="coins"], [data-trick="confetti"]) svg { animation: tkx-toss .7s cubic-bezier(.3, .7, .4, 1); }
+.tk[data-trick="dizzy"] svg { animation: tkx-sway 1.1s ease-in-out 3; }
+.tk[data-trick="grumpy"] svg { animation: tkx-stomp .32s ease-in-out 4; }
+.tk[data-trick="shiver"] svg { animation: tkx-shiver .1s linear 12; }
+/* playing with his prop: its loop, quicker */
+.tk[data-trick="play"] :is(.tk-lens, .tk-unroll, .tk-slip, .tk-write, .tk-jot, .tk-bar, .tk-read, .tk-wave, .tk-chin) { animation-duration: .9s; }
+.tk[data-trick="play"] .tk-tap { animation-duration: .3s; }
+.tk[data-trick="play"] :is(.tk-folder, .tk-coin, .tk-board) { animation: tkx-wobble .5s ease-in-out 3; transform-box: fill-box; transform-origin: center bottom; }
+/* the idle cycle: a duck behind the desk and up with another prop, a glance about, a start when woken */
+.tk[data-idle="swap"] svg { animation: tkx-duck .85s ease-in-out; }
+.tk[data-idle="glance"] .tk-eyes { animation: tkx-glance 1.6s ease-in-out; }
+.tk[data-idle="wake"] svg { animation: tkx-startle .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tkx-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-14%) scale(.97, 1.04); } 75% { transform: scale(1.04, .96); } }
+@keyframes tkx-spin { to { transform: rotateY(360deg); } }
+@keyframes tkx-flip { 0% { transform: none; } 30% { transform: translateY(-16%); } 70% { transform: translateY(-16%) rotate(360deg); } 100% { transform: rotate(360deg); } }
+@keyframes tkx-fluff { 50% { transform: rotate(9deg) scale(1.06); } }
+@keyframes tkx-wiggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes tkx-toss { 30% { transform: translateY(-8%) rotate(-6deg); } 60% { transform: rotate(3deg); } }
+@keyframes tkx-sway { 25% { transform: rotate(-10deg) translateX(-4%); } 75% { transform: rotate(10deg) translateX(4%); } }
+@keyframes tkx-stomp { 50% { transform: translateY(3%) scale(1.03, .96); } }
+@keyframes tkx-shiver { 25% { transform: translateX(-2%); } 75% { transform: translateX(2%); } }
+@keyframes tkx-wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes tkx-duck { 0%, 100% { transform: none; } 45%, 55% { transform: translateY(22%) scaleY(.82); opacity: .2; } }
+@keyframes tkx-glance { 0%, 100% { transform: none; } 25%, 40% { transform: translateX(-2.4px); } 60%, 80% { transform: translateX(2.4px); } }
+@keyframes tkx-startle { 0% { transform: none; } 40% { transform: translateY(-10%) scale(1.06); } 100% { transform: none; } }
+/* calm: a still Tuck, his faces and lines only */
+:root[data-tuck-motion="calm"] .tk *, :root[data-tuck-motion="calm"] .tk svg { animation: none !important; transition: none !important; }
+/* the layer over the page: his bubble and the bits; it takes no clicks */
+.tk-fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.tk-say { --tail: 50%; position: fixed; max-width: 250px; padding: 9px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+  line-height: 1.35; color: var(--text); text-wrap: balance;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .55), transparent 55%), var(--panel-solid);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 50%, var(--line));
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--accent) 70%, rgba(0, 0, 0, .55)); animation: tkx-say .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+:root[data-theme="dark"] .tk-say { background: linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 55%), var(--panel-solid); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tk-say { background: linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 55%), var(--panel-solid); } }
+.tk-say::before { content: ""; position: absolute; width: 9px; height: 9px; background: var(--panel-solid);
+  border: solid color-mix(in srgb, var(--accent) 50%, var(--line)); border-width: 1.5px 1.5px 0 0; }
+.tk-say[data-side="left"]::before { right: -6px; top: calc(var(--tail) - 5px); transform: rotate(45deg); }
+.tk-say[data-side="right"]::before { left: -6px; top: calc(var(--tail) - 5px); transform: rotate(-135deg); }
+.tk-say[data-side="below"]::before { top: -6px; left: calc(var(--tail) - 5px); transform: rotate(-45deg); }
+.tk-say[data-side="above"]::before { bottom: -6px; left: calc(var(--tail) - 5px); transform: rotate(135deg); }
+@keyframes tkx-say { from { opacity: 0; transform: scale(.7); } }
+.tk-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* loose bits: tossed from his middle, gone in about a second */
+.tk-bit { position: fixed; width: 9px; height: 9px; margin: -4px 0 0 -4px; animation: tkx-fly 1.25s cubic-bezier(.2, .6, .4, 1) both; }
+.tk-bit-confetti { width: 8px; height: 4px; border-radius: 1px; }
+.tk-bit-confetti.c0 { background: var(--accent); } .tk-bit-confetti.c1 { background: var(--accent-2); }
+.tk-bit-confetti.c2 { background: #fbbf24; } .tk-bit-confetti.c3 { background: #ec4899; }
+.tk-bit-coin { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fde68a, #fbbf24 55%, #d97706); border: 1px solid #b45309; }
+.tk-bit-acorn { width: 9px; height: 11px; border-radius: 45% 45% 50% 50% / 30% 30% 70% 70%; background: #b7793f; border-top: 4px solid #7a4a22; }
+.tk-bit-drop { width: 6px; height: 8px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; background: #7dd3fc; border: 1px solid #0284c7;
+  animation-name: tkx-drip; animation-duration: 1s; }
+@keyframes tkx-fly { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 15% { opacity: 1; }
+  45% { transform: translate(calc(var(--dx) * .6), calc(var(--dy) * .6 - 40px)) rotate(calc(var(--turn) * .5)); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 30px)) rotate(var(--turn)) scale(.8); } }
+@keyframes tkx-drip { 0% { opacity: 0; transform: translate(0, -20px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--dx) * .3), var(--dy)); } }
+:root[data-mascot="off"] .tk-fx { display: none !important; }

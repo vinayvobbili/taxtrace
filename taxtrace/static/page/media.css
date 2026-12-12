@@ -1,7 +1,7 @@
 /* print: plain and low ink, no mascot, no buttons floating over the sheet */
 @media print {
   body { background: #fff; color: #000; }
-  header, .cd-fab, .cd-pop, .cd-zoom, .wait, .wait-wrap, .skel-card, .skel-grid, .tk, .tk-only, .tk-done, .tk-banner { display: none !important; }
+  header, .cd-fab, .cd-pop, .cd-zoom, .wait, .wait-wrap, .skel-card, .skel-grid, .tk, .tk-only, .tk-done, .tk-banner, .tk-fx { display: none !important; }
   .pagehead.tk-head { padding-right: 0 !important; min-height: 0 !important; }
   .pagehead { padding-left: 0; } .pagehead::before { display: none; }
   .card, .stat { box-shadow: none !important; background: #fff !important; animation: none !important; }

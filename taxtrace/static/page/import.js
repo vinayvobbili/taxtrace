@@ -88,6 +88,7 @@ async function fileThem() {
   const filed = queue.flatMap(q => q.filed ? q.results : []).filter(r => r.filed).length;
   if (filed) $("import-cheer").replaceChildren(h("div", { class: "card tk-banner" }, tuck("cheer", 58),
     h("div", {}, h("b", {}, `Filed ${filed} document${filed > 1 ? "s" : ""}.`), h("span", { class: "tk-only" }, " Tucked away by year, like acorns for winter!"))));
+  if (filed) tuckReact("imported", $("import-cheer"));
 }
 $("import-go").addEventListener("click", fileThem);
 $("import-clear").addEventListener("click", () => { queue.length = 0; $("import-cheer").replaceChildren(); renderImport(); });

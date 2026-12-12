@@ -41,7 +41,7 @@ def tuck_drawing() -> tuple[str, str]:
     rules and its tuckSvg function, read from the page's own parts."""
     base = (PAGE_PARTS / "base.css").read_text(encoding="utf-8")
     roots = re.findall(r'^:root(?:\[data-theme="dark"\])? \{.*?^\}', base, re.S | re.M)
-    js = (PAGE_PARTS / "tuck.js").read_text(encoding="utf-8")
+    js = (PAGE_PARTS / "tuck-art.js").read_text(encoding="utf-8")
     drawing = js[js.index("// -- Tuck's drawing"):js.index("// -- end of Tuck's drawing")]
     css = "\n".join(roots) + (PAGE_PARTS / "tuck.css").read_text(encoding="utf-8")
     script = (f"{drawing}\ndocument.querySelectorAll('[data-tuck]')"
@@ -51,7 +51,7 @@ def tuck_drawing() -> tuple[str, str]:
 
 def tuck(mood: str, size: int) -> str:
     """A place for Tuck in `mood` (hello, cheer, folder, oops, reading...), `size` pixels wide."""
-    return f'<span class="tk tk-{mood}" style="width:{size}px" data-tuck="{mood}"></span>'
+    return f'<span class="tk" style="width:{size}px" data-tuck="{mood}"></span>'
 
 
 def _page(css: str, body: str) -> str:
