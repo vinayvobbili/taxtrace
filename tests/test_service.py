@@ -27,6 +27,8 @@ def launchd(tmp_path, monkeypatch):
         calls.append(cmd[1:])
         if cmd[1] == "bootstrap":
             loaded.append(True)
+        if cmd[1] == "bootout":  # unloads at once, so a reinstall doesn't wait out the 15 s for it to stop
+            loaded.clear()
         # Shaped like launchctl print: nested sections have states of their own after the job's.
         out = ("\tstate = running\n\tpid = 4242\n\tendpoints = {\n\t\tstate = active\n\t}\n"
                if cmd[1] == "print" and loaded else "")
