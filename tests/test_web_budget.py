@@ -387,7 +387,7 @@ def test_the_page_has_the_budget_tab_after_the_entry_sheet():
 
 def test_the_page_keeps_its_theme_and_width_settings_and_the_group_colours():
     html = web.page("t0ken").decode()
-    assert "taxtrace-theme" in html and "taxtrace-width" in html and 'data-w="wide"' in html
+    assert "taxtrace-theme" in html and "taxtrace-width" in html and '["wide", "Wide"]' in html  # chosen in Settings
     for group in ("fixed", "essentials", "family", "discretionary"):
         assert f"--b-{group}:" in html and f".grp-{group}" in html
     assert "prefers-reduced-motion" in html
