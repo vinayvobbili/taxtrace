@@ -15,7 +15,7 @@ function setMascot(on) {
 }
 $("mascot").innerHTML = tuckSvg("head");
 // each screen's headline gets a small Tuck at its right, in the screen's pose
-const HEAD_POSES = { home: "reading", import: "folder", entry: "clipboard", budget: "coin", insights: "chart" };
+const HEAD_POSES = { home: "reading", import: "folder", entry: "clipboard", budget: "coin", insights: "chart", settings: "thinking" };
 for (const [view, mood] of Object.entries(HEAD_POSES)) $("view-" + view).querySelector(".pagehead").append(tuck(mood, 84));
 try { setMascot(localStorage.getItem("taxtrace-mascot") !== "off"); } catch { setMascot(true); }
 $("mascot").addEventListener("click", () => {

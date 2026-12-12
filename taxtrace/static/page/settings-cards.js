@@ -14,9 +14,9 @@ function lookCard() {
       browserGet("theme"), v => { setTheme(v); browserSet("theme", v); }, "Theme")),
     setRow("width", "Page width", setChoice([["", "Standard"], ["wide", "Wide"], ["full", "Full"]],
       browserGet("width"), v => { setWidth(v); browserSet("width", v); }, "Page width"), "Wide and Full are for a big monitor."),
-    // TODO Tuck: the Tuck agent (taxtrace-tuck-like-pip) will expose a setting as a localStorage key; its row goes here
-    // with setRow("tuck", ...) and an entry in SETTING_INFO. Hidden until then, so no control shows that does nothing.
-    h("div", { id: "set-tuck-slot", hidden: true }));
+    setRow("tuck", "Tuck's motion", setChoice([["lively", "Lively", "Tuck hops, tail-flicks and naps"], ["calm", "Calm", "Tuck stays still: only his face and his line change"]],
+      browserGet("tuck-motion", "lively") === "calm" ? "calm" : "lively", v => setTuckMotion(v), "Tuck's motion"),
+      "Lively is the default. The mascot button in the top bar still hides him altogether."));
 }
 
 function chatCard(s) {

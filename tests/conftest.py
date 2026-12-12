@@ -34,6 +34,12 @@ SMOKE = {
     "tests/test_insights.py::test_a_filed_year_flows_to_the_dollar_and_lands_on_its_lines":
         "the Insights money flow adds up to the dollar from a filed year",
     "tests/test_insights.py::test_the_page_gets_the_screen_with_its_token_only": "the Insights API wants its token",
+    "tests/test_ui_settings.py::test_a_saved_choice_is_merged_applied_and_survives_a_restart":
+        "a saved chat order and privacy mode are kept and applied: a lost one changes what a cloud model sees",
+    "tests/test_ui_settings.py::test_an_unknown_setting_or_value_is_refused_and_nothing_is_written":
+        "the settings API refuses an unknown value, so a bad request can't widen what a cloud model sees",
+    "tests/test_ui_settings.py::test_the_settings_endpoint_shows_and_saves_over_http":
+        "the settings API wants its token and saves only a known choice",
     "tests/test_page_parts.py::test_the_page_script_parses_with_every_part_in_one_scope": "the page script parses",
 }
 
