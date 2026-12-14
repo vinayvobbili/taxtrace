@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Point the `directory` branch, which the Claude plugin directory follows, at a commit: that commit with plugin/
+# added, the skills-only copy scripts/directory_plugin.py builds and checks. Video, audio and GIF files are left out:
+# the directory refuses a repository too large to download, and the plugin reads none of them.
+#
+#   scripts/directory-branch                       # the commit checked out (HEAD)
+#   scripts/directory-branch v0.5.0                # a release tag
+#   scripts/directory-branch --no-push [COMMIT]    # only prepare it, on the local branch directory-next
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+push=1
+if [[ "${1:-}" == --no-push ]]; then push=0; shift; fi
+
+ARCHIVE_LIMIT=52428800  # the directory downloads no repository over 50 MiB compressed
+MEDIA=(mp4 m4v mov webm mkv avi gif mp3 m4a wav aac flac ogg)
+commit=$(git rev-parse "${1:-HEAD}^{commit}")
+work=$(mktemp -d)
+trap 'git worktree remove --force "$work" >/dev/null 2>&1 || rm -rf "$work"' EXIT
+git worktree add --detach --quiet "$work" "$commit"
+
+heavy=()
+for ext in "${MEDIA[@]}"; do heavy+=(":(icase)*.$ext"); done
+git -C "$work" rm --quiet -r --ignore-unmatch -- "${heavy[@]}"
+python3 "$work/scripts/directory_plugin.py" "$work/plugin" >/dev/null
+git -C "$work" add --force plugin
+git -C "$work" commit --quiet --no-verify -m "The Claude directory's skills-only plugin (plugin/)"
+built=$(git -C "$work" rev-parse HEAD)
+
+archive=$(git -C "$work" archive --format=tar.gz HEAD | wc -c | tr -d ' ')
+if (( archive > ARCHIVE_LIMIT )); then
+  echo "the branch's compressed archive is $archive bytes, over the directory's download limit of $ARCHIVE_LIMIT" >&2
+  exit 1
+fi
+about="($(git rev-parse --short "$commit") plus plugin/; archive $archive bytes)"
+if (( push )); then
+  # From this checkout, so the pre-push hook checks the repository itself. The branch is rebuilt each time: forced.
+  git push --quiet --force origin "$built:refs/heads/directory"
+  echo "directory -> $(git rev-parse --short "$built") $about"
+else
+  git branch --quiet --force directory-next "$built"
+  echo "prepared $built on directory-next $about; not pushed"
+fi

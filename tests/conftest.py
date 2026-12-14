@@ -44,6 +44,8 @@ SMOKE = {
     "tests/test_ui_settings.py::test_the_settings_endpoint_shows_and_saves_over_http":
         "the settings API wants its token and saves only a known choice",
     "tests/test_page_parts.py::test_the_page_script_parses_with_every_part_in_one_scope": "the page script parses",
+    "tests/test_directory_plugin.py::test_the_built_copy_is_accepted_and_is_the_skill_without_its_setup":
+        "a skill edit the Claude plugin directory would refuse stops the listing's updates",
 }
 
 

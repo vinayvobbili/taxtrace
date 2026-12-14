@@ -35,3 +35,7 @@ like); `tests/test_budget.py` fails when a fixture's payee isn't one of them, an
 `budget_demo.py` is what `taxtrace budget init` writes and what the page's Demo data shows. Raw exports are copied
 to `$TAXTRACE_BUDGET_PRIVATE` (default `~/Library/Application Support/budget-private` on macOS), which taxtrace
 refuses inside the workspace or a git repository; the tests point it at a temporary folder.
+
+The Claude plugin directory lists the skill alone, from the `directory` branch. `scripts/directory-branch` builds it
+(`plugin/`, made from `skills/taxtrace/` and `plugin-skill/`), checks it for what the directory refuses and pushes
+the branch; run it after a release or a change to the skill.

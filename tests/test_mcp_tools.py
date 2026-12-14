@@ -102,6 +102,15 @@ def test_status_without_a_workspace(workspace_home):
     assert status["exists"] is False and status["documents"] == 0 and "message" in status
 
 
+@pytest.mark.parametrize("tool", ["get_status", "list_documents", "get_todo", "get_moves"])
+def test_a_workspace_inside_a_git_repository_is_refused_without_its_path(tmp_path, workspace_home, tool):
+    (tmp_path / ".git").mkdir()
+    workspace_home.mkdir()
+    with pytest.raises(mcp.ToolError, match="inside a git repository") as refused:
+        call(tool)
+    assert str(tmp_path) not in str(refused.value) and tmp_path.name not in str(refused.value)
+
+
 def test_listing_gives_ids_and_masks_names(workspace_with_documents):
     rows = call("list_documents")["documents"]
     assert [r["id"] for r in rows] == [1, 2, 3]

@@ -51,8 +51,11 @@ def _call(fn, *args, **kwargs):
     """Run a review function; a ToolError, so the model reads what to fix instead of a bare failure."""
     try:
         return fn(*args, **kwargs)
-    except (review.ReviewError, workspace.InsideGitRepo) as e:
+    except review.ReviewError as e:
         raise ToolError(str(e)) from None
+    except workspace.InsideGitRepo:  # its message holds the workspace's path, which names the person
+        raise ToolError("the workspace is inside a git repository, so taxtrace won't read it: move it out, or point "
+                        "TAXTRACE_HOME somewhere else") from None
 
 
 @server.tool(annotations=READ)
