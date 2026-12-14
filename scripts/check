@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What runs before every push (the pre-push hook): the budget guards, ruff, a smoke subset of the tests
-# (tests/conftest.py SMOKE) on the newest supported Python only, and the privacy audit. The whole suite runs in CI
-# (3.11 and 3.13), or here with --full. The guards and the audit are the parts that are never optional. Needs uv
+# (tests/conftest.py SMOKE) on Python 3.13 only, and the privacy audit. The whole suite runs in CI
+# (3.11, 3.13 and 3.14), or here with --full. The guards and the audit are the parts that are never optional. Needs uv
 # (https://docs.astral.sh/uv/), which downloads each Python on first use. Each version gets its own
 # environment (.venv-py3.13, ...), so the .venv you work in is left alone. Add 3.11 to VERSIONS to run both.
 #
@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# A subset of the matrix in .github/workflows/ci.yml (3.11 and 3.13).
+# A subset of the matrix in .github/workflows/ci.yml (3.11, 3.13 and 3.14).
 VERSIONS=(3.13)
 
 usage() {

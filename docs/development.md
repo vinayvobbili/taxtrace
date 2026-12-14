@@ -5,7 +5,7 @@
 ```bash
 git config core.hooksPath .githooks   # once: every push first runs scripts/check
 scripts/check                         # budget guards, ruff, the smoke tests on Python 3.13, the privacy audit
-serial heavy -- scripts/check --full  # the whole suite, as CI runs it (3.11 and 3.13 there)
+serial heavy -- scripts/check --full  # the whole suite, as CI runs it (3.11, 3.13 and 3.14 there)
 python scripts/build_vocab.py         # rebuild the redaction vocabulary from IRS publications
 ```
 
