@@ -1,4 +1,4 @@
-"""Write the files that let Codex, Gemini CLI and GitHub Copilot CLI install taxtrace from this repository.
+"""Write the files that let Codex, Gemini CLI, GitHub Copilot CLI and Antigravity install taxtrace from this repository.
 
 Each one installs the skill in skills/ (the one source of its text) and declares taxtrace's MCP server, run by uv at
 the version in pyproject.toml. These files are generated: change them here, or the version in pyproject.toml, then run
@@ -23,6 +23,11 @@ DESCRIPTION = ("Look over your US tax return preparation: what's in your tax fol
                "Read-only; files nothing.")
 KEYWORDS = ["taxes", "tax-return", "tax-preparation", "form-1099", "schedule-k1", "wash-sale", "privacy"]
 ICON = "taxtrace/static/icon-512.png"
+PROMPTS = [
+    "What's left to do on my taxes, and what's due soon?",
+    "Did my 1099 and K-1 forms read cleanly?",
+    "Which wash-sale windows are still open?",
+]
 
 
 def version(root: Path = ROOT) -> str:
@@ -47,11 +52,7 @@ def interface(icon: str) -> dict:
         "supportURL": f"{REPO}/issues",
         "privacyPolicyURL": f"{REPO}/blob/main/docs/privacy.md",
         "termsOfServiceURL": f"{REPO}/blob/main/LICENSE",
-        "defaultPrompt": [
-            "What's left to do on my taxes, and what's due soon?",
-            "Did my 1099 and K-1 forms read cleanly?",
-            "Which wash-sale windows are still open?",
-        ],
+        "defaultPrompt": PROMPTS,
         "composerIcon": icon,
         "logo": icon,
     }
@@ -80,6 +81,10 @@ def manifests(root: Path = ROOT) -> dict[str, dict]:
             "owner": {"name": AUTHOR["name"]},
             "plugins": [{**about, "source": "./"}],
         },
+        # Antigravity: its Marketplace wants displayName and a square logo; the server goes in mcp_config.json.
+        ".antigravity-plugin/plugin.json": {**about, **credit, "displayName": NAME, "logo": ICON,
+                                            "suggestedPrompts": PROMPTS},
+        "mcp_config.json": {"mcpServers": servers},
     }
 
 

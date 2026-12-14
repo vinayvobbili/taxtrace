@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "taxtrace": {
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp>=2.2",
+        "--from",
+        "taxtrace==0.5.0",
+        "taxtrace",
+        "mcp"
+      ]
+    }
+  }
+}

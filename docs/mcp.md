@@ -26,7 +26,7 @@ if `which taxtrace-mcp` isn't on the app's `PATH`, such as `~/.local/bin/taxtrac
 }
 ```
 
-### Codex, Gemini CLI and GitHub Copilot CLI
+### Codex, Gemini CLI, GitHub Copilot CLI and Antigravity
 
 Each installs the skill and the server together, from this repository. The server is run by
 [uv](https://docs.astral.sh/uv/), so install uv first; it reads `~/TaxData`.
@@ -42,6 +42,9 @@ gemini extensions install https://github.com/vinayvobbili/taxtrace --ref main
 # GitHub Copilot CLI
 copilot plugin marketplace add vinayvobbili/taxtrace
 copilot plugin install taxtrace@taxtrace
+
+# Google Antigravity CLI
+agy plugin install https://github.com/vinayvobbili/taxtrace
 ```
 
 For a workspace elsewhere, set `TAXTRACE_HOME` in a server named `taxtrace` in that tool's own MCP settings.
