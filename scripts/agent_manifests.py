@@ -23,6 +23,20 @@ DESCRIPTION = ("Look over your US tax return preparation: what's in your tax fol
                "Read-only; files nothing.")
 KEYWORDS = ["taxes", "tax-return", "tax-preparation", "form-1099", "schedule-k1", "wash-sale", "privacy"]
 ICON = "taxtrace/static/icon-512.png"
+KIRO_README = f"""# taxtrace, a power for Kiro
+
+{DESCRIPTION}
+
+It needs [uv](https://docs.astral.sh/uv/), which runs the server on your computer. It reads `~/TaxData`
+(set `TAXTRACE_HOME` for another folder). In Kiro's Powers panel choose "Add Custom Power", then "Import power from a
+repository URL", and paste:
+
+    {REPO}/tree/main/kiro-power
+
+- Privacy policy: {REPO}/blob/main/docs/privacy.md
+- Support: {REPO}/issues
+- License: MIT
+"""
 PROMPTS = [
     "What's left to do on my taxes, and what's due soon?",
     "Did my 1099 and K-1 forms read cleanly?",
@@ -85,11 +99,30 @@ def manifests(root: Path = ROOT) -> dict[str, dict]:
         ".antigravity-plugin/plugin.json": {**about, **credit, "displayName": NAME, "logo": ICON,
                                             "suggestedPrompts": PROMPTS},
         "mcp_config.json": {"mcpServers": servers},
+        **kiro_power(root, ver, servers),
     }
 
 
-def rendered(data: dict) -> str:
-    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+def kiro_power(root: Path, ver: str, servers: dict) -> dict:
+    """Amazon Kiro's "power" (the Agent Plugins format), in its own folder: a plugin.json at the repository's root
+    would be read by Copilot CLI ahead of .github/plugin/plugin.json."""
+    schema = "https://agent-plugins.org/schemas/1.0.0"
+    return {
+        "kiro-power/plugin.json": {
+            "$schema": f"{schema}/plugin.schema.json", "name": NAME, "version": ver, "description": DESCRIPTION,
+            "author": AUTHOR, "homepage": REPO, "repository": REPO, "license": "MIT", "keywords": KEYWORDS,
+        },
+        "kiro-power/mcp.json": {
+            "$schema": f"{schema}/mcp.schema.json",
+            "mcpServers": {name: {"type": "stdio", **server} for name, server in servers.items()},
+        },
+        "kiro-power/skills/taxtrace/SKILL.md": (root / "skills/taxtrace/SKILL.md").read_text(encoding="utf-8"),
+        "kiro-power/README.md": KIRO_README,
+    }
+
+
+def rendered(data: dict | str) -> str:
+    return data if isinstance(data, str) else json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
 def stale(root: Path = ROOT) -> list[str]:

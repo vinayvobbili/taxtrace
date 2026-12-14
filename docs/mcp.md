@@ -47,6 +47,9 @@ copilot plugin install taxtrace@taxtrace
 agy plugin install https://github.com/vinayvobbili/taxtrace
 ```
 
+In Amazon Kiro, open the Powers panel, choose "Add Custom Power", then "Import power from a repository URL", and paste
+`https://github.com/vinayvobbili/taxtrace/tree/main/kiro-power`.
+
 For a workspace elsewhere, set `TAXTRACE_HOME` in a server named `taxtrace` in that tool's own MCP settings.
 [Privacy](https://github.com/vinayvobbili/taxtrace/blob/main/docs/privacy.md) says what the assistant receives.
 

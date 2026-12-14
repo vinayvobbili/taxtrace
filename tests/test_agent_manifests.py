@@ -27,6 +27,8 @@ def test_the_committed_manifests_match_the_package_version():
     assert antigravity["version"] == ver and (ROOT / antigravity["logo"]).is_file()
     servers = json.loads((ROOT / "mcp_config.json").read_text())["mcpServers"]
     assert f"taxtrace=={ver}" in servers["taxtrace"]["args"]
+    power = json.loads((ROOT / "kiro-power/mcp.json").read_text())["mcpServers"]["taxtrace"]
+    assert power["type"] == "stdio" and f"taxtrace=={ver}" in power["args"]
 
 
 def test_the_zip_script_takes_a_zip_destination_and_never_writes_a_stray_file(tmp_path: Path):

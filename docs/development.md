@@ -37,8 +37,8 @@ to `$TAXTRACE_BUDGET_PRIVATE` (default `~/Library/Application Support/budget-pri
 refuses inside the workspace or a git repository; the tests point it at a temporary folder.
 
 Codex, Gemini CLI, GitHub Copilot CLI and Antigravity install from this repository: `gemini-extension.json`,
-`.codex-plugin/`, `.agents/plugins/`, `.github/plugin/`, `.antigravity-plugin/` and `mcp_config.json` are written by
-`python3 scripts/agent_manifests.py`. Run it after a version
+`.codex-plugin/`, `.agents/plugins/`, `.github/plugin/`, `.antigravity-plugin/`, `mcp_config.json` and `kiro-power/`
+(Amazon Kiro) are written by `python3 scripts/agent_manifests.py`. Run it after a version
 bump (a smoke test fails until you do). `python3 scripts/chatgpt_zip.py DEST.zip` builds the skills-only ZIP for
 OpenAI's directory.
 

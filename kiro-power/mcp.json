@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "taxtrace": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp>=2.2",
+        "--from",
+        "taxtrace==0.5.0",
+        "taxtrace",
+        "mcp"
+      ]
+    }
+  }
+}
