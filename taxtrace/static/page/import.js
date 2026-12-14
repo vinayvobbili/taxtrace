@@ -2,7 +2,8 @@
 const VIEWS = ["home", "import", "entry", "budget", "insights", "settings"];
 let entryLoaded = false, budgetLoaded = false;
 function route() {
-  const hash = decodeURIComponent(location.hash.slice(1)), view = VIEWS.includes(hash) ? hash : "home";
+  const shown = VIEW_ONLY || VIEWS;  // a view-only page: its tabs only, the first by default
+  const hash = decodeURIComponent(location.hash.slice(1)), view = shown.includes(hash) ? hash : shown[0];
   if (view === "entry" && !entryLoaded) { entryLoaded = true; loadEntry(); }
   if (view === "budget" && !budgetLoaded) { budgetLoaded = true; loadBudget(); }
   if (view === "settings") loadSettings();  // each visit: what the server says now

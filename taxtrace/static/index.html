@@ -31,6 +31,8 @@
 
 /* include: page/settings.css */
 
+/* include: page/view-only.css */
+
 /* include: page/look.css */
 /* include: page/media.css */
 </style>
@@ -194,7 +196,9 @@
 <script src="/chatdock/chatdock.js"></script>
 <script>
 const TOKEN = "__TAXTRACE_TOKEN__";
+const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace ui --view`), or null
 // include: page/core.js
+// include: page/view-only.js
 // include: page/feedback.js
 // include: page/reader.js
 
@@ -226,7 +230,8 @@ const TOKEN = "__TAXTRACE_TOKEN__";
 // include: page/settings-cards.js
 // include: page/settings.js
 
-load(); loadTodo(); loadPlan(); route();
+if (!VIEW_ONLY) { load(); loadTodo(); loadPlan(); }
+route();
 </script>
 </body>
 </html>

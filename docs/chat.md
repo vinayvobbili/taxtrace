@@ -117,3 +117,20 @@ read from the Keychain. The log is `~/Library/Logs/taxtrace-ui.log`.
 To install the page as an app, open http://taxtrace.localhost:8766/ in Chrome and click the install icon at
 the right of the address bar (or ⋮ → Cast, save and share → Install page as app). It gets its own window and
 Dock icon. `python scripts/make_icons.py` rebuilds the app's PNG icons after an SVG changes.
+
+### A view-only page
+
+`--view` serves a second, read-only page of chosen tabs (`budget`, `insights`), for someone who should see them
+and nothing else:
+
+```bash
+taxtrace ui --view budget,insights --port 8767
+taxtrace service install --view budget,insights --port 8767   # its own login item, beside the full page's
+taxtrace service status --view budget,insights
+```
+
+The server refuses everything but the page, its icons and the reads those tabs make: no to-dos, documents, entry
+sheet, settings, import or chat, and no change of any kind. A route added later is refused until it is listed in
+`taxtrace/share.py`. Its replies leave out folder paths and the names of the files read. It listens on 127.0.0.1
+only, like the full page; anyone reaching it from another computer does so through a tunnel you set up. Its login
+item is `io.github.taxtrace.ui.view-budget-insights`, with its own log, so the full page's stays as it is.

@@ -1,0 +1,4 @@
+/* view only (`taxtrace ui --view`): the other tabs go, and the note in the top bar reads "View only" */
+.tabs a.vo-off { display: none; }
+.shield.vo { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent); }

@@ -42,7 +42,7 @@ function chatEvent(ev, entry, box) {
     box.setWhere(`Answering: ${a.label}`);
   }
 }
-ChatDock.dock({
+if (!VIEW_ONLY) ChatDock.dock({  // a view-only page has no chat
   names: { mascot: "Tuck", plain: "taxtrace" }, storageKey: "taxtrace-chat-",
   face: (mood, size) => Object.assign(h("span", { class: "tk", style: `width:${Math.round(size * .86)}px` }),
     { innerHTML: tuckSvg(CHAT_MOODS[mood] || "hello", true) }),

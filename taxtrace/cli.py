@@ -2465,12 +2465,17 @@ def cmd_models(args: argparse.Namespace) -> int:
 
 def cmd_ui(args: argparse.Namespace) -> int:
     """Open the workspace and a chat in the browser, at http://taxtrace.localhost:8766/."""
-    from . import chat, web
+    from . import chat, share, web
 
     if (order := _chat_order(args.models)) is None:
         return 2
+    try:
+        views = share.parse(args.view) if args.view else ()
+    except ValueError as err:
+        print(f"taxtrace: {err}", file=sys.stderr)
+        return 2
     server = web.serve(args.port, open_browser=not args.no_open, settings=chat.Settings(
-        order=order, keychain=args.keychain, privacy=args.privacy))
+        order=order, keychain=args.keychain, privacy=args.privacy), views=views)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -2496,30 +2501,34 @@ def cmd_mcp(args: argparse.Namespace) -> int:
 
 def cmd_service(args: argparse.Namespace) -> int:
     """Keep `taxtrace ui` running: start it at login, restart it if it stops (macOS)."""
-    from . import service
+    from . import service, share
 
     try:
+        views = share.parse(args.view) if args.view else ()
+        label = service.label_for(views)
+        undo = "taxtrace service uninstall" + (f" --view {','.join(views)}" if views else "")
         if args.action == "install":
-            url = service.install(args.port, args.models, args.keychain, args.privacy)
+            url = service.install(args.port, args.models, args.keychain, args.privacy, views)
             print(f"taxtrace ui now starts when you log in and restarts if it stops: {url}\n"
-                  f"Workspace: {workspace.home()}. Log: {service.log_path()}. Cloud models see: "
+                  + (f"View only: {', '.join(views)}. " if views else "")
+                  + f"Workspace: {workspace.home()}. Log: {service.log_path(label)}. Cloud models see: "
                   f"{'amounts, identifiers masked' if args.privacy == 'amounts' else 'masked text'}. "
-                  "Undo with `taxtrace service uninstall`.")
+                  f"Undo with `{undo}`.")
             from . import chat
 
             if "claude" in args.models and chat.importlib_missing("anthropic"):
                 print(f"Claude won't answer until the chat extra is in {sys.executable}'s environment: "
                       "pip install 'taxtrace[chat]' (`taxtrace models` shows what's ready).", file=sys.stderr)
         elif args.action == "uninstall":
-            print("Removed: taxtrace ui no longer starts at login." if service.uninstall() else "Not installed.")
+            print("Removed: taxtrace ui no longer starts at login." if service.uninstall(label) else "Not installed.")
         else:
-            s = service.status()
+            s = service.status(label)
             if not s["installed"]:
                 print("Not installed. `taxtrace service install` starts taxtrace ui at login.")
             else:
                 state = f"running (pid {s['pid']})" if s["running"] else "installed, not running: see the log"
                 print(f"{state}\n{s['url'] or ''}\nCloud models see: {s['privacy']}\nLog: {s['log']}")
-    except (service.ServiceError, workspace.InsideGitRepo) as err:
+    except (service.ServiceError, workspace.InsideGitRepo, ValueError) as err:
         print(f"taxtrace: {err}", file=sys.stderr)
         return 1
     return 0
@@ -2959,6 +2968,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="what Claude and agy see: masked (default: every digit and name masked) or amounts (money, "
                         "rates and ordinary dates kept, with taxtrace's saved figures; SSNs, EINs, account numbers, "
                         "birth dates and names still masked)")
+    p.add_argument("--view", metavar="TABS",
+                   help="a view-only page of just these tabs (budget, insights; comma-separated, the first opens): "
+                        "the server answers only what they read and refuses every change, e.g. --view "
+                        "budget,insights --port 8767")
     p.set_defaults(func=cmd_ui)
     p = sub.add_parser("models", help="which of the chat's models are ready, and why one isn't",
                        description=cmd_models.__doc__)
@@ -2977,6 +2990,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--keychain", default="anthropic", help="install: Keychain item with the Anthropic API key")
     p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked",
                    help="install: what Claude and agy see, as for `ui`")
+    p.add_argument("--view", metavar="TABS",
+                   help="a view-only page, as for `ui`: its own login item beside the full page's, so install, "
+                        "uninstall and status each name the same tabs")
     p.set_defaults(func=cmd_service)
     return ap
 

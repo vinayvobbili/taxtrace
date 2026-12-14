@@ -47,7 +47,7 @@ function drawFolders() {
 $("doc-find").addEventListener("input", drawFolders);
 $("doc-find").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.value) { e.target.value = ""; drawFolders(); } });
 addEventListener("keydown", e => {
-  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")
+  if (VIEW_ONLY || e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")
     || document.querySelector("dialog[open]")) return;
   e.preventDefault();
   if (location.hash && !location.hash.startsWith("#todo")) location.hash = "";

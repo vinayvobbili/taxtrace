@@ -32,6 +32,7 @@ from . import (
     cli,
     entry,
     importer,
+    share,
     text,
     todo,
     ui_settings,
@@ -60,11 +61,13 @@ def assemble(html: str, read) -> str:
     return INCLUDE.sub(lambda m: read(m.group(1)).rstrip("\n"), html)
 
 
-def page(token: str) -> bytes:
+def page(token: str, views: tuple[str, ...] = ()) -> bytes:
+    """The page; with `views` (`taxtrace ui --view`), told to show only those tabs, read-only."""
     static = resources.files("taxtrace").joinpath("static")
     html = assemble(static.joinpath("index.html").read_text(encoding="utf-8"),
                     lambda name: static.joinpath(name).read_text(encoding="utf-8"))
-    return html.replace("__TAXTRACE_TOKEN__", token).replace("__TAXTRACE_VERSION__", __version__).encode()
+    return (html.replace("__TAXTRACE_TOKEN__", token).replace("__TAXTRACE_VERSION__", __version__)
+            .replace("__TAXTRACE_VIEW__", json.dumps(list(views)) if views else "null").encode())
 
 
 def overview() -> dict:
@@ -229,7 +232,8 @@ def import_upload(name: str, data: bytes, dry_run: bool = False, year: str | Non
     return [{**importer.describe(p, terms), "filed": bool(p.dest) and not dry_run} for p in placed]
 
 
-def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
+def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views: tuple[str, ...] = ()):
+    """The page's routes; with `views`, only what those tabs read (share.py), and nothing that writes."""
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):  # quiet: the terminal shows only errors
             pass
@@ -245,6 +249,8 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
             self.wfile.write(body)
 
         def _json(self, status: int, data):
+            if views and status == HTTPStatus.OK:  # view only: no paths or file names in what the tabs read
+                data = share.scrub(urlparse(self.path).path, data)
             self._send(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
         def _host_ok(self) -> bool:
@@ -290,8 +296,10 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int]):
             if not self._host_ok():
                 return self._json(HTTPStatus.FORBIDDEN, {"error": "unexpected Host"})
             url = urlparse(self.path)
+            if views and not share.allowed(views, method, url.path, STATIC):
+                return self._json(HTTPStatus.FORBIDDEN, {"error": "this page is view only"})
             if method == "GET" and url.path in ("/", "/index.html"):
-                return self._send(HTTPStatus.OK, page(token), "text/html; charset=utf-8")
+                return self._send(HTTPStatus.OK, page(token, views), "text/html; charset=utf-8")
             name = "icon.svg" if url.path == "/favicon.ico" else url.path.lstrip("/")
             if method == "GET" and name in STATIC:  # icons and the manifest: the browser asks without the token
                 body = resources.files("taxtrace").joinpath(f"static/{name}").read_bytes()
@@ -383,16 +391,18 @@ class _Server(ThreadingHTTPServer):
 
 
 def serve(port: int = PORT, open_browser: bool = True, settings: chat.Settings | None = None,
-          token: str | None = None) -> ThreadingHTTPServer:
-    """Start the server (port 0 picks a free one); call serve_forever() on the result. Its `url` is the page's."""
+          token: str | None = None, views: tuple[str, ...] = ()) -> ThreadingHTTPServer:
+    """Start the server (port 0 picks a free one); call serve_forever() on the result. Its `url` is the page's, with
+    the first of `views` (a view-only page of those tabs) in its hash."""
     token = token or secrets.token_urlsafe(24)
     port_ref = [port]
     settings = settings or chat.Settings()
     ui_settings.apply(settings, ui_settings.load())  # what the Settings tab saved last time beats the command line
-    server = _Server(("127.0.0.1", port), make_handler(settings, token, port_ref))
+    server = _Server(("127.0.0.1", port), make_handler(settings, token, port_ref, views))
     port_ref[0] = server.server_address[1]
-    server.url = f"http://{APP_HOST}:{port_ref[0]}/"
-    print(f"taxtrace is running at {server.url}  (workspace: {workspace.home()}). Press Ctrl+C to stop.",
+    server.url = f"http://{APP_HOST}:{port_ref[0]}/" + (f"#{views[0]}" if views else "")
+    only = f", view only: {', '.join(views)}" if views else ""
+    print(f"taxtrace is running at {server.url}  (workspace: {workspace.home()}{only}). Press Ctrl+C to stop.",
           file=sys.stderr)
     if open_browser:
         threading.Timer(0.3, webbrowser.open, (server.url,)).start()
