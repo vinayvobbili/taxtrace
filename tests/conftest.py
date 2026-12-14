@@ -5,6 +5,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+# Loaded now, before any test fakes `sys.platform`: it imports ctypes.util, which on Python 3.14 looks up macOS-only
+# symbols if its first import happens while the platform reads "darwin" on Linux.
+import pypdfium2.raw  # noqa: F401
 import pytest
 
 # The tests `scripts/check` runs before every push (`pytest -m smoke`); CI runs everything. A test earns a place only
