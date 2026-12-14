@@ -6,6 +6,8 @@
 
 [![Watch the demo](https://raw.githubusercontent.com/vinayvobbili/taxtrace/main/site/taxtrace-demo.jpg)](https://vinayvobbili.github.io/taxtrace/)
 
+[▶ Watch the 2-minute demo](https://vinayvobbili.github.io/taxtrace/)
+
 taxtrace does not file anything. You point it at a folder of your documents (W-2s, 1099s, 1098 mortgage statements, partnership K-1s, property manager statements, foreign bank statements, last year's return). It reads them and writes an entry sheet to type into consumer tax software, an FBAR (foreign bank account report) account list, and a list of questions for you: anything it could not settle from the documents alone.
 
 Three rules hold everywhere:
