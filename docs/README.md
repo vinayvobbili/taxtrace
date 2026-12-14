@@ -14,4 +14,5 @@ The [project README](https://github.com/vinayvobbili/taxtrace/blob/main/README.m
 - [Budget](https://github.com/vinayvobbili/taxtrace/blob/main/docs/budget.md): a household budget against your bank and card exports, and the page's Budget tab
 - [Chat](https://github.com/vinayvobbili/taxtrace/blob/main/docs/chat.md): the browser page, the chat and what a cloud model sees
 - [MCP server and agent skill](https://github.com/vinayvobbili/taxtrace/blob/main/docs/mcp.md): masked, read-only tools for Claude or another assistant
+- [Privacy](https://github.com/vinayvobbili/taxtrace/blob/main/docs/privacy.md): what an assistant's plugin or extension receives
 - [Development](https://github.com/vinayvobbili/taxtrace/blob/main/docs/development.md): tests, hooks, the privacy audit

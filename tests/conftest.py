@@ -46,6 +46,8 @@ SMOKE = {
     "tests/test_page_parts.py::test_the_page_script_parses_with_every_part_in_one_scope": "the page script parses",
     "tests/test_directory_plugin.py::test_the_built_copy_is_accepted_and_is_the_skill_without_its_setup":
         "a skill edit the Claude plugin directory would refuse stops the listing's updates",
+    "tests/test_agent_manifests.py::test_the_committed_manifests_match_the_package_version":
+        "the Codex, Gemini CLI and Copilot CLI installs run the server at this version",
 }
 
 

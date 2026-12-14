@@ -26,6 +26,27 @@ if `which taxtrace-mcp` isn't on the app's `PATH`, such as `~/.local/bin/taxtrac
 }
 ```
 
+### Codex, Gemini CLI and GitHub Copilot CLI
+
+Each installs the skill and the server together, from this repository. The server is run by
+[uv](https://docs.astral.sh/uv/), so install uv first; it reads `~/TaxData`.
+
+```bash
+# OpenAI Codex
+codex plugin marketplace add vinayvobbili/taxtrace
+codex plugin add taxtrace@taxtrace
+
+# Gemini CLI
+gemini extensions install https://github.com/vinayvobbili/taxtrace --ref main
+
+# GitHub Copilot CLI
+copilot plugin marketplace add vinayvobbili/taxtrace
+copilot plugin install taxtrace@taxtrace
+```
+
+For a workspace elsewhere, set `TAXTRACE_HOME` in a server named `taxtrace` in that tool's own MCP settings.
+[Privacy](https://github.com/vinayvobbili/taxtrace/blob/main/docs/privacy.md) says what the assistant receives.
+
 | Tool | What it gives |
 | --- | --- |
 | `get_status` | Counts: tax years, folders, documents, how many were read, what was saved from them, whether a to-do list exists |

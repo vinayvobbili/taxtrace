@@ -1,0 +1,18 @@
+{
+  "name": "taxtrace",
+  "version": "0.4.3",
+  "description": "Look over your US tax return preparation: what's in your tax folder, which forms read cleanly, what's due soon, the year's tax-saving moves, a job change and stock sales. Everything comes back masked. Read-only; files nothing.",
+  "mcpServers": {
+    "taxtrace": {
+      "command": "uvx",
+      "args": [
+        "--with",
+        "mcp>=2.2",
+        "--from",
+        "taxtrace==0.4.3",
+        "taxtrace",
+        "mcp"
+      ]
+    }
+  }
+}

@@ -23,7 +23,8 @@ the user can open taxtrace's own page or ask the model that runs on their Mac.
 
 ## Setup (once)
 
-If the `taxtrace` tools aren't available, set it up:
+The Codex, Gemini CLI and GitHub Copilot CLI installs declare the server themselves and only need uv on the
+computer. Otherwise, if the `taxtrace` tools aren't available, set it up:
 
 ```
 pipx install 'taxtrace[mcp]'      # or: pip install 'taxtrace[mcp]'

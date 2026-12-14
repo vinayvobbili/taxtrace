@@ -36,6 +36,11 @@ like); `tests/test_budget.py` fails when a fixture's payee isn't one of them, an
 to `$TAXTRACE_BUDGET_PRIVATE` (default `~/Library/Application Support/budget-private` on macOS), which taxtrace
 refuses inside the workspace or a git repository; the tests point it at a temporary folder.
 
+Codex, Gemini CLI and GitHub Copilot CLI install from this repository: `gemini-extension.json`, `.codex-plugin/`,
+`.agents/plugins/` and `.github/plugin/` are written by `python3 scripts/agent_manifests.py`. Run it after a version
+bump (a smoke test fails until you do). `python3 scripts/chatgpt_zip.py DEST.zip` builds the skills-only ZIP for
+OpenAI's directory.
+
 The Claude plugin directory lists the skill alone, from the `directory` branch. `scripts/directory-branch` builds it
 (`plugin/`, made from `skills/taxtrace/` and `plugin-skill/`), checks it for what the directory refuses and pushes
 the branch; run it after a release or a change to the skill.

@@ -43,6 +43,8 @@ uv tool install taxtrace
 
 Already have Python? `pipx install taxtrace` works too. Extras: `taxtrace[chat]` (cloud chat), `taxtrace[mcp]` (MCP server).
 
+To use it from an AI assistant (Claude, Codex, Gemini CLI or GitHub Copilot CLI), see [MCP server and agent skill](https://github.com/vinayvobbili/taxtrace/blob/main/docs/mcp.md).
+
 ## Use
 
 ```
