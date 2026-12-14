@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -22,6 +23,14 @@ def test_the_committed_manifests_match_the_package_version():
         manifest = json.loads((ROOT / name).read_text())
         assert manifest["version"] == ver
         assert f"taxtrace=={ver}" in manifest["mcpServers"]["taxtrace"]["args"]
+
+
+def test_the_zip_script_takes_a_zip_destination_and_never_writes_a_stray_file(tmp_path: Path):
+    script = str(ROOT / "scripts" / "chatgpt_zip.py")
+    for args in (["--help"], ["plugin.txt"]):
+        result = subprocess.run([sys.executable, script, *args], cwd=tmp_path, capture_output=True, text=True)
+        assert "usage:" in result.stdout + result.stderr
+        assert list(tmp_path.iterdir()) == []
 
 
 def test_the_zip_is_the_skill_alone(tmp_path: Path):

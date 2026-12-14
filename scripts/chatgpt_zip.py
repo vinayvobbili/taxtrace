@@ -7,6 +7,7 @@ no install commands), in the Agent Plugins layout with plugin.json at the root.
     python3 scripts/chatgpt_zip.py DEST.zip
 """
 
+import argparse
 import shutil
 import sys
 import tempfile
@@ -57,7 +58,13 @@ def build(dest: Path, root: Path = ROOT) -> Path:
     return dest
 
 
+def zip_destination(text: str) -> Path:
+    if not text.endswith(".zip"):
+        raise argparse.ArgumentTypeError(f"the destination must end in .zip, not {text!r}")
+    return Path(text)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: chatgpt_zip.py DEST.zip")
-    print(build(Path(sys.argv[1])))
+    parser = argparse.ArgumentParser(description="Build the skills-only ZIP for OpenAI's plugin directory.")
+    parser.add_argument("dest", type=zip_destination, metavar="DEST.zip", help="where to write the ZIP")
+    print(build(parser.parse_args().dest))
