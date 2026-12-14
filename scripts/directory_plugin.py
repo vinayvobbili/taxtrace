@@ -36,6 +36,7 @@ SERVER_STEPS = re.compile(r"\bmcp\s+add(?:-json)?\b|\b(?:uv\s+tool|pipx|pip3?)\s
                           r"|/plugin\s+(?:marketplace\s+add|install)\b|\.(?:mcpb|dxt)\b|\b[a-z0-9]+-mcp\b"
                           r"|\badd(?:s|ing)?\s+(?:the|its|a|taxtrace's)\s+(?:installed\s+)?(?:MCP\s+)?server\b",
                           re.IGNORECASE)
+COMMENTED = re.compile(r"^[\w-]+:\s+(?![\"'>|]).*\s#", re.MULTILINE)  # YAML reads the rest as a comment
 SETUP = re.compile(r"^## Setup\b.*?(?=^## )", re.MULTILINE | re.DOTALL)
 
 
@@ -92,6 +93,8 @@ def refused(folder: Path) -> list[str]:
                 line = text.count("\n", 0, found.start()) + 1
                 bad.append(f"{name} ({what}: {' '.join(found.group().split())!r} on line {line})")
         bad += findings(name, text)
+        if p.name == "SKILL.md" and COMMENTED.search(text.split("---")[1] if text.startswith("---") else ""):
+            bad.append(f"{name} (a # in the frontmatter cuts the value short unless it is quoted)")
     manifest = folder / ".claude-plugin" / "plugin.json"
     if (folder / ".mcp.json").exists() or (manifest.is_file() and "mcpServers" in manifest.read_text()):
         bad.append("an MCP server")

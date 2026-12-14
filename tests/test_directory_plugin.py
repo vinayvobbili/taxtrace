@@ -40,6 +40,13 @@ def test_what_the_directory_refuses_is_found(tmp_path: Path, line: str):
     assert directory_plugin.refused(built)
 
 
+def test_a_description_yaml_would_cut_short_is_found(tmp_path: Path):
+    built = directory_plugin.build(tmp_path / "plugin")
+    skill = built / "skills" / "taxtrace" / "SKILL.md"
+    skill.write_text(skill.read_text().replace("description: ", "description: masked as # and ", 1))
+    assert directory_plugin.refused(built)
+
+
 def test_the_branch_command_prepares_plugin_without_the_videos(tmp_path: Path):
     repo = tmp_path / "repo"
     for name in ("scripts", "plugin-skill", "skills"):
