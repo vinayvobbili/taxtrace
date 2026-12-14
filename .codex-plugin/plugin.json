@@ -42,6 +42,7 @@
       "Read-only, masked view of a tax folder on your computer"
     ],
     "websiteURL": "https://github.com/vinayvobbili/taxtrace",
+    "supportURL": "https://github.com/vinayvobbili/taxtrace/issues",
     "privacyPolicyURL": "https://github.com/vinayvobbili/taxtrace/blob/main/docs/privacy.md",
     "termsOfServiceURL": "https://github.com/vinayvobbili/taxtrace/blob/main/LICENSE",
     "defaultPrompt": [

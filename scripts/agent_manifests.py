@@ -44,6 +44,7 @@ def interface(icon: str) -> dict:
         "category": "Productivity",
         "capabilities": ["Read-only, masked view of a tax folder on your computer"],
         "websiteURL": REPO,
+        "supportURL": f"{REPO}/issues",
         "privacyPolicyURL": f"{REPO}/blob/main/docs/privacy.md",
         "termsOfServiceURL": f"{REPO}/blob/main/LICENSE",
         "defaultPrompt": [
