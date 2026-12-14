@@ -1,6 +1,6 @@
 ---
 name: taxtrace
-description: Look over a person's US tax return preparation from your agent with the taxtrace MCP server. It shows what is in their tax workspace (documents by tax year), which Form 1098, 1099-DIV, 1099-INT and K-1 readings passed their checks, what is still a question, and their money and tax to-do list by due date. Everything comes back masked (digits as #, names as *), so no amount, name or account number reaches you. Use when the user asks what is left to do on their taxes, which documents are in or read, whether their forms read cleanly, or what is due soon.
+description: Look over a person's US tax return preparation from your agent with the taxtrace MCP server. It shows what is in their tax workspace (documents by tax year), which Form 1098, 1099-DIV, 1099-INT and K-1 readings passed their checks, what is still a question, their money and tax to-do list by due date, the year's tax-saving moves in rank order with deadlines, the year with a job change against the year without one, and their stock sales with wash-sale windows. Everything comes back masked (digits as #, names as *), so no amount, name or account number reaches you. Use when the user asks what is left to do on their taxes, which documents are in or read, whether their forms read cleanly, what is due soon, which tax-saving moves to make, how a job change affects their taxes, or which wash-sale windows are still open.
 ---
 
 # taxtrace
