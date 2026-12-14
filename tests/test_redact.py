@@ -21,6 +21,15 @@ def test_names_and_places_are_masked_without_being_listed():
     assert r.words_masked == 4
 
 
+@pytest.mark.parametrize("name", ["Борис Квиллфезер", "Zoë Brambleworth", "Ｇｌｏｂｅｘ", "Ἀλέξανδρος", "王 小明"])
+def test_names_in_any_script_are_masked_too(name):
+    # Only A-Z used to count as a word: a name in Cyrillic, Greek, CJK or fullwidth letters went through whole,
+    # and an accented one kept its accented letters
+    from taxtrace.redact import redact_amounts
+    for masked in (redact(name).text, redact_amounts(name).text):
+        assert set(masked) <= {"*", " "}, masked
+
+
 def test_tax_words_stay():
     line = "Prior year unallowed losses carried forward"
     assert redact(line).text == line

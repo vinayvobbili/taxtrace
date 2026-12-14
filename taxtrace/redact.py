@@ -27,7 +27,8 @@ from datetime import date
 from functools import cache
 from importlib import resources
 
-TOKEN = re.compile(r"(?P<num>\d+)|(?P<word>[A-Za-z]+)")
+# A word is a run of letters in any script (Zoë, Борис, 王), not just A-Z: those would go through unmasked.
+TOKEN = re.compile(r"(?P<num>\d+)|(?P<word>[^\W\d_]+)")
 LABEL_BEFORE = re.compile(r"(?<![A-Za-z])(?:form|schedule|sch|line|ln|part|page|pg|worksheet)\.?\s*$", re.I)
 # W-2, K-1, D-400: the letter-dash forms, named without "Form" more often than with it.
 LETTER_FORM_BEFORE = re.compile(r"(?<![A-Za-z])[WKD]-$")
@@ -88,7 +89,7 @@ def redact(text: str, terms: list[str] | None = None, vocab: frozenset[str] | No
     def swap(m: re.Match) -> str:
         token = m.group(0)
         if m.group("word"):
-            if len(token) == 1 or token.lower() in vocab:
+            if (len(token) == 1 and token.isascii()) or token.lower() in vocab:  # 王 alone is a name
                 out.words_kept += 1
                 return token
             out.words_masked += 1
@@ -191,7 +192,7 @@ def redact_amounts(text: str, terms: list[str] | None = None, vocab: frozenset[s
     def swap(m: re.Match) -> str:
         token = m.group(0)
         if m.group("word"):
-            if len(token) == 1 or token.lower() in vocab:
+            if (len(token) == 1 and token.isascii()) or token.lower() in vocab:  # 王 alone is a name
                 out.words_kept += 1
                 return token
             out.words_masked += 1

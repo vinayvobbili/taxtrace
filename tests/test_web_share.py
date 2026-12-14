@@ -63,6 +63,16 @@ def test_the_token_and_host_checks_still_hold(server, imported):  # noqa: F811
     assert conn.getresponse().status == 403
 
 
+def test_no_other_site_can_frame_the_page(server):
+    # A framed page carries its token: another site could steer clicks on it (clickjacking)
+    port = server.server_address[1]
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    conn.request("GET", "/", headers={"Host": f"{web.APP_HOST}:{port}"})
+    r = conn.getresponse()
+    assert r.getheader("X-Frame-Options") == "DENY"
+    assert "frame-ancestors 'none'" in (r.getheader("Content-Security-Policy") or "")
+
+
 def test_the_page_is_told_its_tabs_and_the_full_page_is_not(server):
     assert b'const VIEW_ONLY = ["budget", "insights"];' in call(server, "GET", "/")[1]
     assert b"const VIEW_ONLY = null;" in web.page("t0ken")
