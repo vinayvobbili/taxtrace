@@ -87,6 +87,22 @@ dividend reinvested counts. A purchase in an IRA loses the loss for good, since 
 Give `sales` a broker's trade history (CSV) and it lists what falls inside each window, without printing symbols,
 amounts or accounts to the terminal.
 
+Before the 1099-B comes, `sales` also reads each account's Realized Gain/Loss export. In your broker's site: the
+account's gain/loss or tax information page, pick the account and the year, then download the short-term and the
+long-term CSVs (one file per account per term). Give them all as paths, next to the trade histories: they are told
+apart by their header, not their names.
+
+```bash
+taxtrace sales --year 2026 Realized_Gain_Loss_Account_*_shortTerm.csv Realized_Gain_Loss_Account_*_longTerm.csv
+taxtrace sales --year 2026 Realized_Gain_Loss_Account_*.csv --confirm accounts_complete=yes
+```
+
+Their sums fill `realized_short` and `realized_long` (and win over what you typed with `--confirm`), each sale at a
+loss gets its wash-sale window, and the saved file lists the accounts read, by their last four characters only, with
+their totals. The room for more loss counts only the accounts read, so it isn't stated as settled until you confirm
+`accounts_complete=yes` (kept for later runs): until then `sales` says so and asks about other taxable accounts, such
+as an old custodian, a spouse's, a managed account or a robo-adviser.
+
 ## The year's moves
 
 ```bash

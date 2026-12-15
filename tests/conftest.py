@@ -17,6 +17,8 @@ import pytest
 SMOKE = {
     "tests/test_mcp_smoke.py": "the MCP server's stdio handshake",
     "tests/test_mcp_tools.py": "every MCP tool's schema and output: no value, name or ID leaves in any of them",
+    "tests/test_broker_realized.py::test_room_is_withheld_until_every_account_is_confirmed_read":
+        "`sales` never states the room for loss as settled while accounts may be missing",
     "tests/test_redact.py": "document redaction masks names, numbers and addresses and keeps tax words",
     "tests/test_chat_amounts.py": "what an online model may see: amounts and dates stay masked unless the mode is on",
     "tests/test_chat.py::test_claude_gets_only_masked_text_and_no_tools": "the cloud chat is sent masked text only",

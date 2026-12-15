@@ -28,7 +28,7 @@ Early. What works today:
   [IRAs](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#iras)).
 - `taxtrace jobchange`: the year as the pay stub projects it, against leaving one job and starting another (see
   [A change of job](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#a-change-of-job)).
-- `taxtrace sales`: the year's stock sales for Schedule D, the wash-sale windows, and the room left for losses (see
+- `taxtrace sales`: the year's stock sales for Schedule D, the wash-sale windows, and the room left for losses, read from each account's broker-exported Realized Gain/Loss CSV; the room isn't called settled until `--confirm accounts_complete=yes` (see
   [Stock sales](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#stock-sales)).
 - `taxtrace moves`: the year's tax-saving moves, ranked by the dollars each saves, with deadlines (see
   [The year's moves](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#the-years-moves)).

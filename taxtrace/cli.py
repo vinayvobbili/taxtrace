@@ -1708,8 +1708,13 @@ def cmd_sales(args: argparse.Namespace) -> int:
 
     Give each account's exported trade history (a CSV), IRAs and your spouse's too: a purchase in any of them can undo
     a loss. What's printed is masked: symbols and amounts are in the file. Dates and whether a window is running show.
+
+    Give each account's broker-exported Realized Gain/Loss CSV too (one file per account and term, found by its
+    header): their sums stand in for realized_short and realized_long, and each sale at a loss gets its window. The
+    room for more loss counts only the accounts read, until `--confirm accounts_complete=yes` says there are no
+    others.
     """
-    from . import sales
+    from . import broker_realized, sales
 
     home = workspace.outside_git(workspace.home())
     terms = workspace.redact_terms()
@@ -1728,15 +1733,31 @@ def cmd_sales(args: argparse.Namespace) -> int:
     if args.confirm:
         out.mkdir(parents=True, exist_ok=True)
         kept.write_text(json.dumps(confirmed, indent=2) + "\n")
-    trades = [t for path in map(Path, args.paths) for t in sales.read_trades(path.read_text(errors="replace"))]
+    trades, realized = [], []
+    for path in map(Path, args.paths):
+        content = path.read_text(errors="replace")
+        if found := broker_realized.read(path.name, content):
+            realized.append(found)
+        else:
+            trades += sales.read_trades(content)
     totals = sales.build(year, forms=_forms(home), returns=_returns(home), trades=trades, confirmed=confirmed,
-                         filing=_filing(home, year))
-    print(f"{year} stock sales, from " + ("the 1099-Bs" if totals.from_forms else "what's confirmed")
+                         filing=_filing(home, year), realized=realized)
+    print(f"{year} stock sales, from " + ("the 1099-Bs" if totals.from_forms else
+                                          "the realized gain and loss files" if realized else "what's confirmed")
           + f": {'a net loss' if totals.net < 0 else 'a net gain'} of {money(abs(totals.net))}")
+    print(f"  {len(totals.accounts)} account(s) read" + (": " + ", ".join(f"...{a}" for a in sorted(totals.accounts))
+                                                      if totals.accounts else ""))
+    for a, v in sorted(totals.accounts.items()):
+        print(f"    ...{a}: short-term {money(v['short'])}, long-term {money(v['long'])}")
     if totals.carries_on:
         print(f"  past the year's limit: {money(totals.carries_on)} carries to {year + 1}")
-    print("  no more loss helps this year" if not totals.room else
-          f"  room for {money(totals.room)} more net loss this year, against other income")
+    if not totals.room:
+        print("  no more loss helps this year")
+    elif totals.accounts_complete:
+        print(f"  room for {money(totals.room)} more net loss this year, against other income")
+    else:
+        print(f"  room for {money(totals.room)} more net loss, counting only the {len(totals.accounts)} account(s) "
+              "read: not settled until every taxable account is")
     for w in totals.windows:
         state = "running" if w.open else "over"
         print(f"  a sale at a loss on {w.sold:%b} {w.sold.day}: window runs to {w.until:%b} {w.until.day}, "
@@ -2812,11 +2833,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_moves)
     p = sub.add_parser("sales", help="a year's stock sales: Schedule D, wash sale windows, the room left for losses",
                        description=cmd_sales.__doc__)
-    p.add_argument("paths", nargs="*", help="each account's exported trade history (a CSV)")
+    p.add_argument("paths", nargs="*", help="each account's exported trade history, and its Realized Gain/Loss "
+                                            "files (CSVs)")
     p.add_argument("--year", type=int, required=True, help="the tax year")
     p.add_argument("--confirm", action="append", default=[], metavar="KEY=VALUE",
                    help="kept for later runs: realized_short=AMOUNT, realized_long=AMOUNT, distributions=AMOUNT, "
-                        "carry_short=AMOUNT, carry_long=AMOUNT, loss_SYMBOL_YYYY-MM-DD=yes")
+                        "carry_short=AMOUNT, carry_long=AMOUNT, accounts_complete=yes, loss_SYMBOL_YYYY-MM-DD=yes")
     p.set_defaults(func=cmd_sales)
     p = sub.add_parser("jobchange", help="a year's return with a change of job against the year without one",
                        description=cmd_jobchange.__doc__)

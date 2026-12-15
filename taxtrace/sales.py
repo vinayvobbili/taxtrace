@@ -18,6 +18,10 @@ Before the year's 1099-Bs exist, what the broker's realized gain and loss page s
 until a 1099-B is read; `distributions=AMOUNT` (the capital gain distributions expected); `carry_short=AMOUNT` and
 `carry_long=AMOUNT` (last year's capital loss carryover, as positive amounts, when `prior` didn't read it) and
 `loss_SYMBOL_YYYY-MM-DD=yes` (a sale at a loss, for its wash sale window).
+
+Each account's broker-exported Realized Gain/Loss CSV (`broker_realized`) can be given instead of typing
+`realized_short` and `realized_long`: their sums fill those two, and each sale at a loss gets its window. The room
+for more loss counts only the accounts read, so it's stated as settled only after `--confirm accounts_complete=yes`.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
+from .broker_realized import Realized
 from .prior import Question
 
 WINDOW = 30  # days before and after a sale at a loss
@@ -85,6 +90,8 @@ class Totals:
     carries_on: Decimal = Decimal(0)  # the net loss past the limit, to next year
     room: Decimal = Decimal(0)  # how much more net loss this year can use
     from_forms: bool = False  # 1099-Bs were read; otherwise `realized_*` stand in
+    accounts: dict[str, dict[str, Decimal]] = field(default_factory=dict)  # last 4 -> short, long
+    accounts_complete: bool = False  # confirmed: every taxable account was read
     windows: list[Window] = field(default_factory=list)
     questions: list[Question] = field(default_factory=list)
 
@@ -96,8 +103,12 @@ def confirmation(spec: str) -> tuple[str, str]:
     """'realized_short=-1,700', 'distributions=800', 'loss_ACME_2026-10-20=yes'."""
     key, sep, value = (s.strip().lower() for s in spec.partition("="))
     usage = ValueError("--confirm takes realized_short=AMOUNT, realized_long=AMOUNT, distributions=AMOUNT, "
-                       "carry_short=AMOUNT, carry_long=AMOUNT or loss_SYMBOL_YYYY-MM-DD=yes")
+                       "carry_short=AMOUNT, carry_long=AMOUNT, accounts_complete=yes or loss_SYMBOL_YYYY-MM-DD=yes")
     if not sep:
+        raise usage
+    if key == "accounts_complete":
+        if value == "yes":
+            return key, value
         raise usage
     if m := LOSS_KEY.match(key):
         try:
@@ -168,9 +179,20 @@ def windows(losses: list[tuple[str, date]], trades: list[Trade], today: date) ->
 
 
 def build(year: int, *, forms: list[dict], returns: list[dict], trades: list[Trade] | None = None,
-          confirmed: dict | None = None, filing: str = "", today: date | None = None) -> Totals:
-    confirmed, trades = confirmed or {}, trades or []
+          confirmed: dict | None = None, filing: str = "", today: date | None = None,
+          realized: list[Realized] | None = None) -> Totals:
+    confirmed, trades, realized = confirmed or {}, trades or [], realized or []
     out = Totals(year)
+    out.accounts_complete = confirmed.get("accounts_complete") == "yes"
+    for r in realized:
+        side = out.accounts.setdefault(r.account, {"short": Decimal(0), "long": Decimal(0)})
+        side[r.term] += r.total
+    if realized:  # the files' sums are the broker's own realized page: they win over what was typed
+        if any(k in confirmed for k in ("realized_short", "realized_long")):
+            out.ask("realized gain and loss files were read, so their totals are used and the realized_short and "
+                    "realized_long you confirmed aren't")
+        confirmed = confirmed | {f"realized_{t}": str(sum((a[t] for a in out.accounts.values()), Decimal(0)))
+                                 for t in ("short", "long")}
     sales = [s for f in forms if f.get("form") == "1099-B" and f.get("year") == year for s in f.get("sales", [])]
     out.from_forms = bool(sales)
     for s in sales:
@@ -205,6 +227,7 @@ def build(year: int, *, forms: list[dict], returns: list[dict], trades: list[Tra
     out.room = max(Decimal(0), out.net + limit)
     losses = [(s["symbol"], date.fromisoformat(s["sold"])) for s in sales if s["symbol"] and s["gain"] is not None
               and Decimal(s["gain"]) < 0]
+    losses += [loss for r in realized for loss in r.losses]
     for key in confirmed:
         if m := LOSS_KEY.match(key):
             losses.append((m.group(1).upper(), date.fromisoformat(m.group(2))))
@@ -215,6 +238,10 @@ def build(year: int, *, forms: list[dict], returns: list[dict], trades: list[Tra
     if sales and any(not s["symbol"] for s in sales):
         out.ask("a sale's symbol isn't printed on the 1099-B, so its wash sale window isn't checked: "
                 "`--confirm loss_SYMBOL_YYYY-MM-DD=yes`")
+    if not out.accounts_complete:
+        out.ask(f"{len(out.accounts) or 'no'} account(s) read: are there other taxable accounts (an old custodian, a "
+                "spouse's, a managed account, a robo-adviser) whose sales aren't in this? Once every one is read, "
+                "`--confirm accounts_complete=yes`")
     if any(w.bought for w in out.windows):
         out.ask("a similar fund isn't the same symbol, and may still be substantially identical: two index funds on "
                 "different indexes aren't, the same fund's other share class is")
@@ -232,7 +259,9 @@ def _carry(out: Totals, year: int, returns: list[dict], confirmed: dict) -> None
 
 
 def to_json(t: Totals) -> dict:
-    return {"year": t.year, "from_forms": t.from_forms,
+    return {"year": t.year, "from_forms": t.from_forms, "accounts_complete": t.accounts_complete,
+            "accounts_read": [{"account": a, "short": str(v["short"]), "long": str(v["long"])}
+                              for a, v in sorted(t.accounts.items())],
             "boxes": {b: {k: str(v) for k, v in row.items()} for b, row in sorted(t.boxes.items())},
             "short": str(t.short), "long": str(t.long), "distributions": str(t.distributions),
             "carry_short": str(t.carry_short), "carry_long": str(t.carry_long), "net": str(t.net),
