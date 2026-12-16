@@ -24,6 +24,7 @@ SMOKE = {
     "tests/test_chat.py::test_claude_gets_only_masked_text_and_no_tools": "the cloud chat is sent masked text only",
     "tests/test_chat.py::test_the_canary_check_fails_when_the_code_word_gets_out": "the leak canary works",
     "tests/test_budget_guards.py": "no budget file reaches a source list, the chat, the page, the review or MCP",
+    "tests/test_cash.py::test_taxtrace_cash_runs_end_to_end_masked": "`cash` prints its amounts masked",
     "tests/test_check_budget_guards.py": "the push check refuses a tracked budget file or a workspace in the repo",
     "tests/test_check_script.py": "scripts/check itself: the privacy audit and budget guards run in every mode",
     "tests/test_import.py": "importing sorts into the workspace, twice changes nothing, identity papers are skipped",

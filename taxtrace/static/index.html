@@ -20,6 +20,7 @@
 /* include: page/screens.css */
 
 /* include: page/budget.css */
+/* include: page/cash.css */
 
 /* include: page/tuck.css */
 /* include: page/tuck-tricks.css */
@@ -126,6 +127,7 @@
       <button class="switch" id="budget-demo" type="button" role="switch" aria-checked="false" title="Show a made-up household's budget instead of yours"><span class="knob"></span>Demo data</button>
     </div>
     <div class="hero b-stats" id="budget-stats"></div>
+    <section class="bsec" id="budget-cash" aria-live="polite"></section>
     <div id="budget-body" aria-live="polite"></div>
   </div>
 
@@ -213,6 +215,7 @@ const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace
 // include: page/entry.js
 // include: page/budget.js
 // include: page/budget-charts.js
+// include: page/cash.js
 
 // include: page/insights-kit.js
 // include: page/insights-sankey.js

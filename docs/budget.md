@@ -297,6 +297,25 @@ latest month), or any imported month.
 - **Demo data** shows a made-up household (with a rental property) instead of yours, to try the screen or take a
   picture of it.
 
+## Cash on hand
+
+The Budget tab opens with a **Cash on hand** section: the newest snapshot of the cash in each account, its as-of date
+and how old it is, against your set-asides. Taxable cash less the sum of the set-asides' targets is what's free to
+spend (a negative number is the shortfall); retirement cash is listed but never counted as spendable.
+
+```
+taxtrace cash --set 4821=18400 --label "Initech Checking" --date 2031-04-07   # --kind taxable is the default
+taxtrace cash --set 0156=9500 --kind retirement --date 2031-04-07             # same day: added to that snapshot
+taxtrace cash --bucket "April tax bill=12000:8000" --bucket "Rental reserve=10000"   # NAME=TARGET[:SETASIDE]
+taxtrace cash                                                                 # the newest snapshot, masked
+```
+
+- An account is its last 4 characters only; a longer number is refused (and not echoed). Snapshots and set-asides are
+  kept in the workspace's `cash/` folder, which is never read as documents; giving the same day or the same set-aside
+  again replaces what it had. Count every account in one day's snapshot: the page shows the newest snapshot alone.
+- The command prints amounts masked (`#`); the real amounts are on the page only, like the rest of the Budget tab. No
+  MCP tool or chat path reads them. **Demo data** shows a made-up household's cash.
+
 ## Not yet
 
 - Pasting a page of transactions copied from a website (`taxtrace budget paste`) waits for a sample of that page.

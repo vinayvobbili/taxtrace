@@ -217,6 +217,7 @@ $("budget-sheet").addEventListener("click", () => { if (sheetData) openModal({ t
 $("budget-sheet-demo").addEventListener("click", () => { sheetDemoDiffers = !sheetDemoDiffers; loadSheetCheck(); });
 async function loadBudget() {
   loadSheetCheck();  // not awaited: the badge fills in when it can
+  loadCash();  // likewise: its own section above the lines
   const done = waiting($("budget-body"), "budget", "Adding up the budget", { skel: () => [h("div", { class: "skel-grid", "aria-hidden": "true" }, skelCards(6))] });
   try { renderBudget(await api("/api/budget?" + budgetQuery()).finally(done)); }
   catch (e) { budgetLoaded = false; $("budget-body").replaceChildren(oops(`Couldn't load the budget: ${e.message}`)); }

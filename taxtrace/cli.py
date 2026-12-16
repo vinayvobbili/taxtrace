@@ -1701,6 +1701,57 @@ def cmd_moves(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cash(args: argparse.Namespace) -> int:
+    """Cash on hand: the newest snapshot of the cash in each account, and the set-asides (a tax bill, a reserve)
+    against it. Written to <workspace>/cash/.
+
+    `--set LAST4=AMOUNT` records an account's cash (repeat it for each account; `--label`, `--kind` and `--date`
+    apply to every `--set` in the run). Only the last 4 characters of an account number are kept: a longer one is
+    refused. `--bucket NAME=TARGET[:SETASIDE]` records a set-aside and how much of it is already put by. Taxable cash
+    less the targets is what's free; retirement cash is listed, not counted. What's printed is masked: the amounts
+    are on the Budget tab of `taxtrace ui`.
+    """
+    from . import cash
+
+    home = workspace.outside_git(workspace.home())
+    terms = workspace.redact_terms()
+
+    def masked(line: str) -> str:
+        return redact.redact(line, terms).text.strip()
+
+    def money(value: Decimal) -> str:
+        return masked(f"{value:,.2f}")
+
+    try:
+        on = date.fromisoformat(args.date) if args.date else date.today()
+        accounts = [cash.account(s, args.label, args.kind) for s in args.set]
+        buckets = [cash.bucket(s) for s in args.bucket]
+    except ValueError as err:
+        print(err, file=sys.stderr)
+        return 2
+    if accounts:
+        cash.save_accounts(home, on, accounts)
+        print(f"kept {len(accounts)} account(s) for {on:%b} {on.day}, {on.year}: "
+              + ", ".join(f"...{a.last4}" for a in accounts))
+    if buckets:
+        cash.save_buckets(home, buckets)
+        print(f"kept {len(buckets)} set-aside(s): " + ", ".join(masked(b.name) for b in buckets))
+    snap = cash.newest(cash.load_snapshots(home))
+    if snap is None:
+        print("no cash recorded yet: taxtrace cash --set LAST4=AMOUNT")
+        return 0
+    found = cash.summary(snap, cash.load_buckets(home), date.today())
+    print(f"cash on hand as of {snap.on:%b} {snap.on.day}, {snap.on.year} ({found['age_days']} day(s) old)")
+    for a in snap.accounts:
+        print(f"  ...{a.last4} {a.kind}: {money(a.amount)}" + (f"  {masked(a.label)}" if a.label else ""))
+    print(f"  taxable {money(Decimal(str(found['taxable'])))}, retirement (not spendable) "
+          f"{money(Decimal(str(found['retirement'])))}")
+    for b in cash.load_buckets(home):
+        print(f"  set aside for {masked(b.name)}: {money(b.set_aside)} of {money(b.target)}")
+    print(f"  free after the set-asides: {money(Decimal(str(found['free'])))}")
+    return 0
+
+
 def cmd_sales(args: argparse.Namespace) -> int:
     """A year's stock sales: Schedule D's totals from the 1099-Bs (`1099`) or what's confirmed until they come, each
     sale at a loss's wash sale window against the trade histories given, and how much more loss the year can use.
@@ -2831,6 +2882,17 @@ def build_parser() -> argparse.ArgumentParser:
                         "done_MOVE=yes (401k, losses, rental_tax, spouse_ira, own_ira, charity)")
     p.add_argument("--show", action="store_true", help="print the amounts, only to a terminal")
     p.set_defaults(func=cmd_moves)
+    p = sub.add_parser("cash", help="cash on hand by account and what's set aside against it (the Budget tab)",
+                       description=cmd_cash.__doc__)
+    p.add_argument("--set", action="append", default=[], metavar="LAST4=AMOUNT",
+                   help="an account's cash: its last 4 characters only (repeatable)")
+    p.add_argument("--label", default="", help="a short name for the accounts given with --set")
+    p.add_argument("--kind", choices=["taxable", "retirement"], default="taxable",
+                   help="whether the accounts given with --set are taxable or retirement (default: taxable)")
+    p.add_argument("--date", metavar="YYYY-MM-DD", help="the day the cash was counted (default: today)")
+    p.add_argument("--bucket", action="append", default=[], metavar="NAME=TARGET[:SETASIDE]",
+                   help="a set-aside: its target, and how much is already put by (repeatable)")
+    p.set_defaults(func=cmd_cash)
     p = sub.add_parser("sales", help="a year's stock sales: Schedule D, wash sale windows, the room left for losses",
                        description=cmd_sales.__doc__)
     p.add_argument("paths", nargs="*", help="each account's exported trade history, and its Realized Gain/Loss "

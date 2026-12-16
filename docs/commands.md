@@ -30,6 +30,8 @@ Early. What works today:
   [A change of job](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#a-change-of-job)).
 - `taxtrace sales`: the year's stock sales for Schedule D, the wash-sale windows, and the room left for losses, read from each account's broker-exported Realized Gain/Loss CSV; the room isn't called settled until `--confirm accounts_complete=yes` (see
   [Stock sales](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#stock-sales)).
+- `taxtrace cash`: cash on hand per account (last 4 characters only) against set-asides, shown on the Budget tab; prints masked (see
+  [Cash on hand](https://github.com/vinayvobbili/taxtrace/blob/main/docs/budget.md#cash-on-hand)).
 - `taxtrace moves`: the year's tax-saving moves, ranked by the dollars each saves, with deadlines (see
   [The year's moves](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#the-years-moves)).
 - `taxtrace itr`: reads India's income tax return (ITR-2): a property sale, the interest, the tax India kept (see

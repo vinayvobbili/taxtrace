@@ -28,6 +28,7 @@ from . import (
     budget,
     budget_demo,
     budget_sheet,
+    cash,
     chat,
     cli,
     entry,
@@ -183,6 +184,16 @@ def budget_screen(view: str | None = None, demo: bool = False, today: date | Non
         return {"source": "none", "folder": str(folder), "exists": folder.is_dir()}
     data = budget.status(*found, view, today)
     return {**data, "source": "demo" if demo else "workspace", "folder": None if demo else str(folder)}
+
+
+def cash_screen(demo: bool = False, today: date | None = None) -> dict:
+    """The Budget tab's Cash on hand: the newest snapshot against the set-asides, from <workspace>/cash/ or the
+    made-up household's. Real amounts, for this page only: no MCP tool or chat path reads the folder."""
+    today = today or date.today()
+    if demo:
+        return cash.demo(today)
+    home = workspace.home()
+    return cash.summary(cash.newest(cash.load_snapshots(home)), cash.load_buckets(home), today)
 
 
 def budget_sheet_check(demo: bool = False, differs: bool = False, today: date | None = None) -> dict:
@@ -347,6 +358,8 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
                     if asked and not re.fullmatch(r"20\d\d", asked):
                         raise ValueError("the tax year is four digits, such as 2026")
                     return self._json(HTTPStatus.OK, entry_screen(int(asked) if asked else None))
+                if method == "GET" and url.path == "/api/cash":
+                    return self._json(HTTPStatus.OK, cash_screen((parse_qs(url.query).get("demo") or [""])[0] == "1"))
                 if method == "GET" and url.path == "/api/budget/sheet":
                     query = parse_qs(url.query)
                     return self._json(HTTPStatus.OK, budget_sheet_check(
