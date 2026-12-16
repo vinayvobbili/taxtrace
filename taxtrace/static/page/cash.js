@@ -24,7 +24,7 @@ function renderCash(d) {
   const short = d.free < 0, stale = d.age_days > 14;
   el.replaceChildren(h("h2", { "data-ico": "💵" }, "Cash on hand"),
     h("p", { class: "how cash-asof" + (stale ? " stale" : "") }, `As of ${sheetDay(d.as_of)} · ${ageText(d.age_days)}${stale ? ": count it again" : ""}`),
-    h("div", { class: "hero cash-stats" }, cashTile("t-budget", "taxable cash", money(d.taxable), "🏦"),
+    h("div", { class: "hero b-stats cash-stats" }, cashTile("t-budget", "taxable cash", money(d.taxable), "🏦"),
       cashTile("t-spent", `set-asides to cover (${money(d.set_aside)} already put by)`, money(d.targets), "🎯"),
       cashTile("t-left" + (short ? " neg" : ""), short ? "short of the set-asides" : "free to spend", money(Math.abs(d.free)), "👛"),
       cashTile("t-pace", "retirement cash, not counted", money(d.retirement), "🌴")),

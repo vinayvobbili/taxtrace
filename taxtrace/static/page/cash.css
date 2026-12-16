@@ -1,8 +1,6 @@
 /* cash on hand (Budget tab) */
-.cash-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cash-stats .stat { color: #fff; border-color: transparent; background: var(--tile); }
-.cash-stats .stat .lbl { color: rgba(255, 255, 255, .88); }
-.cash-stats .stat::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255, 255, 255, .13); }
+/* the tiles are .b-stats tiles (budget.css colours and shape, look.css gloss, which keys on .b-stats); only four across */
+.b-stats.cash-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cash-asof { margin: -4px 0 12px; }
 .cash-asof.stale { color: var(--b-near, #d97706); font-weight: 650; }
 .cash-buckets { margin-bottom: 14px; }
