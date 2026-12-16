@@ -22,6 +22,8 @@ until a 1099-B is read; `distributions=AMOUNT` (the capital gain distributions e
 Each account's broker-exported Realized Gain/Loss CSV (`broker_realized`) can be given instead of typing
 `realized_short` and `realized_long`: their sums fill those two, and each sale at a loss gets its window. The room
 for more loss counts only the accounts read, so it's stated as settled only after `--confirm accounts_complete=yes`.
+Sales from an account that has no such file (a closed custodian, a robo-adviser) are added on top with
+`other_short=AMOUNT` and `other_long=AMOUNT` (negative for a loss), which the files' sums don't replace.
 """
 
 from __future__ import annotations
@@ -47,7 +49,9 @@ BOUGHT = re.compile(r"\b(bought|buy|purchase|reinvest\w*)\b", re.IGNORECASE)
 SOLD = re.compile(r"\b(sold|sell|redemption|redeemed)\b", re.IGNORECASE)
 RETIREMENT = re.compile(r"\b(ira|roth|rollover|401\(?k\)?)\b", re.IGNORECASE)
 LOSS_KEY = re.compile(r"^loss_([a-z][a-z.]{0,5})_(\d{4}-\d{2}-\d{2})$")
-AMOUNT_KEYS = ("realized_short", "realized_long", "distributions", "carry_short", "carry_long")
+AMOUNT_KEYS = ("realized_short", "realized_long", "other_short", "other_long", "distributions", "carry_short",
+               "carry_long")
+SIGNED_KEYS = ("realized_short", "realized_long", "other_short", "other_long")  # a net loss is negative
 
 
 @dataclass
@@ -102,7 +106,8 @@ class Totals:
 def confirmation(spec: str) -> tuple[str, str]:
     """'realized_short=-1,700', 'distributions=800', 'loss_ACME_2026-10-20=yes'."""
     key, sep, value = (s.strip().lower() for s in spec.partition("="))
-    usage = ValueError("--confirm takes realized_short=AMOUNT, realized_long=AMOUNT, distributions=AMOUNT, "
+    usage = ValueError("--confirm takes realized_short=AMOUNT, realized_long=AMOUNT, other_short=AMOUNT, "
+                       "other_long=AMOUNT, distributions=AMOUNT, "
                        "carry_short=AMOUNT, carry_long=AMOUNT, accounts_complete=yes or loss_SYMBOL_YYYY-MM-DD=yes")
     if not sep:
         raise usage
@@ -124,7 +129,7 @@ def confirmation(spec: str) -> tuple[str, str]:
         number = Decimal(value.replace(",", "").replace("$", ""))
     except InvalidOperation:
         raise usage from None
-    if not number.is_finite() or (key not in ("realized_short", "realized_long") and number < 0):
+    if not number.is_finite() or (key not in SIGNED_KEYS and number < 0):
         raise usage
     return key, str(number)
 
@@ -207,8 +212,8 @@ def build(year: int, *, forms: list[dict], returns: list[dict], trades: list[Tra
     if sales and any(k in confirmed for k in ("realized_short", "realized_long")):
         out.ask("a 1099-B has been read, so it's used and the realized_short and realized_long you confirmed aren't")
     if not sales:
-        out.short = Decimal(confirmed.get("realized_short", 0))
-        out.long = Decimal(confirmed.get("realized_long", 0))
+        out.short = Decimal(confirmed.get("realized_short", 0)) + Decimal(confirmed.get("other_short", 0))
+        out.long = Decimal(confirmed.get("realized_long", 0)) + Decimal(confirmed.get("other_long", 0))
         if "realized_short" not in confirmed and "realized_long" not in confirmed:
             out.ask(f"no {year} 1099-B is read yet (`taxtrace 1099`): until it comes, confirm what the broker's "
                     "realized gain and loss page shows (`--confirm realized_short=AMOUNT realized_long=AMOUNT`)")

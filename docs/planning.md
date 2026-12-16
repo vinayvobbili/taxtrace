@@ -99,7 +99,9 @@ taxtrace sales --year 2026 Realized_Gain_Loss_Account_*.csv --confirm accounts_c
 
 Their sums fill `realized_short` and `realized_long` (and win over what you typed with `--confirm`), each sale at a
 loss gets its wash-sale window, and the saved file lists the accounts read, by their last four characters only, with
-their totals. The room for more loss counts only the accounts read, so it isn't stated as settled until you confirm
+their totals. An account with no file (an old custodian, a robo-adviser) goes in with
+`--confirm other_short=AMOUNT` and `other_long=AMOUNT`: those add to the files' sums instead of being replaced by
+them. The room for more loss counts only the accounts read, so it isn't stated as settled until you confirm
 `accounts_complete=yes` (kept for later runs): until then `sales` says so and asks about other taxable accounts, such
 as an old custodian, a spouse's, a managed account or a robo-adviser.
 

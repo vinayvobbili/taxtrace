@@ -48,6 +48,10 @@ def test_room_is_withheld_until_every_account_is_confirmed_read(tmp_path: Path, 
     assert Decimal(saved["short"]) == -1600 and Decimal(saved["long"]) == 2000
     assert saved["accounts_read"][0]["account"] == "1234" and "X0000" not in json.dumps(saved)
     assert {w["sold"] for w in saved["windows"]} == {"2026-01-28", "2026-03-09"}
+    assert cli.main([*args, "--confirm", "other_short=-300", "--confirm", "other_long=-100"]) == 0
+    printed(capsys)
+    saved =json.loads((workspace_home / "sales" / "2026.json").read_text())  # no-file account adds, not replaces
+    assert Decimal(saved["short"]) == -1900 and Decimal(saved["long"]) == 1900
     assert cli.main([*args, "--confirm", "accounts_complete=yes"]) == 0
     out = printed(capsys)  # kept from the run before: confirming it again isn't needed
     assert "against other income" in out and "counting only" not in out
