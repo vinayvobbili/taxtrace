@@ -13,7 +13,7 @@ from taxtrace import cli, statement, text
 
 HEAD = [
     (30, 40, "Example Co-operative Bank, Sample Branch"),
-    (30, 54, "Account Holder : Gita Placeholder"),
+    (30, 54, "Account Holder : Pat Placeholder"),
     (30, 68, "Statement of Account No : 000123459876"),
     (30, 82, "Acct Currency : INR"),
     (30, 96, "Statement for Period : 01-04-2025 to 31-03-2026"),
@@ -100,7 +100,7 @@ def test_a_monthly_statement_off_its_summary_or_its_net_interest_fails(tmp_path:
                                               "the opening and closing balances are the account summary's"]
 
 
-SECRETS = ["Gita", "Placeholder", "000123459876", "9876", "102410.00", "4970.00", "108110.80", "9988"]
+SECRETS = ["Pat", "Placeholder", "000123459876", "9876", "102410.00", "4970.00", "108110.80", "9988"]
 
 
 def read(path: Path) -> statement.Statement:
