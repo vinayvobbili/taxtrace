@@ -19,7 +19,7 @@ const docItem = d => h("li", { title: d }, badge(d), h("span", { class: "name" }
 function folderCard(f, i, q = "") {
   const docs = q ? f.documents.filter(d => d.toLowerCase().includes(q)) : f.documents, more = docs.length - SHOWN;
   const kind = folderKind(f);
-  return h("div", { class: "card folder", style: `--hue:${HUES[i % HUES.length]}; animation-delay:${Math.min(i * 50, 400)}ms` },
+  return h("div", { class: "card folder" + (q ? " found" : ""), style: `--hue:${HUES[i % HUES.length]}; animation-delay:${Math.min(i * 50, 400)}ms` },
     h("div", { class: "top" }, h("b", {}, f.name || "Loose files"),
       h("span", { class: "n", title: q ? `${docs.length} of ${f.documents.length} documents` : "documents" }, q ? `${docs.length}/${f.documents.length}` : docs.length)),
     kind ? h("div", { class: "kind" }, kind) : null,
@@ -211,13 +211,6 @@ function caseCard(c) {
     c.room == null ? null : ["401(k) room left", usd(c.room)],
     Number(c.social_security_back) ? ["Social Security back", usd(c.social_security_back)] : null,
     Number(c.loan_cost) ? ["An unpaid loan costs", usd(c.loan_cost)] : null]);
-}
-function salesCard(s) {
-  const windows = s.windows.map(w => [`${w.symbol} sold ${shortDay(w.sold)}`, w.lost_for_good ? "loss gone: bought in a retirement account"
-    : w.bought.length ? "washed: bought back" : w.open ? `no buying to ${shortDay(w.until)}` : "clear"]);
-  return factsCard(`Stock sales${s.from_forms ? "" : " (not from a 1099-B yet)"}`, [["Short-term", usd(s.short)], ["Long-term", usd(s.long)],
-    ["Net", usd(s.net)], ["Against other income", usd(s.allowed)], Number(s.carries_on) ? ["Carries on", usd(s.carries_on)] : null,
-    ["Room for more losses", usd(s.room)], ...windows], s.questions);
 }
 async function loadPlan() {
   try {

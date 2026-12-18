@@ -1,0 +1,19 @@
+/* the stock sales card: totals two to a row, then the open wash sale windows in a box that scrolls past its height */
+.sales-card .facts { grid-template-columns: repeat(2, auto auto); justify-content: space-between; column-gap: 8px; }
+.sales-card .facts dt:nth-of-type(odd):last-of-type { grid-column: span 3; }  /* a total left alone takes its row */
+.wash { margin-top: 10px; display: grid; gap: 7px; justify-items: start; }
+.wash-open { justify-self: stretch; max-height: 84px; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; padding: 8px 10px;
+  border-radius: 10px; background: color-mix(in srgb, var(--warn) 9%, transparent); }
+.wash-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.wash-until { font-size: 12.5px; font-weight: 700; color: var(--warn); margin-right: 4px; }
+.sym { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--chip); color: var(--chip-text); }
+.wash-done { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.wash-foot { justify-self: stretch; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; }
+.wash .rd-open { margin: 0 0 0 auto; }
+
+/* every sale at a loss, in the reading window */
+.rd-sold { margin: 0; padding: 0; list-style: none; columns: 2 420px; column-gap: 28px; }
+.rd-sold li { display: grid; grid-template-columns: 5.5em 8.5em minmax(0, 1fr); gap: 8px; padding: 5px 0; font-size: 14px; break-inside: avoid;
+  border-bottom: 1px solid var(--line); }
+.rd-sold span { color: var(--muted); }
+.rd-sold .open .st, .rd-sold .washed .st { color: var(--warn); font-weight: 700; }
