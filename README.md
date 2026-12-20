@@ -47,6 +47,8 @@ Already have Python? `pipx install taxtrace` works too. Extras: `taxtrace[chat]`
 
 To use it from an AI assistant (Claude, Codex, Gemini CLI or GitHub Copilot CLI), see [MCP server and agent skill](https://github.com/vinayvobbili/taxtrace/blob/main/docs/mcp.md).
 
+**One click** (the Claude app's Code tab and Cowork): the taxtrace skill is listed in [Claude's plugin directory](https://claude.ai/customize/plugins/id/259c314f-00d0-43d8-9545-66733d658cc2%40anthropic-plugin-directory). Sign in to Claude and add it from there. It is the skill only and runs nothing by itself: for Claude to look at your folder, also install `taxtrace[mcp]` on your computer and [add its MCP server to Claude](https://github.com/vinayvobbili/taxtrace/blob/main/docs/mcp.md).
+
 ## Use
 
 ```

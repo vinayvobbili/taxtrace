@@ -26,6 +26,13 @@ if `which taxtrace-mcp` isn't on the app's `PATH`, such as `~/.local/bin/taxtrac
 }
 ```
 
+### The skill from Claude's plugin directory
+
+In the Claude app's Code tab and Cowork, you can add the taxtrace skill in one click from
+[Claude's plugin directory](https://claude.ai/customize/plugins/id/259c314f-00d0-43d8-9545-66733d658cc2%40anthropic-plugin-directory)
+(needs a Claude sign-in). It is the skill only, with no server: for the tools, set up `taxtrace-mcp` on your computer as
+above. A chat whose plugins run in the cloud can't reach your computer, so the tools aren't there.
+
 ### Codex, Gemini CLI, GitHub Copilot CLI and Antigravity
 
 Each installs the skill and the server together, from this repository. The server is run by
