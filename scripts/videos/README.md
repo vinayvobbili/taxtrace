@@ -61,7 +61,8 @@ never renders silent unless `--no-music` says so, and the build fails when its f
 | `review_before.py`, `review.py` | The first-time viewer's sheets: before rendering (cards and dry-run shots beside each line), and after (a still at every cut beside the captions) |
 | `captions.py` | `NAME.vtt` from the narration and the rendered segments' lengths, and `NAME.txt`, the narration as paragraphs; run alone it captions videos already rendered, with no re-render |
 | `publish.py` | Copies the finished files into `site/`: H.264 with the moov atom first, the posters and the link preview (made by `posters.py`) |
-| `posters.py` | Designed thumbnails (`site/*.jpg`, `og.jpg`): the whole screen from the real UI, a title and a play button; `python scripts/videos/posters.py` regenerates them alone |
+| `posters.py` | Designed thumbnails (`site/*.jpg`) and the link preview `og.jpg`; `python scripts/videos/posters.py` regenerates them alone (`--no-og`: the thumbnails only) |
+| `thumbs.py` | A thumbnail's layout and art: Tuck and the name on top, two large lines, a drawing, a centred play button and the length, clear of the browser's video controls |
 
 The story: the title card with Tuck waving under the opening chime, a warm opening that draws the problem once (at most
 three pictures, each landing as its words are said), the turn ("Meet taxtrace. Every number, traced to its page."), the

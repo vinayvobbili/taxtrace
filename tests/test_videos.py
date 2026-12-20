@@ -12,8 +12,8 @@ pytest.importorskip("playwright")
 pytest.importorskip("slidecast")
 
 VIDEOS = Path(__file__).resolve().parents[1] / "scripts" / "videos"
-MODULES = ("demo", "common", "pictures", "backdrops", "cards", "captions", "stories", "tutorials", "posters", "publish",
-           "music", "narration_check", "review_before")
+MODULES = ("demo", "common", "pictures", "backdrops", "cards", "captions", "stories", "tutorials", "thumbs", "posters",
+           "publish","music", "narration_check", "review_before")
 
 
 @pytest.fixture(scope="module")
@@ -120,5 +120,8 @@ def test_publish_puts_each_video_where_the_page_reads_it(stories, tmp_path):
 
 def test_every_video_has_a_poster(stories):
     posters = stories["posters"]
-    names = {p.name.removeprefix("tutorials/") for p in posters.POSTERS}
+    names = {Path(stem).name for stem in posters.POSTERS}
     assert names == {stories["stories"].DEMO.name, *stories["tutorials"].TUTORIALS}
+    thumbs = stories["thumbs"]
+    assert names == set(thumbs.LINES) == set(thumbs.ART)
+    assert thumbs.clock(110.7) == "1:50" and thumbs.clock(48) == "0:48"
