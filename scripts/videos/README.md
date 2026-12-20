@@ -1,6 +1,6 @@
 # Rebuild the videos
 
-The two-minute tour (`site/taxtrace-demo.mp4`) and the four tutorials (`site/tutorials/taxtrace-0N-*.mp4`) are screen
+The three-minute tour (`site/taxtrace-demo.mp4`) and the four tutorials (`site/tutorials/taxtrace-0N-*.mp4`) are screen
 recordings of the real `taxtrace ui` on a made-up household (an invented Initech employee in Boulder, CO, with round
 figures; Globex Bank, Umbrella Brokerage): nothing reads your own `~/TaxData`, reaches the internet or calls a model.
 Every scene is filmed in the page, with a visible cursor, a ripple on every click and nothing cut off at the frame's
@@ -10,11 +10,11 @@ edges. Never in a terminal: a step the page has no screen for is dropped, not fa
 
 | Video | Screen it films |
 |---|---|
-| `taxtrace-demo` (2 min) | Overview (status, to-do list, moves), Import (files chosen with the file picker, then filed), Entry sheet (values and their sources, then estimates and missing), the chat and its "what was sent" panel, an amount staying on the computer, the Budget on its demo data; then the two ways to install |
+| `taxtrace-demo` (3 min) | Overview (status, to-do list, moves), Import (files chosen with the file picker, then filed), Entry sheet (values and their sources, then estimates and missing), the chat answering on this computer, the Settings tab's cloud order, the "what was sent" panel, an amount staying on the computer, the Budget on its demo data, Insights; then the two ways to install |
 | `taxtrace-01-import` | Import: choose files, what the page recognises (form, year, owner), what it skips, filing them, the folders on the Overview |
 | `taxtrace-02-entry-sheet` | Entry sheet: the counts, each value with its document and page, estimates and missing, what is still to come |
 | `taxtrace-03-todo-and-moves` | Overview: the status tiles, the to-do list (one item ticked off), the year's moves |
-| `taxtrace-04-ask-the-chat` | The chat: what an online model is sent (names and towns as stars), who answers, an amount staying on the computer and the offer to ask Claude with it masked |
+| `taxtrace-04-ask-the-chat` | The chat answering on this computer (the default), the Settings tab's cloud order, what Claude is then sent (names and towns as stars), an amount staying on the computer and the offer to ask Claude with it masked |
 
 The first set had six tutorials. Three have no screen in the page and were dropped or merged: a document's layout
 (`outline` and `redact`: the masking is shown in the chat's "what was sent" panel), the form readings box by box (each

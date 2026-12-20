@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from common import Scene, Video
 from stories import (
-    chat_answered_by,
     chat_cloud,
+    chat_default,
     chat_masked_offer,
+    chat_settings,
     entry_attention,
     entry_coming,
     entry_open,
@@ -97,15 +98,16 @@ CHAT = Video(
                  "of private details, and a chatbot online would see them all."),
     problem_cues=("raise questions", "private details", "a chatbot online"),
     scenes=[
-        Scene("Click Tuck in the corner to open the chat, and ask about a rule or a form. An online AI model called "
-              "Claude answers. Above the answer is what Claude was sent: the town and the employer became stars.",
-              chat_cloud, name="ask"),
-        Scene("The Overview shows who answers, in order: Claude first, then Google's Antigravity if you have it, then "
-              "a model on your own computer. Only that last one ever sees your details unmasked, because they never "
-              "leave the machine.", chat_answered_by, name="who"),
-        Scene("Ask something with an amount in it, and the question stays on your computer. The model there answers "
-              "it, and the page says why. Or ask Claude as well, with the amount masked, and see exactly what it "
-              "gets.", chat_masked_offer, name="amount"),
+        Scene("Click Tuck in the corner to open the chat, and ask about a rule or a form. A model on your own "
+              "computer answers. Nothing you type leaves the machine.", chat_default, name="ask"),
+        Scene("Who answers is set in Settings, and it starts as this computer only. You can turn on a cloud order: "
+              "Claude first, then Google's Antigravity, then your computer. An online model is used only if you have "
+              "set it up.", chat_settings, name="who"),
+        Scene("With that on, ask again, and an online AI model called Claude answers. Above the answer is what "
+              "Claude was sent: the town and the employer became stars.", chat_cloud, name="masked"),
+        Scene("Ask something with an amount in it, and it still stays on your computer, and the page says why. Or "
+              "ask Claude as well, with the amount masked, and see exactly what it gets.", chat_masked_offer,
+              name="amount"),
     ],
     max_seconds=100.0,
     closing=("That's taxtrace. Start with your documents.", "Again: Import your documents"),

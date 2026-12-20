@@ -1,55 +1,61 @@
 WEBVTT
 
-00:00:03.000 --> 00:00:07.925
+00:00:03.000 --> 00:00:07.935
 Tax rules raise questions, and an AI chat is good at answering them.
 
-00:00:07.925 --> 00:00:11.328
+00:00:07.935 --> 00:00:11.347
 But your documents are full of private details,
 
-00:00:11.328 --> 00:00:14.225
+00:00:11.347 --> 00:00:14.250
 and a chatbot online would see them all.
 
-00:00:14.640 --> 00:00:16.122
+00:00:14.680 --> 00:00:16.162
 Meet taxtrace.
 
-00:00:16.122 --> 00:00:19.615
+00:00:16.162 --> 00:00:19.655
 Every number, traced to its page.
 
-00:00:20.040 --> 00:00:25.628
+00:00:20.080 --> 00:00:25.693
 Click Tuck in the corner to open the chat, and ask about a rule or a form.
 
-00:00:25.628 --> 00:00:28.724
-An online AI model called Claude answers.
+00:00:25.693 --> 00:00:28.499
+A model on your own computer answers.
 
-00:00:28.724 --> 00:00:31.820
+00:00:28.499 --> 00:00:31.230
+Nothing you type leaves the machine.
+
+00:00:33.840 --> 00:00:38.899
+Who answers is set in Settings, and it starts as this computer only.
+
+00:00:38.899 --> 00:00:44.182
+You can turn on a cloud order: Claude first, then Google's Antigravity,
+
+00:00:44.182 --> 00:00:45.596
+then your computer.
+
+00:00:45.596 --> 00:00:49.390
+An online model is used only if you have set it up.
+
+00:00:51.040 --> 00:00:56.430
+With that on, ask again, and an online AI model called Claude answers.
+
+00:00:56.430 --> 00:00:59.587
 Above the answer is what Claude was sent:
 
-00:00:31.820 --> 00:00:34.765
+00:00:59.587 --> 00:01:02.590
 the town and the employer became stars.
 
-00:00:37.160 --> 00:00:41.072
-The Overview shows who answers, in order: Claude first,
+00:01:07.920 --> 00:01:12.727
+Ask something with an amount in it, and it still stays on your computer,
 
-00:00:41.072 --> 00:00:46.477
-then Google's Antigravity if you have it, then a model on your own computer.
+00:01:12.727 --> 00:01:14.196
+and the page says why.
 
-00:00:46.477 --> 00:00:50.104
-Only that last one ever sees your details unmasked,
-
-00:00:50.104 --> 00:00:52.735
-because they never leave the machine.
-
-00:00:53.040 --> 00:00:58.298
-Ask something with an amount in it, and the question stays on your computer.
-
-00:00:58.298 --> 00:01:01.757
-The model there answers it, and the page says why.
-
-00:01:01.757 --> 00:01:07.015
+00:01:14.196 --> 00:01:19.270
 Or ask Claude as well, with the amount masked, and see exactly what it gets.
 
-00:01:16.480 --> 00:01:17.925
+00:01:31.160 --> 00:01:32.605
 That's the tour.
 
-00:01:17.925 --> 00:01:22.530
+00:01:32.605 --> 00:01:37.210
 To begin, import your documents, as step one shows.

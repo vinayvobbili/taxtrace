@@ -103,7 +103,7 @@ LINES = {
     "taxtrace-01-import": ("Bring in your", "documents."),
     "taxtrace-02-entry-sheet": ("Every number,", "with its page."),
     "taxtrace-03-todo-and-moves": ("What's due,", "what saves."),
-    "taxtrace-04-ask-the-chat": ("Ask, and see", "what was sent."),
+    "taxtrace-04-ask-the-chat": ("Ask. Private", "by default."),
 }
 ART = {
     "taxtrace-demo": pictures.pdf_folder,
@@ -124,11 +124,13 @@ def video_length(video: Path) -> str:
     return clock(float(subprocess.run(probe, check=True, capture_output=True, text=True).stdout))
 
 
-def card(name: str, length: str) -> str:
-    """`name`'s thumbnail as one page."""
+def card(name: str, length: str | None) -> str:
+    """`name`'s thumbnail as one page. With no length it has neither the play button nor the length: YouTube draws
+    its own."""
     tuck_css, tuck_script = cards.tuck_drawing()
+    player = f'{PLAY_BUTTON}<span class="length">{length}</span>' if length else ""
     words = "".join(f"<b>{html.escape(line)}</b>" for line in LINES[name])
     return (f'<!doctype html><html data-theme="dark"><head><meta charset="utf-8"><style>{tuck_css}{CSS}</style></head><body>'
             f'<div class="brand">{cards.tuck("hello", 220)}<h1>tax<span>trace</span></h1></div>'
             f'<div class="band"><p>{words}</p><div class="art">{ART[name]()}</div></div>'
-            f'{PLAY_BUTTON}<span class="length">{length}</span><script>{tuck_script}</script></body></html>')
+            f'{player}<script>{tuck_script}</script></body></html>')

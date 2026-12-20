@@ -51,47 +51,62 @@ each tagged with the form it holds.
 00:01:02.795 --> 00:01:05.350
 None of them leaves your computer.
 
-00:01:08.400 --> 00:01:12.804
+00:01:08.720 --> 00:01:13.124
 Then the entry sheet: everything your tax software will ask,
 
-00:01:12.804 --> 00:01:14.346
+00:01:13.124 --> 00:01:14.666
 in the order it asks.
 
-00:01:14.346 --> 00:01:18.163
+00:01:14.666 --> 00:01:18.483
 Each value names the document and page it came from.
 
-00:01:18.163 --> 00:01:23.375
+00:01:18.483 --> 00:01:23.695
 Choose Estimates and missing, and only the rows that need you are left.
 
-00:01:24.800 --> 00:01:29.855
+00:01:25.160 --> 00:01:30.184
 For questions about tax rules and forms, click Tuck to open the chat.
 
-00:01:29.855 --> 00:01:33.811
-Before a question goes to an online model like Claude,
+00:01:30.184 --> 00:01:35.135
+A model on your own computer answers, so your question goes nowhere.
 
-00:01:33.811 --> 00:01:39.525
-names and towns become stars, and the page shows exactly what Claude was sent.
+00:01:39.440 --> 00:01:43.651
+If you want an online model too, turn it on in Settings.
 
-00:01:43.240 --> 00:01:46.895
-A question with an amount in it stays on your computer:
+00:01:43.651 --> 00:01:48.615
+The order is then Claude, Google's Antigravity, and your computer.
 
-00:01:46.895 --> 00:01:51.015
-a model running right there answers it, and the page says why.
+00:01:51.640 --> 00:01:56.559
+Now names and towns become stars before a question goes to Claude,
 
-00:01:53.760 --> 00:01:59.121
-And the Budget tab sets each spending line against what your bank and card
+00:01:56.559 --> 00:01:59.615
+and the page shows exactly what was sent.
 
-00:01:59.121 --> 00:02:00.715
-exports say was spent.
+00:02:08.760 --> 00:02:12.729
+A question with an amount in it still stays on your computer,
 
-00:02:00.715 --> 00:02:04.410
+00:02:12.729 --> 00:02:14.160
+and the page says why.
+
+00:02:17.000 --> 00:02:22.755
+The Budget tab sets each spending line against what your bank and card exports
+
+00:02:22.755 --> 00:02:23.787
+say was spent.
+
+00:02:23.787 --> 00:02:27.550
 Here it is with its demo data, a made-up household.
 
-00:02:08.040 --> 00:02:12.192
+00:02:29.600 --> 00:02:34.635
+And the Insights tab charts the returns you have filed: where the money went,
+
+00:02:34.635 --> 00:02:36.400
+and how each year compares.
+
+00:02:41.160 --> 00:02:45.312
 To get taxtrace, ask Claude Code to install it for you,
 
-00:02:12.192 --> 00:02:15.741
+00:02:45.312 --> 00:02:48.861
 or follow the install guide on its GitHub page.
 
-00:02:15.741 --> 00:02:19.365
+00:02:48.861 --> 00:02:52.485
 Next, a closer look at importing your documents.

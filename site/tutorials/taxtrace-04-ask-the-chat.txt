@@ -2,10 +2,12 @@ Tax rules raise questions, and an AI chat is good at answering them. But your do
 
 Meet taxtrace. Every number, traced to its page.
 
-Click Tuck in the corner to open the chat, and ask about a rule or a form. An online AI model called Claude answers. Above the answer is what Claude was sent: the town and the employer became stars.
+Click Tuck in the corner to open the chat, and ask about a rule or a form. A model on your own computer answers. Nothing you type leaves the machine.
 
-The Overview shows who answers, in order: Claude first, then Google's Antigravity if you have it, then a model on your own computer. Only that last one ever sees your details unmasked, because they never leave the machine.
+Who answers is set in Settings, and it starts as this computer only. You can turn on a cloud order: Claude first, then Google's Antigravity, then your computer. An online model is used only if you have set it up.
 
-Ask something with an amount in it, and the question stays on your computer. The model there answers it, and the page says why. Or ask Claude as well, with the amount masked, and see exactly what it gets.
+With that on, ask again, and an online AI model called Claude answers. Above the answer is what Claude was sent: the town and the employer became stars.
+
+Ask something with an amount in it, and it still stays on your computer, and the page says why. Or ask Claude as well, with the amount masked, and see exactly what it gets.
 
 That's the tour. To begin, import your documents, as step one shows.

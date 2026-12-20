@@ -3,6 +3,7 @@ preview site/og.jpg. Nothing reads ~/TaxData or calls a model; every name and fi
 Umbrella; Boulder, CO).
 
     python scripts/videos/posters.py [--site DIR] [--shots DIR] [--no-og]
+    python scripts/videos/posters.py --youtube scripts/videos/out/youtube   # no play button or length
 
 A video's poster is 1280x720, drawn by thumbs.py, with the length read from the mp4 beside it. og.jpg is 1200x630:
 a title and a play button on the left, and on the right the whole Entry sheet screen of the real `taxtrace ui` on the
@@ -73,7 +74,7 @@ def og_page(shot: Path) -> str:
     return (f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>'
             f'<div class="l"><span class="chip">Demo</span><h1>See tax<span class="g">trace</span> work</h1>'
             f'<div class="tag">Every number, traced to its page.</div>'
-            f'<div class="play"><i></i><span>Watch, 2 min</span></div></div>'
+            f'<div class="play"><i></i><span>Watch, 3 min</span></div></div>'
             f'<div class="win"><div class="frame"><div class="bar"><b></b><b></b><b></b></div>'
             f'<img src="{shot.as_uri()}" style="width:{img_w * scale:.0f}px;height:{img_h * scale:.0f}px"></div></div>')
 
@@ -119,6 +120,20 @@ def _jpeg(browser, html: str, work: Path, path: Path, size: tuple[int, int], sca
     return path
 
 
+def write_youtube(dest: Path) -> list[Path]:
+    """Every video's thumbnail for YouTube (1280x720, no play button or length: it draws its own) into `dest`."""
+    import tempfile
+
+    from playwright.sync_api import sync_playwright
+
+    with tempfile.TemporaryDirectory(prefix="taxtrace-poster-") as tmp, sync_playwright() as p:
+        browser = p.chromium.launch()
+        written = [_jpeg(browser, thumbs.card(Path(stem).name, None), Path(tmp), dest / f"{Path(stem).name}.jpg",
+                         thumbs.SIZE, 2 / 3) for stem in POSTERS]
+        browser.close()
+    return written
+
+
 def write_all(site: Path = ROOT / "site", shots: Path | None = None, og: bool = True) -> list[Path]:
     """Draw every video's poster into `site` (and, with `og`, the link preview)."""
     import tempfile
@@ -148,8 +163,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--site", type=Path, default=ROOT / "site")
     ap.add_argument("--shots", type=Path, help="also keep the plain screenshot here")
     ap.add_argument("--no-og", action="store_true", help="leave the link preview og.jpg alone")
+    ap.add_argument("--youtube", type=Path, metavar="DIR",
+                    help="only write the YouTube thumbnails (no play button or length) there")
     args = ap.parse_args(argv)
-    for path in write_all(args.site, args.shots, not args.no_og):
+    for path in write_youtube(args.youtube) if args.youtube else write_all(args.site, args.shots, not args.no_og):
         print(path)
 
 

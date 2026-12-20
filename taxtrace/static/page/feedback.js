@@ -13,8 +13,9 @@ function toast(text, { undo = null, tone = "", label = "Undo", ms = 8000 } = {})
   } }, label) : null;
   back?.insertAdjacentHTML("afterbegin", '<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
     + 'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>');
-  toastEl.replaceChildren(h("span", { class: "toast-text" }, text), back,
-    h("button", { class: "toast-x", type: "button", "aria-label": "Dismiss", title: "Dismiss" }, "×"));
+  const x = h("button", { class: "toast-x", type: "button", "aria-label": "Dismiss", title: "Dismiss" }, "×");
+  // with nothing to undo, `back` is null, which replaceChildren would write as the word "null"
+  toastEl.replaceChildren(...[h("span", { class: "toast-text" }, text), back, x].filter(Boolean));
   toastEl.lastChild.addEventListener("click", close);
   toastEl.dataset.tone = tone;
   close();  // again from the top, so a second toast plays its rise-in and sits above a dialog opened since

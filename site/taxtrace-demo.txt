@@ -10,10 +10,16 @@ One button files the rest. The Overview then lists your documents by folder, one
 
 Then the entry sheet: everything your tax software will ask, in the order it asks. Each value names the document and page it came from. Choose Estimates and missing, and only the rows that need you are left.
 
-For questions about tax rules and forms, click Tuck to open the chat. Before a question goes to an online model like Claude, names and towns become stars, and the page shows exactly what Claude was sent.
+For questions about tax rules and forms, click Tuck to open the chat. A model on your own computer answers, so your question goes nowhere.
 
-A question with an amount in it stays on your computer: a model running right there answers it, and the page says why.
+If you want an online model too, turn it on in Settings. The order is then Claude, Google's Antigravity, and your computer.
 
-And the Budget tab sets each spending line against what your bank and card exports say was spent. Here it is with its demo data, a made-up household.
+Now names and towns become stars before a question goes to Claude, and the page shows exactly what was sent.
+
+A question with an amount in it still stays on your computer, and the page says why.
+
+The Budget tab sets each spending line against what your bank and card exports say was spent. Here it is with its demo data, a made-up household.
+
+And the Insights tab charts the returns you have filed: where the money went, and how each year compares.
 
 To get taxtrace, ask Claude Code to install it for you, or follow the install guide on its GitHub page. Next, a closer look at importing your documents.

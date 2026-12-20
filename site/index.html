@@ -310,8 +310,8 @@ footer p { margin: 6px auto 0; max-width: 620px; }
 
   <section id="demo">
     <h2>See it work</h2>
-    <div class="video vid"><video controls preload="none" playsinline poster="taxtrace-demo.jpg" src="taxtrace-demo.mp4" aria-label="Video: taxtrace from a folder of documents to an entry sheet (2 min)"><track kind="captions" srclang="en" label="English" src="taxtrace-demo.vtt"></video></div>
-    <p class="lead center">From a folder of documents to an entry sheet, in about two minutes.</p>
+    <div class="video vid"><video controls preload="none" playsinline poster="taxtrace-demo.jpg" src="taxtrace-demo.mp4" aria-label="Video: taxtrace from a folder of documents to an entry sheet (3 min)"><track kind="captions" srclang="en" label="English" src="taxtrace-demo.vtt"></video></div>
+    <p class="lead center">From a folder of documents to an entry sheet, in about three minutes.</p>
     <p class="demo-note">Demo data: the people, employers and amounts shown are invented.</p>
     <details class="narration">
       <summary>Read the narration</summary>
@@ -321,9 +321,12 @@ footer p { margin: 6px auto 0; max-width: 620px; }
       <p>When new tax documents arrive, open the Import tab and choose the files. taxtrace shows what it makes of each one: the form, the tax year and whose it is. A passport, or a copy you already have, is skipped.</p>
       <p>One button files the rest. The Overview then lists your documents by folder, one for each tax year, each tagged with the form it holds. None of them leaves your computer.</p>
       <p>Then the entry sheet: everything your tax software will ask, in the order it asks. Each value names the document and page it came from. Choose Estimates and missing, and only the rows that need you are left.</p>
-      <p>For questions about tax rules and forms, click Tuck to open the chat. Before a question goes to an online model like Claude, names and towns become stars, and the page shows exactly what Claude was sent.</p>
-      <p>A question with an amount in it stays on your computer: a model running right there answers it, and the page says why.</p>
-      <p>And the Budget tab sets each spending line against what your bank and card exports say was spent. Here it is with its demo data, a made-up household.</p>
+      <p>For questions about tax rules and forms, click Tuck to open the chat. A model on your own computer answers, so your question goes nowhere.</p>
+      <p>If you want an online model too, turn it on in Settings. The order is then Claude, Google's Antigravity, and your computer.</p>
+      <p>Now names and towns become stars before a question goes to Claude, and the page shows exactly what was sent.</p>
+      <p>A question with an amount in it still stays on your computer, and the page says why.</p>
+      <p>The Budget tab sets each spending line against what your bank and card exports say was spent. Here it is with its demo data, a made-up household.</p>
+      <p>And the Insights tab charts the returns you have filed: where the money went, and how each year compares.</p>
       <p>To get taxtrace, ask Claude Code to install it for you, or follow the install guide on its GitHub page. Next, a closer look at importing your documents.</p>
     </details>
   </section>
@@ -349,7 +352,7 @@ footer p { margin: 6px auto 0; max-width: 620px; }
       </article>
       <article class="step" id="chat">
         <div class="copy"><span class="num">4</span><h3>Ask in the chat</h3>
-          <p>The chat answers questions about tax rules, forms and what a document is for. Under each answer from a cloud model, the page shows exactly what was sent: digits as <code>#</code>, names and towns as <code>*</code>. <code>taxtrace redact</code> masks a document the same way, to study a form without its values. The chat can't open a document or file anything.</p></div>
+          <p>The chat answers questions about tax rules, forms and what a document is for. A model on your own computer answers unless you turn on a cloud order in Settings. Under each answer from a cloud model, the page shows exactly what was sent: digits as <code>#</code>, names and towns as <code>*</code>. <code>taxtrace redact</code> masks a document the same way, to study a form without its values. The chat can't open a document or file anything.</p></div>
         <div class="vid"><video controls preload="none" playsinline poster="tutorials/taxtrace-04-ask-the-chat.jpg" src="tutorials/taxtrace-04-ask-the-chat.mp4" aria-label="Video: Ask the chat, and see what it was sent (1 min)"><track kind="captions" srclang="en" label="English" src="tutorials/taxtrace-04-ask-the-chat.vtt"></video></div>
       </article>
     </div>

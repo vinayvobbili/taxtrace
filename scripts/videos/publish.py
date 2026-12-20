@@ -1,6 +1,6 @@
 """Copy the rendered videos into site/: the mp4 (re-encoded small), its captions and narration, and its poster.
 
-    python scripts/videos/publish.py [--out DIR] [--captions-only]
+    python scripts/videos/publish.py [NAME ...] [--out DIR] [--captions-only]   # default: every rendered video
 
 For the tour: site/taxtrace-demo.{mp4,vtt,txt,jpg} and the link preview site/og.jpg (1200x630). For each
 tutorial: site/tutorials/NAME.{mp4,vtt,txt,jpg}. A poster is a designed thumbnail (posters.py: the whole screen
@@ -56,8 +56,12 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--captions-only", action="store_true", help="copy only the captions and narration")
+    ap.add_argument("names", nargs="*", help="only these videos (the others keep the files site/ has)")
     args = ap.parse_args(argv)
-    for name in names(args.out):
+    rendered = names(args.out)
+    if missing := [n for n in args.names if n not in rendered]:
+        sys.exit(f"not rendered in {args.out}: {', '.join(missing)}")
+    for name in args.names or rendered:
         where = args.out / name
         dest = site_files(name)
         for ext in ("vtt", "txt"):

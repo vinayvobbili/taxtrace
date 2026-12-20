@@ -141,7 +141,8 @@ def pretend_models() -> Iterator[None]:
                                    ("local", "the local model server", True, ""))]
     saved = dict(chat.RUNNERS), chat.status
     chat.RUNNERS.update(claude=reply, local=reply)
-    chat.status = lambda settings=None: ready
+    models = {m["backend"]: m for m in ready}  # only the models in the order the Settings tab holds, as the real one
+    chat.status = lambda settings=None: [models[b] for b in (settings or chat.Settings()).order if b in models]
     try:
         yield
     finally:

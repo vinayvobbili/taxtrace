@@ -60,6 +60,8 @@ def hide_fab(rec) -> None:
 def go(rec, view: str, *, quietly: bool = False) -> None:
     """Open a screen: ring and click its tab, or (before the clip begins) just go there."""
     hide_fab(rec)
+    if view == "entry":  # its sticky table headers count as sliced when the next section starts at the frame's edge
+        rec.page.add_style_tag(content="#view-entry th { position: static !important; }")
     if quietly:
         rec.page.evaluate("view => { location.hash = view === 'home' ? '' : view; }", view)
         rec.page.wait_for_timeout(300)
@@ -278,6 +280,21 @@ def budget(rec, d: Demo) -> None:
     rec.hold(1.2)
 
 
+# -- Insights ---------------------------------------------------------------------------------------------------------
+
+def insights(rec, d: Demo) -> None:
+    """The Insights tab: the filed years at its top, then the charts."""
+    rec.hold(0.4)
+    go(rec, "insights")
+    rec.page.wait_for_selector("#insights-cards .ix-card")
+    rec.point_at("#insights-strip")
+    rec.hold(0.8)
+    rec.scroll_to("#insights-cards .ix-card >> nth=0")
+    rec.hold(1.4)
+    rec.scroll_to("#insights-cards .ix-card >> nth=2")
+    rec.hold(1.4)
+
+
 # -- the chat ---------------------------------------------------------------------------------------------------------
 
 def wait_for_answer(rec) -> None:
@@ -305,22 +322,47 @@ def show_sent(rec) -> None:
     press(rec, "details.sent summary", after=1.4, hold=0.5)
 
 
+CLOUD_ORDER = "#set-row-chat-order button[data-v=cloud]"  # "Claude, then agy, then this Mac"
+
+
+def cloud_on(rec) -> None:
+    """Before a clip begins: turn the cloud order on in the Settings tab, and come back to the Overview. The default
+    answers on this computer only, so a scene that shows an online model has to turn one on first."""
+    go(rec, "settings", quietly=True)
+    button = rec.page.locator(CLOUD_ORDER)
+    button.click()
+    rec.page.wait_for_selector(f"{CLOUD_ORDER}.on")
+    go(rec, "home", quietly=True)
+    rec.page.evaluate("document.querySelector('.cd-fab').style.visibility = ''")
+    rec.page.wait_for_timeout(400)
+
+
+def chat_default(rec, d: Demo) -> None:
+    """As installed: ask about a form, and the model on this computer answers."""
+    open_chat(rec)
+    ask(rec, ASK_CLOUD)
+
+
+def chat_settings(rec, d: Demo) -> None:
+    """Where an online model is turned on: the Settings tab's order, this Mac only until it is pressed."""
+    go(rec, "settings")
+    rec.page.wait_for_selector(CLOUD_ORDER)
+    rec.scroll_to("#set-chat")
+    rec.point_at("#set-row-chat-order button[data-v=local]")
+    rec.hold(1.4)
+    press(rec, CLOUD_ORDER, after=0.8, hold=1.0)
+    rec.point_at("#set-row-privacy")
+    rec.hold(1.0)
+
+
 def chat_cloud(rec, d: Demo) -> None:
-    """Ask a question with nothing private in it: Claude answers, and the page shows what it was sent."""
+    """With the cloud order on, a question with nothing private in it: Claude answers, and the page shows what it
+    was sent."""
+    cloud_on(rec)
+    rec.begin()
     open_chat(rec)
     ask(rec, ASK_CLOUD)
     show_sent(rec)
-
-
-def chat_answered_by(rec, d: Demo) -> None:
-    """Who answers, in order, and which of them see masked text."""
-    hide_fab(rec)  # it would sit over the notes
-    rec.scroll_to("#models")
-    for n in range(3):
-        rec.point_at(f"#models li >> nth={n}")
-        rec.hold(0.9)
-    rec.point_at("#models .pill.mine")
-    rec.hold(1.0)
 
 
 def chat_local(rec, d: Demo) -> None:
@@ -338,6 +380,7 @@ def chat_local(rec, d: Demo) -> None:
 def chat_local_asked(rec, d: Demo) -> None:
     """The tour's version: the chat already open with the question typed (the scene before showed how), so the clip
     starts at Send and the answer lands while its line is said."""
+    cloud_on(rec)
     rec.page.click(".cd-fab")
     rec.page.fill(CHAT_INPUT, ASK_LOCAL)
     rec.page.wait_for_timeout(400)
@@ -351,6 +394,8 @@ def chat_local_asked(rec, d: Demo) -> None:
 
 def chat_masked_offer(rec, d: Demo) -> None:
     """The offer: ask Claude too, with the amount masked, and look at what it was sent."""
+    cloud_on(rec)
+    rec.begin()
     chat_local(rec, d)
     press(rec, ".offer button", after=0.4, hold=0.4)
     wait_for_answer(rec)
@@ -378,15 +423,20 @@ DEMO = Video(
         Scene("Then the entry sheet: everything your tax software will ask, in the order it asks. Each value names "
               "the document and page it came from. Choose Estimates and missing, and only the rows that need you "
               "are left.", entry_tour, name="entry"),
-        Scene("For questions about tax rules and forms, click Tuck to open the chat. Before a question goes to an "
-              "online model like Claude, names and towns become stars, and the page shows exactly what Claude was "
-              "sent.", chat_cloud, name="chat"),
-        Scene("A question with an amount in it stays on your computer: a model running right there answers it, and "
-              "the page says why.", chat_local_asked, name="chat-local"),
-        Scene("And the Budget tab sets each spending line against what your bank and card exports say was spent. "
-              "Here it is with its demo data, a made-up household.", budget, name="budget"),
+        Scene("For questions about tax rules and forms, click Tuck to open the chat. A model on your own computer "
+              "answers, so your question goes nowhere.", chat_default, name="chat"),
+        Scene("If you want an online model too, turn it on in Settings. The order is then Claude, Google's "
+              "Antigravity, and your computer.", chat_settings, name="settings"),
+        Scene("Now names and towns become stars before a question goes to Claude, and the page shows exactly what "
+              "was sent.", chat_cloud, name="masked"),
+        Scene("A question with an amount in it still stays on your computer, and the page says why.",
+              chat_local_asked, name="chat-local"),
+        Scene("The Budget tab sets each spending line against what your bank and card exports say was spent. Here it "
+              "is with its demo data, a made-up household.", budget, name="budget"),
+        Scene("And the Insights tab charts the returns you have filed: where the money went, and how each year "
+              "compares.", insights, name="insights"),
     ],
-    max_seconds=140.0,
+    max_seconds=180.0,
     closing=("Every number, traced to its page.", "Next: Import your documents", WAYS),
     closing_say=("To get taxtrace, ask Claude Code to install it for you, or follow the install guide on its GitHub "
                  "page. Next, a closer look at importing your documents."),
