@@ -31,7 +31,7 @@ def test_the_built_copy_is_accepted_and_is_the_skill_without_its_setup(tmp_path:
 
 @pytest.mark.parametrize("line", [
     "Run `taxtrace moves` first.", "See http://example.com/ for more.", "uvx taxtrace",
-    "claude mcp add taxtrace", "Install it first.",
+    "claude mcp add taxtrace", "Install it first.", "It uses a password from the Keychain.",
 ])
 def test_what_the_directory_refuses_is_found(tmp_path: Path, line: str):
     built = directory_plugin.build(tmp_path / "plugin")

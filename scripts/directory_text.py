@@ -4,7 +4,9 @@ The rule bans install steps, download and shell commands, package manager names,
 credentials files, and web addresses (bare domains and email addresses too) from every file. Addresses may stay in the
 top-level README, changelog and license and in the manifest's link fields, as long as no other text names those fields.
 It also flags hook names, agent files, command-line options, character codes, text that looks like an address in code,
-and links that aren't a plain [text](target). It matches words, so this does too.
+and links that aren't a plain [text](target). It matches words, so this does too. v0.4.3 was refused under it for
+"settings, credentials, hooks, or agents" in README.md and SKILL.md: the one such word the two shared, which the
+accepted copy of jobwatch's plugin doesn't have, was the Keychain, so a credentials store is checked for here.
 """
 
 import json
@@ -17,6 +19,7 @@ COMMANDS = {
     "a command-line option": r"(?<![\w-])--[a-z][\w-]*",
     "a variable": r"\$\{?[A-Za-z_]",
     "a settings or credentials file": r"~/|(?<![\w/])\.(?:env|mcp)\b|[\w-]+\.(?:json|ya?ml|toml|ini|cfg|conf)\b",
+    "a credentials store": r"(?i)\b(?:keychain|keyring|credential manager|password manager)s?\b",
     "a hook or agent file": r"\b(?:SessionStart|PreToolUse|PostToolUse|UserPromptSubmit|CLAUDE\.md|AGENTS\.md)\b",
     "a character code": r"&#?\w+;",
     "an address in code": r"\b(?:window|document)\.\w+",

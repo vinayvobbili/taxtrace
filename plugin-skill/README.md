@@ -41,11 +41,10 @@ receives it:
   you add it to the file of extra words to mask in your tax folder. A masked word or figure keeps its length, which
   shows roughly how big a figure is.
 
-The tools open no password-protected document and never ask your Keychain for a password. They don't change your
+The tools skip a locked document: they never open one, so they can't ask you to unlock it. They don't change your
 documents, to-do list or saved results. To read a scanned page, text recognition runs on your computer and may
 keep a searchable copy in your tax folder. The tools send nothing over the network, and nothing goes to the
-plugin's author or any analytics service. How long a conversation is kept depends on your Claude account's
-settings.
+plugin's author or any analytics service. How long a conversation is kept depends on your Claude account.
 
 ## Learn more
 

@@ -2,7 +2,8 @@
 
 The directory takes a local MCP server only from Verified organizations, and no file other than Markdown, text, JSON,
 YAML or an image. So its copy is the skill alone: skills/taxtrace/ (the one source of the skill text) with its
-"## Setup" section replaced by plugin-skill/tools.md, plugin-skill/README.md and plugin.json (the version taken from
+"## Setup" section replaced by plugin-skill/tools.md and the passages in directory_rewrites.py reworded,
+plugin-skill/README.md and plugin.json (the version taken from
 pyproject.toml), the license and the icon. It also refuses, in any file, a command that downloads and runs a package,
 a step that adds a server the plugin doesn't declare, and commands or web addresses (directory_text.py).
 scripts/directory-branch writes this copy to plugin/ on the `directory` branch.
@@ -20,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests load this file by its path
 
+from directory_rewrites import rewrite
 from directory_text import findings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +53,7 @@ def build(dest: Path, root: Path = ROOT) -> Path:
     body, replaced = SETUP.subn(lambda _: tools, skill.read_text(encoding="utf-8"))
     if replaced != 1:
         raise SystemExit("skills/taxtrace/SKILL.md needs one '## Setup' section, to be replaced by tools.md")
-    skill.write_text(body, encoding="utf-8")
+    skill.write_text(rewrite(body), encoding="utf-8")
     shutil.copy2(sources / "README.md", dest / "README.md")
     shutil.copy2(root / "LICENSE", dest / "LICENSE")
     shutil.copy2(root / ICON, dest / ".claude-plugin" / "icon.png")
