@@ -11,6 +11,7 @@ build/
 
 # Tax documents and anything derived from them never belong here.
 *.pdf
+!taxtrace/forms/f8843.pdf
 *.xlsx
 *.xls
 *.docx

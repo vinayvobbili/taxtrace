@@ -22,6 +22,7 @@
 
 /* include: page/budget.css */
 /* include: page/cash.css */
+/* include: page/f8843.css */
 
 /* include: page/tuck.css */
 /* include: page/tuck-tricks.css */
@@ -48,6 +49,7 @@
       <a id="tab-home" href="#" data-view="home"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Overview</a>
       <a id="tab-import" href="#import" data-view="import"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Import</a>
       <a id="tab-entry" href="#entry" data-view="entry"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Entry sheet</a>
+      <a id="tab-form8843" href="#form8843" data-view="form8843"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Form 8843</a>
       <a id="tab-budget" href="#budget" data-view="budget"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Budget</a>
       <a id="tab-insights" href="#insights" data-view="insights"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-5M11 20V9M16 20v-7"/><path d="M4 10c4-1 7-4 9-7l2 4 5-2"/></svg>Insights</a>
       <a id="tab-settings" href="#settings" data-view="settings"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
@@ -195,6 +197,13 @@
     </aside>
   </div>
   </div>
+  <div class="view" id="view-form8843" hidden>
+    <div class="pagehead tk-head">
+      <h1>Form 8843 <span class="g">for students</span></h1>
+      <p class="sub">Only for international students on a student visa. Answer a few questions and get the IRS's own Form 8843, filled in, to print, sign and mail yourself.</p>
+    </div>
+    <div id="f8843-root"></div>
+  </div>
 </main>
 
 <script src="/chatdock/chatdock.js"></script>
@@ -219,6 +228,7 @@ const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace
 // include: page/budget.js
 // include: page/budget-charts.js
 // include: page/cash.js
+// include: page/f8843.js
 
 // include: page/insights-kit.js
 // include: page/insights-sankey.js

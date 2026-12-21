@@ -32,6 +32,7 @@ from . import (
     chat,
     cli,
     entry,
+    f8843_web,
     importer,
     share,
     text,
@@ -344,6 +345,13 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
                     saved = ui_settings.save(body)
                     ui_settings.apply(settings, saved)
                     return self._json(HTTPStatus.OK, ui_settings.view(settings))
+                if url.path.startswith("/api/8843"):  # the Form 8843 helper: answers in, the reasoning or the PDF out
+                    if method == "GET" and url.path == "/api/8843/info":
+                        return self._json(HTTPStatus.OK, f8843_web.info())
+                    if method == "POST" and url.path == "/api/8843/check":
+                        return self._json(HTTPStatus.OK, f8843_web.check(body))
+                    if method == "POST" and url.path == "/api/8843/pdf":
+                        return self._send(HTTPStatus.OK, f8843_web.pdf(body), "application/pdf")
                 if method == "GET" and url.path == "/api/todo":
                     on = todo.today()
                     items = todo.load(on)

@@ -1,0 +1,42 @@
+/* Form 8843 for students (cyan) */
+#tab-form8843, #view-form8843 { --pc: #0891b2; --pg: linear-gradient(135deg, #06b6d4, #3b82f6); }
+.f8-only { margin: 0 0 14px; padding: 10px 16px; border-radius: 12px; border-left: 4px solid var(--pc); font-size: 14.5px;
+  background: color-mix(in srgb, var(--pc) 10%, transparent); }
+.f8-gate { margin-bottom: 16px; }
+.f8-intro { padding: 16px 20px; margin-bottom: 16px; }
+.f8-intro h3, .f8-card h3 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.f8-intro ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.f8-intro li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; line-height: 1.55; font-size: 14px; }
+.f8-ico { width: 30px; height: 30px; border-radius: 10px; display: inline-grid; place-items: center; font-size: 16px; flex: none;
+  background: color-mix(in srgb, var(--pc) 14%, transparent); }
+.f8-src { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+.f8-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.f8-form { display: grid; gap: 14px; }
+.f8-card { padding: 16px 20px; border-left: 4px solid var(--pc); }
+.f8-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.f8-field { display: grid; gap: 4px; font-size: 13px; font-weight: 650; align-content: start; }
+.f8-field.wide, .f8-check.wide, .f8-years, .f8-gaps, .f8-note { grid-column: 1 / -1; }
+.f8-field small { font-weight: 500; color: var(--muted); }
+.f8-field input, .f8-field select, .f8-year input { font: inherit; font-weight: 500; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel-solid); color: var(--text); min-width: 0; }
+.f8-field input:focus, .f8-field select:focus, .f8-year input:focus { outline: 2px solid var(--pc); outline-offset: 1px; }
+.f8-years { display: flex; gap: 12px; flex-wrap: wrap; }
+.f8-year { display: grid; grid-template-columns: auto 90px auto; gap: 8px; align-items: center; font-size: 13px; }
+.f8-gaps { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.chip { border: 1px solid var(--line); background: var(--chip); color: var(--text); border-radius: 999px; padding: 4px 12px; font: inherit; cursor: pointer; }
+.chip.on { background: var(--pg); color: #fff; border-color: transparent; }
+.f8-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.f8-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.f8-side { position: sticky; top: 76px; display: grid; gap: 12px; }
+.f8-result { padding: 16px 18px; border-top: 4px solid var(--line); }
+.f8-result.good { border-top-color: #16a34a; }
+.f8-result.warn { border-top-color: #d97706; }
+.f8-result h3 { margin: 0 0 8px; font-size: 15px; }
+.f8-result ul { margin: 6px 0; padding-left: 18px; font-variant-numeric: tabular-nums; }
+.f8-big { margin: 0; font-size: 14px; }
+.f8-big b { font-size: 28px; font-variant-numeric: tabular-nums; margin-right: 4px; background: var(--pg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.f8-verdict { font-weight: 650; margin: 8px 0 0; }
+.f8-warn, .f8-need { margin: 8px 0 0; font-size: 13px; color: #b45309; }
+.f8-need { color: var(--muted); }
+.f8-side .btn { width: 100%; justify-content: center; }
+@media (max-width: 1000px) { .f8-layout { grid-template-columns: 1fr; } .f8-side { position: static; } }
