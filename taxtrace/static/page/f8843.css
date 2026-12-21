@@ -38,5 +38,7 @@
 .f8-verdict { font-weight: 650; margin: 8px 0 0; }
 .f8-warn, .f8-need { margin: 8px 0 0; font-size: 13px; color: #b45309; }
 .f8-need { color: var(--muted); }
+.f8-intent { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.f8-attach { display: block; margin-top: 4px; color: #b45309; }
 .f8-side .btn { width: 100%; justify-content: center; }
 @media (max-width: 1000px) { .f8-layout { grid-template-columns: 1fr; } .f8-side { position: static; } }

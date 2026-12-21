@@ -115,7 +115,11 @@ async function f8843Check() {
       h("ul", {}, ...Object.entries(d.counted).sort().reverse().map(([y, n]) => h("li", {}, `${y}: ${n} counted`)),
         h("li", {}, h("b", {}, `Total ${d.total}`), " of the 183 the substantial presence test needs")),
       h("p", { class: "f8-verdict" }, d.resident ? "After the exclusion you would still count as a US tax resident this year." : "After the exclusion you are not a US tax resident for these days."),
-      ...d.notes.map(n => h("p", { class: "f8-warn" }, n)));
+      ...d.notes.map(n => h("p", { class: "f8-warn" }, n)),
+      d.over_five ? h("label", { class: "f8-check f8-intent" }, h("input", { type: "checkbox", id: "f8843-no_intent", checked: !!f8843A.no_intent,
+        onchange: e => { f8843A.no_intent = e.target.checked; f8843Changed(); } }),
+        h("span", {}, h("b", {}, "I don't intend to live in the US permanently. "), "Past 5 calendar years you can still leave your days out if you can show this. ",
+          h("b", { class: "f8-attach" }, "Attach a signed statement of the facts to the form (a closer connection to your home country, no step to become a permanent resident)."))) : null);
     $("f8843-pdf").disabled = false;
   } catch (e) {
     if (run !== f8843Run) return;

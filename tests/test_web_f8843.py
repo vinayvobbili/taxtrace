@@ -48,6 +48,15 @@ def test_the_reasoning_and_the_filing_dates(server):
     assert (info["year"], info["due_no_wages"]) == (2026, "June 15, 2027")
 
 
+def test_past_five_years_the_reply_says_so_and_the_no_intent_tick_changes_line_4b(server):
+    old = {**STUDENT, "first_exempt_year": 2021}
+    plain = json.loads(call(server, "/api/8843/check", old)[2])
+    ticked = json.loads(call(server, "/api/8843/check", {**old, "no_intent": True})[2])
+    assert (plain["over_five"], plain["excluded"]) == (True, 0)
+    assert (ticked["excluded"], any("attach a statement" in n for n in ticked["notes"])) == (300, True)
+    assert json.loads(call(server, "/api/8843/check", STUDENT)[2])["over_five"] is False
+
+
 def test_a_wrong_answer_is_a_400_that_doesnt_echo_it(server):
     status, _, data = call(server, "/api/8843/check", {**STUDENT, "visa": "SECRETVISA"})
     assert status == 400 and b"SECRETVISA" not in data
