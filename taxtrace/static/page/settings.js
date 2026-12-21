@@ -12,7 +12,7 @@ async function loadSettings() {
   if (!grid.childElementCount) grid.replaceChildren(...skelCards(4));
   try {
     const s = await api("/api/settings");
-    grid.replaceChildren(lookCard(), chatCard(s), budgetCard(), workspaceCard(s), rulesCard(), aboutCard(s));
+    grid.replaceChildren(lookCard(), chatCard(s), budgetCard(), workspaceCard(s), rulesCard(), welcomeCard(s), aboutCard(s));
     $("settings-where").textContent = "How the page looks, who answers the chat and what it is shown, and where everything is kept.";
   } catch (e) {
     grid.replaceChildren();

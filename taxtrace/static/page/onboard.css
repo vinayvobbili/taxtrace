@@ -1,0 +1,23 @@
+/* The welcome walk-through (onboard.js): a large dialog in the brand's teal-to-indigo. A card with Tuck at its side,
+   short lines, and a row of dots for the way through. */
+.bmodal.welcome, :root[data-width] .bmodal.welcome { width: min(860px, 92vw); max-height: 88vh; --gg: var(--grad); }
+.wl-body { gap: 0; padding: 8px 24px 12px; }
+.wl-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 26px; align-items: center; animation: rise .35s cubic-bezier(.2, .7, .2, 1) both; }
+.wl-art { position: relative; display: grid; justify-items: center; gap: 6px; padding: 16px 8px;
+  border-radius: 18px; background: linear-gradient(160deg, var(--accent-soft), color-mix(in srgb, var(--accent-2) 10%, transparent)); }
+.wl-orb { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 23px; background: var(--grad);
+  box-shadow: 0 8px 18px -8px var(--accent), var(--gloss-edge); }
+.wl-text { display: grid; gap: 12px; align-content: start; }
+.bmodal-body .wl-text p { font-size: 15.5px; line-height: 1.55; }
+.wl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-go { justify-self: start; }
+.wl-foot { display: flex; align-items: center; gap: 14px; padding: 12px 20px 18px; flex-wrap: wrap; }
+.wl-skip { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 4px; }
+.wl-skip:hover { color: var(--text); text-decoration: underline; }
+.wl-dots { display: flex; gap: 8px; margin: 0 auto; }
+.wl-dot { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: var(--line); transition: transform .2s, background .2s; }
+.wl-dot.seen { background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.wl-dot.on { background: var(--grad); transform: scale(1.35); }
+.wl-dot:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+.wl-nav { display: flex; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .wl-card { animation: none; } }

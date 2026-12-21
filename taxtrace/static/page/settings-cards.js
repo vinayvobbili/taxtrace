@@ -50,6 +50,15 @@ function workspaceCard(s) {
       setFact("These settings", h("code", { class: "path" }, s.settings_file))));
 }
 
+// The welcome walk-through, again: it resumes where it was left, or starts over once it was finished or skipped.
+function welcomeCard(s) {
+  const state = welcomeLoad(), resumes = !state.status && state.step > 0;
+  return setCard("welcome", "👋", "Welcome tour", "A short walk through what taxtrace does and how to start",
+    h("div", { class: "set-row" }, h("button", { class: "btn go", type: "button", onclick: () => openWelcome(s.workspace) },
+      resumes ? `Resume the tour (step ${state.step + 1} of ${WELCOME_STEPS.length})` : "Take the tour"),
+      h("p", { class: "set-help" }, "Seven short steps: what it does, who it is for, your tax folder, importing, reading what it found, the entry sheet and privacy.")));
+}
+
 function aboutCard(s) {
   return setCard("about", "✨", "About taxtrace", "Version and updates",
     setRow("about", "Version", h("div", { class: "set-ver" }, h("b", {}, `taxtrace ${s.version}`)),

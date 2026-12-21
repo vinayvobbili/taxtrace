@@ -26,6 +26,7 @@
 /* include: page/tuck.css */
 /* include: page/tuck-tricks.css */
 
+/* include: page/onboard.css */
 /* include: page/feedback.css */
 
 /* include: page/insights.css */
@@ -230,6 +231,9 @@ const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace
 
 // include: page/chat.js
 
+// include: page/onboard-steps.js
+// include: page/onboard.js
+
 // include: page/settings-info.js
 // include: page/settings-kit.js
 // include: page/settings-cards.js
@@ -237,6 +241,7 @@ const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace
 
 if (!VIEW_ONLY) { load(); loadTodo(); loadPlan(); }
 route();
+welcomeMaybe();
 </script>
 </body>
 </html>
