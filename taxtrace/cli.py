@@ -776,7 +776,7 @@ def cmd_1098t(args: argparse.Namespace) -> int:
     """Read every Form 1098-T (Tuition Statement) into <workspace>/forms: each box, the school and the year.
 
     The values go only to that folder. What's printed is masked: which boxes have amounts, whether boxes 7, 8 and 9
-    are checked, the checks that failed (a value not found on its page, scholarships above the payments) and the
+    are checked, the checks that failed (a value not found on its page) and the
     questions. taxtrace only reads and checks the form: education credits (Form 8863) generally need US resident
     status for tax purposes, and it never files.
     """

@@ -59,8 +59,8 @@ calendar year (printed beside "Form 1098-T") are read by their labels. The value
 checked, the checks and the questions. `get_form_checks` takes `form: "1098-T"`.
 
 - Box 1 or box 5 has to hold an amount, the year has to be printed, and boxes 7, 8 and 9 have to be on the page.
-- Scholarships (box 5) above the payments (box 1), and an adjustment (box 4) above the payments, fail a check: look
-  at the page. A box 5 with nothing in box 1 passes but is a question (a full scholarship).
+- Scholarships (box 5) above the payments (box 1), or a box 5 with nothing in box 1 (a full scholarship), pass but are
+  a question: the excess may be taxable income. A box 4 above box 1 can be right too, so it is only a question.
 - Questions: a prior-year adjustment (box 4 or 6), insurance reimbursements (box 10), box 7 checked, box 9 checked (a
   graduate student can claim only the Lifetime Learning credit) and box 8 unchecked (the American Opportunity credit
   needs at least half-time), and a corrected form.

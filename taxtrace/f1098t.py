@@ -196,18 +196,11 @@ def _checks(f: F1098T) -> None:
     f.check("box 1 or box 5 has an amount", "1" in f.amounts or "5" in f.amounts)
     f.check("the calendar year is printed", f.year is not None)
     f.check("boxes 7, 8 and 9 were found on the page", all(v is not None for v in f.flags.values()))
-    if f.amount("1") and f.amount("5"):
-        f.check("box 5's scholarships aren't more than box 1's payments", f.amount("5") <= f.amount("1"),
-                f"{f.amounts['5'].quote} against {f.amounts['1'].quote}")
-    if f.amount("4") and f.amount("1"):
-        f.check("box 4's adjustment isn't more than box 1's payments", f.amount("4") <= f.amount("1"),
-                f"{f.amounts['4'].quote} against {f.amounts['1'].quote}")
     if f.corrected:
         f.ask("a corrected 1098-T: it replaces the one the school sent first, so read only this one")
     if f.amount("5") > f.amount("1") > 0 or (f.amount("5") and not f.amount("1")):
-        f.ask("box 5: scholarships or grants are more than the payments in box 1 (or box 1 is blank): the excess "
-              "that paid for anything but tuition and required fees is income, and there is no credit on what "
-              "scholarships covered", f.amounts["5"].quote)
+        f.ask("box 5: scholarships exceed payments (or box 1 is blank): the excess may be taxable income, check with "
+              "the school's records; there is no credit on what scholarships covered", f.amounts["5"].quote)
     if f.amount("4"):
         f.ask("box 4: payments adjusted for a prior year: it may reduce a credit claimed then, or be income now",
               f.amounts["4"].quote)

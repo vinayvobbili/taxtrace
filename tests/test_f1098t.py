@@ -58,9 +58,9 @@ def test_a_graduate_students_flags_and_prior_year_adjustment_are_read_and_asked_
     assert [q.text.split(":")[0].split(" is ")[0] for q in f.questions] == ["box 4", "box 7", "box 9"]
 
 
-def test_scholarships_above_the_payments_fail_the_check_and_ask():
+def test_scholarships_above_the_payments_are_a_question_not_a_failure():
     f = read("undergraduate", lambda words: set_text(words, "4,000.00", "15,000.00"))
-    assert [c.what for c in f.failed] == ["box 5's scholarships aren't more than box 1's payments"]
+    assert f.failed == []
     assert any(q.text.startswith("box 5") for q in f.questions)
 
 

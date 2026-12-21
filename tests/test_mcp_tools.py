@@ -169,7 +169,7 @@ def test_1098t_checks_report_passes_and_questions_without_a_value(workspace_home
     out = call("get_form_checks", form="1098-T")
     assert out["forms_found"] == 2 and out["forms_failing"] == 0
     first, second = out["forms"]
-    assert (first["form"], first["year"], first["checks"], first["passed"]) == ("1098-T", 2026, 5, 5)
+    assert (first["form"], first["year"], first["checks"], first["passed"]) == ("1098-T", 2026, 3, 3)
     assert len(first["questions"]) == 3 and second["questions"] == []  # Globex's graduate student, then Initech's
     blob = json.dumps(out)
     for secret in ("12,000", "4,000", "9,500", "Initech", "Tolliver", "Quenby", "4410", "7654321", "0004471"):
