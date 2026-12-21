@@ -1,0 +1,65 @@
+"""`taxtrace residency`: which federal return fits a student on a visa (1040-NR, Form 8843 only, a regular 1040, or a
+professional), with the counting shown. The same check as the page's Residency tab; nothing is read or saved."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from . import residency
+
+
+def cmd_residency(args: argparse.Namespace) -> int:
+    """Applies the substantial presence test and the 5-year student rule (IRS Publication 519) to your answers and says
+    which return fits, line by line. General information, not a determination: it refuses dual-status years, treaty
+    choices, Form 8840 and resident elections."""
+    try:
+        days = [int(d) for d in args.days.split(",")]
+        if len(days) != 3:
+            raise ValueError
+    except ValueError:
+        print("--days takes three whole numbers: this year, last year, the year before (300,280,120)", file=sys.stderr)
+        return 2
+    a = residency.Answers(year=args.year, visa=args.visa, first_year=args.first_year, gap_years=args.away,
+                          days=dict(zip([args.year, args.year - 1, args.year - 2], days, strict=True)),
+                          changed_status=args.changed_status, days_not_exempt=args.not_exempt,
+                          away_jan1=args.away_jan1, left_for_good=args.left_for_good, green_card=args.green_card,
+                          us_income=not args.no_income)
+    try:
+        r = residency.decide(a)
+    except residency.Invalid as e:
+        print(f"taxtrace residency: {e}", file=sys.stderr)
+        return 2
+    print(r.headline)
+    print()
+    for s in r.steps:
+        print(f"  {s}")
+    for n in r.notes:
+        print(f"  ! {n}")
+    print("\nThis check never decides:")
+    for w in residency.WONT:
+        print(f"  - {w}")
+    print(f"\n{residency.DISCLAIMER}\n{residency.SOURCE}")
+    return 0
+
+
+def register(sub) -> None:
+    p = sub.add_parser("residency", help="students on a visa: which federal return fits (1040-NR, 8843, 1040), with "
+                                         "the day counting shown", description=cmd_residency.__doc__)
+    p.add_argument("--year", type=int, required=True, help="the tax year, such as 2026")
+    p.add_argument("--visa", choices=residency.VISAS, default=residency.STUDENT,
+                   help="student: F-1, J-1, M-1 or Q-1 (or F-2, J-2, M-2 with one); teacher: a J or Q teacher, "
+                        "trainee or researcher; other: any other visa (default: student)")
+    p.add_argument("--first-year", type=int, help="students: the first calendar year in the US on an F, J, M or Q visa")
+    p.add_argument("--away", type=int, action="append", default=[], metavar="YEAR",
+                   help="students: a year since then with no day in that status (repeatable)")
+    p.add_argument("--days", required=True, help="days in the US: this year, last year, the year before (300,280,120)")
+    p.add_argument("--changed-status", action="store_true", help="your visa status changed this year")
+    p.add_argument("--not-exempt", type=int, default=0, metavar="DAYS",
+                   help="days this year in the US not as a student (before the student visa, or after a change)")
+    p.add_argument("--away-jan1", action="store_true", help="you were outside the US on 1 January")
+    p.add_argument("--left-for-good", action="store_true", help="you left the US for good this year")
+    p.add_argument("--green-card", choices=residency.GREEN_CARDS, default=residency.GREEN_NO,
+                   help="no, all_year, or in_year (got or gave it up during the year)")
+    p.add_argument("--no-income", action="store_true", help="no US income (bank interest alone doesn't count)")
+    p.set_defaults(func=cmd_residency)

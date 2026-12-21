@@ -34,6 +34,7 @@ from . import (
     entry,
     f8843_web,
     importer,
+    residency,
     share,
     text,
     todo,
@@ -352,6 +353,8 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
                         return self._json(HTTPStatus.OK, f8843_web.check(body))
                     if method == "POST" and url.path == "/api/8843/pdf":
                         return self._send(HTTPStatus.OK, f8843_web.pdf(body), "application/pdf")
+                if method == "POST" and url.path == "/api/residency":  # answers in, the return that fits and why out
+                    return self._json(HTTPStatus.OK, residency.decide(residency.Answers.from_json(body)).to_json())
                 if method == "GET" and url.path == "/api/todo":
                     on = todo.today()
                     items = todo.load(on)

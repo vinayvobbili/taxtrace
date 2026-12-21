@@ -1,10 +1,11 @@
 // -- screens: the hash picks one (#import, #entry), anything else is the overview; #todo-<line> scrolls to that to-do card
-const VIEWS = ["home", "import", "entry", "form8843", "budget", "insights", "settings"];
+const VIEWS = ["home", "import", "entry", "residency", "form8843", "budget", "insights", "settings"];
 let entryLoaded = false, budgetLoaded = false;
 function route() {
   const shown = VIEW_ONLY || VIEWS;  // a view-only page: its tabs only, the first by default
   const hash = decodeURIComponent(location.hash.slice(1)), view = shown.includes(hash) ? hash : shown[0];
   if (view === "entry" && !entryLoaded) { entryLoaded = true; loadEntry(); }
+  if (view === "residency") loadResidency();
   if (view === "form8843") loadForm8843();
   if (view === "budget" && !budgetLoaded) { budgetLoaded = true; loadBudget(); }
   if (view === "settings") loadSettings();  // each visit: what the server says now

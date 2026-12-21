@@ -161,7 +161,7 @@ def build(a: Answers) -> Result:
                      "resident). The form says so.")
     if a.applied_green_card:
         notes.append("Line 13 is Yes: explain it on line 14.")
-    counted = counted_days(a, years, excluded)
+    counted = counted_days(a, years[:5], excluded)  # a year past the fifth was not exempt: its days count
     total = sum(counted.values(), Fraction(0))
     resident = counted[a.year] >= 31 and total >= 183
     visa = a.visa.strip().upper()

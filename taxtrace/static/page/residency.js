@@ -1,0 +1,114 @@
+// -- Residency check for students on a visa: a few answers in chips and boxes; the server applies the substantial
+// presence test and the 5-year student rule (residency.py) and says which federal return fits, line by line. The
+// answers (days and years only, nothing that names anyone) are kept in this browser.
+const RS_KEEP = "residency-answers";
+let rsA = null, rsTimer = 0, rsRun = 0;
+const RS_TONE = { "1040nr": "nr", "8843_only": "nr", none: "nr", "1040": "res", professional: "pro" };
+const RS_ICON = { "1040nr": "📄", "8843_only": "📨", none: "🌿", "1040": "🏠", professional: "🧭" };
+
+function rsYear() { const d = new Date(); return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; }  // from October, this year's return is next
+function rsDefaults() {
+  return { year: rsYear(), visa: "student", green_card: "no", days: {}, gap_years: [], us_income: true,
+    changed_status: false, away_jan1: false, left_for_good: false, days_not_exempt: "" };
+}
+function rsSave() { browserSet(RS_KEEP, JSON.stringify(rsA)); }
+function rsSet(k, v, redraw = true) { rsA[k] = v; rsSave(); if (redraw) rsDraw(); rsChanged(); }
+
+function rsChips(key, options) {
+  return h("div", { class: "rs-chips", role: "group" }, ...options.map(([v, text]) => {
+    const on = rsA[key] === v;
+    return h("button", { type: "button", class: "chip" + (on ? " on" : ""), "aria-pressed": on, onclick: () => rsSet(key, v) }, text);
+  }));
+}
+function rsYesNo(key, question, hint) {
+  return h("div", { class: "rs-q" }, h("span", {}, question), rsChips(key, [[true, "Yes"], [false, "No"]]), hint ? h("small", {}, hint) : null);
+}
+function rsNumber(id, value, onInput, label) {
+  const el = h("input", { type: "number", id, min: 0, max: 366, inputmode: "numeric", placeholder: "0", value: value ?? "", "aria-label": label });
+  el.addEventListener("input", () => onInput(el.value));
+  return el;
+}
+function rsCard(icon, title, ...kids) {
+  return h("section", { class: "card rs-card" }, h("h3", {}, h("span", { class: "rs-ico" }, icon), title), ...kids);
+}
+function rsDays() {
+  const y = Number(rsA.year);
+  return h("div", { class: "rs-years" }, ...[y, y - 1, y - 2].map(yr => h("label", { class: "rs-year" }, h("b", {}, yr),
+    rsNumber("rs-days-" + yr, rsA.days[yr], v => { rsA.days[yr] = v; rsSave(); rsChanged(); }, `Days in the US in ${yr}`), h("small", {}, "days"))));
+}
+function rsStudentYears() {
+  const y = Number(rsA.year), first = Number(rsA.first_year) || "";
+  const sel = h("select", { id: "rs-first-year" }, h("option", { value: "" }, "Pick a year"),
+    ...Array.from({ length: 12 }, (_, k) => y - k).map(v => h("option", { value: v, selected: v === first }, v)));
+  sel.addEventListener("change", () => { rsA.gap_years = []; rsSet("first_year", sel.value); });
+  const gaps = [];
+  for (let g = first + 1; first && g < y; g++) gaps.push(g);
+  return rsCard("🎓", "Years on a student visa",
+    h("label", { class: "rs-field" }, h("span", {}, "First calendar year you were in the US on an F, J, M or Q visa"), sel,
+      h("small", {}, "Any part of a year counts as a whole year: arriving in August makes that year your first.")),
+    gaps.length ? h("div", { class: "rs-q" }, h("span", {}, "Years since then with no day at all in the US on one of these visas:"),
+      h("div", { class: "rs-chips" }, ...gaps.map(g => {
+        const on = rsA.gap_years.includes(g);
+        return h("button", { type: "button", class: "chip" + (on ? " on" : ""), "aria-pressed": on, onclick: () => {
+          const s = new Set(rsA.gap_years); s.has(g) ? s.delete(g) : s.add(g); rsA.gap_years = [...s].sort(); rsSave(); rsDraw(); rsChanged();
+        } }, g);
+      })), h("small", {}, "Usually none.")) : null);
+}
+function rsDraw() {
+  const root = $("residency-root"), y = Number(rsA.year);
+  const yearSel = h("select", { id: "rs-year" }, ...[0, 1, 2, 3].map(k => rsYear() + 1 - k).map(v => h("option", { value: v, selected: v === y }, v)));
+  yearSel.addEventListener("change", () => { rsA.days = {}; rsSet("year", Number(yearSel.value)); });
+  const form = h("div", { class: "rs-form" },
+    rsCard("📅", "The tax year", h("label", { class: "rs-field" }, h("span", {}, "The year you're filing for"), yearSel)),
+    rsCard("🪪", "Green card", rsChips("green_card", [["no", "No green card"], ["all_year", "Held one all year"], ["in_year", "Got it or gave it up this year"]])),
+    rsA.green_card === "no" ? rsCard("🛂", "Your visa", rsChips("visa", [["student", "Student: F-1, J-1, M-1 or Q-1 (or F-2, J-2, M-2 with one)"],
+      ["teacher", "J or Q teacher, trainee or researcher"], ["other", "Another visa (H-1B, B-2 and so on)"]])) : null,
+    rsA.green_card === "no" && rsA.visa === "student" ? rsStudentYears() : null,
+    rsA.green_card === "no" && rsA.visa !== "teacher" ? rsCard("🗓️", "Days in the United States",
+      h("p", { class: "rs-note" }, "Count every day you were here at any time of the day. Your I-94 travel history at i94.cbp.dhs.gov lists your entries and exits."),
+      rsDays(), rsA.visa === "student" ? h("label", { class: "rs-field" }, h("span", {}, `Days of ${y} in the US not as a student`),
+        rsNumber("rs-not-exempt", rsA.days_not_exempt, v => { rsA.days_not_exempt = v; rsSave(); rsChanged(); }, "Days not as a student"),
+        h("small", {}, "Before your student visa began (a visit on a B-2, say), or after a change to another visa. Usually 0.")) : null) : null,
+    rsA.green_card === "no" && rsA.visa !== "teacher" ? rsCard("✈️", `During ${y}`,
+      rsYesNo("changed_status", "Did your visa status change (F-1 to H-1B, say)?"),
+      rsYesNo("away_jan1", "Were you outside the US on January 1, arriving or coming back later?", "A winter trip home that ran past New Year counts."),
+      rsYesNo("left_for_good", "Did you leave the US for good?"),
+      rsYesNo("us_income", "Did you have US income?", "Wages, a taxable scholarship or stipend, or anything on a Form 1042-S. Bank interest alone doesn't count.")) : null);
+  root.replaceChildren(h("div", { class: "rs-layout" }, form,
+    h("aside", { class: "rs-side" }, h("div", { class: "card rs-result", id: "rs-result", "aria-live": "polite" }, h("p", { class: "rs-note" }, "Answer the questions to see which return fits.")))));
+}
+function rsBody() {
+  const days = {}, y = Number(rsA.year);
+  for (const yr of [y, y - 1, y - 2]) if (rsA.days[yr] !== "" && rsA.days[yr] != null) days[yr] = rsA.days[yr];
+  return { ...rsA, days };
+}
+function rsChanged() { clearTimeout(rsTimer); rsTimer = setTimeout(rsCheck, 250); }
+function rsShow(d) {
+  const tone = RS_TONE[d.outcome] || "pro", out = $("rs-result");
+  const to8843 = ["1040nr", "8843_only"].includes(d.outcome) || (d.outcome === "1040" && rsA.visa === "student");
+  out.className = `card rs-result ${tone}`;
+  out.replaceChildren(
+    h("div", { class: "rs-verdict" }, h("span", { class: "rs-badge" }, RS_ICON[d.outcome] || "🧭"), h("b", {}, d.headline)),
+    h("h4", {}, "How it was counted"), h("ol", { class: "rs-steps" }, d.steps.map(s => h("li", {}, s))),
+    d.notes.length ? h("ul", { class: "rs-flags" }, d.notes.map(n => h("li", {}, n))) : null,
+    to8843 ? h("a", { class: "btn go rs-go", href: "#form8843" }, "Fill in Form 8843 →") : null,
+    h("details", { class: "rs-wont" }, h("summary", {}, "What this check never decides"), h("ul", {}, d.wont.map(w => h("li", {}, w)))),
+    h("p", { class: "rs-disclaimer" }, d.disclaimer, " ", h("a", { href: d.source, target: "_blank", rel: "noopener" }, "IRS Publication 519")));
+}
+async function rsCheck() {
+  const run = ++rsRun, out = $("rs-result");
+  if (!out) return;
+  try {
+    const d = await api("/api/residency", rsBody());
+    if (run === rsRun) rsShow(d);
+  } catch (e) {
+    if (run !== rsRun) return;
+    out.className = "card rs-result";
+    out.replaceChildren(h("p", { class: "rs-need" }, h("b", {}, "Still needed: "), e.message));
+  }
+}
+function loadResidency() {
+  if (rsA) return;
+  try { rsA = { ...rsDefaults(), ...JSON.parse(browserGet(RS_KEEP, "{}")) }; } catch { rsA = rsDefaults(); }
+  rsDraw(); rsChanged();
+}

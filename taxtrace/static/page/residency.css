@@ -1,0 +1,35 @@
+/* Residency check for students on a visa (violet); its chips are Form 8843's .chip */
+#tab-residency, #view-residency { --pc: #7c3aed; --pg: linear-gradient(135deg, #8b5cf6, #06b6d4); }
+.rs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+.rs-form { display: grid; gap: 14px; }
+.rs-card { padding: 16px 20px; border-left: 4px solid var(--pc); display: grid; gap: 12px; animation: rise .45s cubic-bezier(.2, .7, .2, 1) both; }
+.rs-card h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.rs-ico { width: 30px; height: 30px; border-radius: 10px; display: inline-grid; place-items: center; font-size: 16px; flex: none;
+  background: color-mix(in srgb, var(--pc) 14%, transparent); }
+.rs-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.rs-q, .rs-field { display: grid; gap: 6px; font-size: 13.5px; font-weight: 650; }
+.rs-q small, .rs-field small { font-weight: 500; color: var(--muted); }
+.rs-field select, .rs-field input, .rs-year input { font: inherit; font-weight: 500; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel-solid); color: var(--text); max-width: 220px; }
+.rs-field :focus, .rs-year input:focus { outline: 2px solid var(--pc); outline-offset: 1px; }
+.rs-years { display: flex; gap: 14px; flex-wrap: wrap; }
+.rs-year { display: grid; grid-template-columns: auto 90px auto; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.rs-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.rs-side { position: sticky; top: 76px; }
+.rs-result { padding: 16px 18px; border-top: 4px solid var(--line); display: grid; gap: 10px; max-height: calc(100vh - 100px); overflow: auto; overscroll-behavior: contain; }
+.rs-result.nr { border-top-color: #0891b2; }
+.rs-result.res { border-top-color: #7c3aed; }
+.rs-result.pro { border-top-color: #d97706; }
+.rs-verdict { display: flex; gap: 12px; align-items: center; font-size: 15.5px; line-height: 1.4; }
+.rs-badge { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; flex: none; background: var(--pg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 18px -10px var(--pc); }
+.rs-result h4 { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.rs-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.rs-flags { margin: 0; padding: 10px 12px 10px 28px; border-radius: 10px; font-size: 13px; line-height: 1.5; display: grid; gap: 6px;
+  background: color-mix(in srgb, #d97706 10%, transparent); }
+.rs-go { justify-content: center; text-decoration: none; }
+.rs-wont summary { cursor: pointer; font-size: 13px; font-weight: 650; }
+.rs-wont ul { margin: 6px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.5; }
+.rs-disclaimer { margin: 0; font-size: 12px; color: var(--muted); }
+.rs-need { margin: 0; font-size: 13.5px; }
+@media (max-width: 1100px) { .rs-layout { grid-template-columns: 1fr; } .rs-side { position: static; } .rs-result { max-height: none; } }

@@ -3127,6 +3127,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--privacy", choices=PRIVACY_CHOICES, default="masked", help="as for `ui`")
     p.set_defaults(func=cmd_models)
     f8843_cli.register(sub)
+    from . import residency_cli  # its own module, like 8843's
+
+    residency_cli.register(sub)
     p = sub.add_parser("mcp", help="run the MCP server (the same as `taxtrace-mcp`): masked workspace views for "
                                    "Claude or another assistant", description=cmd_mcp.__doc__)
     p.set_defaults(func=cmd_mcp)

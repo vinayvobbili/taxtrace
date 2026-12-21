@@ -62,6 +62,11 @@ def test_past_five_calendar_years_excludes_nothing_unless_no_intent_is_shown():
     assert r.excluded == 300 and any("attach a statement" in n for n in r.notes)
 
 
+def test_a_prior_year_past_the_fifth_counts_its_days():
+    r = f8843.build(answers(first_exempt_year=2020, days_present={"2026": 300, "2025": 300, "2024": 300}))
+    assert r.counted == {2026: 300, 2025: 100, 2024: 0}  # 2025 was student year 6, 2024 year 5
+
+
 def test_a_year_away_is_not_one_of_the_five():
     assert f8843.exempt_years(answers(first_exempt_year=2021, gap_years=[2023])) == [2021, 2022, 2024, 2025, 2026]
     assert not f8843.build(answers(first_exempt_year=2021, gap_years=[2023])).over_five
