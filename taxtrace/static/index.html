@@ -24,6 +24,7 @@
 /* include: page/cash.css */
 /* include: page/f8843.css */
 /* include: page/residency.css */
+/* include: page/handoff.css */
 
 /* include: page/tuck.css */
 /* include: page/tuck-tricks.css */
@@ -112,6 +113,12 @@
     <div class="sections" id="entry-sections"></div>
     <div class="entry-extra" id="entry-extra"></div>
     <p class="how imp-note" id="entry-how"></p>
+    <section class="handoff">
+      <button type="button" id="handoff-toggle" aria-expanded="false" aria-controls="handoff-body">
+        <span>🎓</span><span><b>Nonresident hand-off sheet</b><br><span class="sub">F-1 or J-1 student? See where each amount goes on Form 1040-NR, to take into Sprintax, GLACIER, a campus VITA site or TaxAct.</span></span>
+      </button>
+      <div id="handoff-body" hidden></div>
+    </section>
   </div>
 
   <div class="view" id="view-budget" hidden>
@@ -234,6 +241,7 @@ const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace
 // include: page/import.js
 
 // include: page/entry.js
+// include: page/handoff.js
 // include: page/budget.js
 // include: page/budget-charts.js
 // include: page/cash.js

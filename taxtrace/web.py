@@ -369,6 +369,13 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
                     if asked and not re.fullmatch(r"20\d\d", asked):
                         raise ValueError("the tax year is four digits, such as 2026")
                     return self._json(HTTPStatus.OK, entry_screen(int(asked) if asked else None))
+                if method == "GET" and url.path == "/api/handoff":  # values for this page only, never a model
+                    from . import nonres_web
+
+                    asked = (parse_qs(url.query).get("year") or [""])[0]
+                    if asked and not re.fullmatch(r"20\d\d", asked):
+                        raise ValueError("the tax year is four digits, such as 2026")
+                    return self._json(HTTPStatus.OK, nonres_web.screen(int(asked) if asked else None))
                 if method == "GET" and url.path == "/api/cash":
                     return self._json(HTTPStatus.OK, cash_screen((parse_qs(url.query).get("demo") or [""])[0] == "1"))
                 if method == "GET" and url.path == "/api/budget/sheet":

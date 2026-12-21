@@ -57,6 +57,8 @@ taxtrace prior                                  # carryforwards from last year's
 taxtrace k1 2026                                # every K-1 in the 2026 folder
 taxtrace w2 "2026 W-2 Initech.pdf"              # a W-2, every box
 taxtrace entry --year 2026                      # the entry sheet, plus what is still to come
+taxtrace 1042s                                  # read a nonresident student's Forms 1042-S
+taxtrace handoff 2026                           # where a nonresident's W-2, 1042-S and 1099-INT amounts go on the 1040-NR
 taxtrace agi --year 2026                        # adjusted gross income, against the filed return if any
 taxtrace ui                                     # the workspace and a chat in the browser
 taxtrace budget status                          # the household budget against what was spent (Budget tab too)

@@ -31,7 +31,8 @@ server = MCPServer(
         "money and tax to-dos by due date (the dates are real, the wording masked); get_moves lists the year's "
         "tax-saving moves in rank order with their deadlines (amounts and savings masked); "
         "get_jobchange compares the year with a change of job against the year without one, and get_sales "
-        "summarizes the year's stock sales and wash-sale windows (dates real, amounts masked). "
+        "summarizes the year's stock sales and wash-sale windows (dates real, amounts masked); get_handoff maps a "
+        "nonresident student's W-2, 1042-S and 1099-INT to Form 1040-NR lines, with the mistakes to watch for. "
         "taxtrace never files anything and these tools change nothing."
     ),
     version=__version__,
@@ -169,6 +170,23 @@ def get_sales(
     returned unmasked; if no sales are saved for the year the result says so, and the person runs `taxtrace sales`
     to create or refresh them. For the year's ranked actions use get_moves."""
     return _call(review.sales_list, year)
+
+
+@server.tool(annotations=READ)
+def get_handoff(
+    year: Annotated[int | None, Field(ge=2000, le=2100, description=(
+        "The tax year (default: the latest year with a W-2 or 1042-S read)."))] = None,
+) -> dict:
+    """Use for a nonresident student (F-1 or J-1) who files with Sprintax, GLACIER Tax Prep, a campus VITA site or
+    TaxAct. Returns the hand-off sheet from the W-2s, 1042-Ss and 1099-INTs taxtrace has read: each item's Form 1040-NR
+    line or Schedule OI entry, the form and box it came from and its document and page (values and names masked, never
+    an amount), the treaty articles to check as pointers only, and the mistakes to watch for (a 1040 instead of a
+    1040-NR, education credits, Social Security tax withheld, bank interest, a missing Form 8843, a state return).
+    Read-only: taxtrace works out no tax, picks no treaty benefit and files nothing. For the entry sheet's other
+    sections use get_status and get_form_checks."""
+    from . import nonres_web
+
+    return _call(nonres_web.masked_view, year)
 
 
 def main() -> None:

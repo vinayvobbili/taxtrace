@@ -1,0 +1,255 @@
+"""The nonresident hand-off sheet: where each amount on a student's W-2, 1042-S and 1099-INT goes on Form 1040-NR.
+
+taxtrace computes no 1040-NR and files nothing. The sheet is for the free tool the student files with (Sprintax or
+GLACIER Tax Prep through the school, a campus VITA site, TaxAct): each value read off a document, with the line or
+schedule it belongs to, the document and page it came from, the treaty articles that might apply (a pointer only: the
+student decides, never taxtrace), and the mistakes this kind of return most often has.
+
+Lines are as on the IRS's 2026 Form 1040-NR, its Schedule OI and the 2025 instructions (the 2026 ones aren't out):
+W-2 box 1 is line 1a and box 2 line 25a; treaty-exempt income is line 1k with Schedule OI item L; a 1042-S for
+a scholarship (box 1 income code 16) is Schedule 1 (Form 1040) line 8r, carried to line 8; its box 10 withholding is
+line 25g. A nonresident leaves off bank interest (section 871(i)) and can't claim education credits.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from . import workspace
+
+INCOME, TAX, TREATY, LEAVE_OFF = "income", "withheld", "treaty", "leave off"
+GROUPS = {INCOME: "Income", TAX: "Tax already withheld", TREATY: "Schedule OI, item L (treaty income)",
+          LEAVE_OFF: "Not on the 1040-NR"}
+IRS = "https://www.irs.gov"
+FORM = f"{IRS}/form1040NR"
+INSTRUCTIONS = f"{IRS}/instructions/i1040nr"
+TREATY_TABLE = f"{IRS}/pub/irs-lbi/tax-treaty-table-2.pdf"
+FICA = f"{IRS}/individuals/international-taxpayers/foreign-student-liability-for-social-security-and-medicare-taxes"
+SPRINTAX_CONSENT = "https://www.sprintax.com/information-disclosure"
+
+# the IRS's country codes (box 13b) of the two countries with a pointer here, and the articles to check
+COUNTRIES = {
+    "IN": ("India", ["Article 21(2): students and business apprentices from India may take the standard deduction "
+                     "(1040-NR line 12a); read who qualifies in the instructions before using it"]),
+    "CH": ("China", ["Article 20(c): up to 5,000 a year of pay while training or gaining experience",
+                     "Article 20(b): scholarship or fellowship grants"]),
+}
+OTHER_COUNTRY = f"No pointer here for this country: find it in the IRS's treaty table ({TREATY_TABLE})."
+WHERE_TO_FILE = [
+    ("Sprintax or GLACIER Tax Prep", "Many schools pay for one of them: ask your international student office. Both "
+     "prepare the 1040-NR and Form 8843; Sprintax e-files the federal return."),
+    ("A campus VITA site", "Free, with volunteers trained for foreign students; many e-file the 1040-NR with "
+                           "Form 8843."),
+    ("TaxAct", "A paid do-it-yourself 1040-NR that e-files with Form 8843."),
+]
+SPRINTAX_NOTE = ("Sprintax's optional consent lets it share your Social Security number and tax data with staff and "
+                 "affiliates who may be outside the United States. You aren't required to give it; Sprintax says it "
+                 "may then change or decline its service, so read the screen and decide.")
+STATE_GENERIC = ("Wages earned in a state are usually taxed by it, nonresident or not, so a state return is probable. "
+                 "taxtrace only flags it; check the state's own rules and forms.")
+WONT = ["Work out your 1040-NR or any tax", "Fill or e-file any return", "Choose a treaty benefit for you",
+        "Handle a dual-status year (you arrived or became a resident partway through): see your school's tax office or "
+        "a professional", "Prepare or compute a state return", "File a refund claim for Social Security or Medicare "
+        "tax withheld by mistake (Form 843 with Form 8316): it names the amount and links the IRS page"]
+
+
+@dataclass
+class Line:
+    group: str
+    where: str  # the 1040-NR line or schedule, as the form names it
+    what: str
+    value: str = ""
+    doc: str = ""  # the document's file name
+    page: int = 0
+    source: str = ""  # the form and box it was read from
+    note: str = ""
+
+
+@dataclass
+class Flag:
+    kind: str  # "wrong form", "credit", "FICA", "interest", "8843", "state", "treaty"
+    title: str
+    text: str
+    url: str = ""
+
+
+@dataclass
+class Sheet:
+    year: int
+    lines: list[Line] = field(default_factory=list)
+    treaty: list[str] = field(default_factory=list)  # pointers, one per article
+    flags: list[Flag] = field(default_factory=list)
+    documents: dict[str, int] = field(default_factory=dict)  # a form's kind and how many were read
+
+    def to_json(self) -> dict:
+        return {**asdict(self), "groups": GROUPS, "where_to_file": WHERE_TO_FILE, "sprintax_note": SPRINTAX_NOTE,
+                "wont": WONT, "links": {"form": FORM, "instructions": INSTRUCTIONS}}
+
+
+def load_all(home: Path) -> list[dict]:
+    """The saved readings of the forms the sheet uses, copies left out."""
+    folder = home / workspace.FORMS
+    rows = [row for p in sorted(folder.glob("*.json")) for rows in [json.loads(p.read_text())]
+            for row in (rows if isinstance(rows, list) else [rows])] if folder.exists() else []
+    return [r for r in rows if r.get("copy_of") is None and r.get("form") in ("W-2", "1042-S", "1099-INT", "1098-T")]
+
+
+def load(home: Path, year: int) -> list[dict]:
+    return [r for r in load_all(home) if r.get("year") == year]
+
+
+def _amount(row: dict, box: str) -> Decimal:
+    try:
+        return Decimal(str(row.get("amounts", {}).get(box, {}).get("amount") or 0))
+    except InvalidOperation:
+        return Decimal(0)
+
+
+def _text(value: Decimal) -> str:
+    return f"{value:,.2f}"
+
+
+def _add(sheet: Sheet, row: dict, box: str, group: str, where: str, what: str, note: str = "", form: str = "") -> None:
+    value = row.get("amounts", {}).get(box)
+    if value is None or value.get("amount") is None:
+        return
+    sheet.lines.append(Line(group, where, what, _text(_amount(row, box)), row.get("file", ""),
+                            value.get("page") or row.get("page", 0), f"{form or row['form']} box {box}", note))
+
+
+def _w2(sheet: Sheet, row: dict) -> None:
+    _add(sheet, row, "1", INCOME, "Form 1040-NR, line 1a", "Wages (W-2 box 1)",
+         "If a treaty exempts part of your pay, line 1a gets only the rest: the exempt part is line 1k.")
+    _add(sheet, row, "2", TAX, "Form 1040-NR, line 25a", "Federal income tax withheld (W-2 box 2)")
+    for box, name in (("4", "Social Security tax"), ("6", "Medicare tax")):
+        if _amount(row, box):
+            _add(sheet, row, box, LEAVE_OFF, "Not on the 1040-NR", f"{name} withheld (W-2 box {box})",
+                 "A nonresident student usually owes none: ask your employer to refund it, then Form 843 with "
+                 "Form 8316.")
+            if not any(f.kind == "FICA" for f in sheet.flags):
+                sheet.flags.append(Flag("FICA", "Social Security or Medicare tax was withheld",
+                                        "F-1 and J-1 students are usually exempt from both while nonresident. Ask your "
+                                        "employer for the refund first; if it refuses, the IRS claim is Form 843 with "
+                                        "Form 8316, sent apart from the 1040-NR. taxtrace doesn't fill them.", FICA))
+    if _amount(row, "17"):
+        _add(sheet, row, "17", LEAVE_OFF, "The state return, not the 1040-NR", "State income tax withheld (W-2 box 17)")
+    if row.get("state") or _amount(row, "17"):
+        _state(sheet, row.get("state", ""))
+
+
+def _state(sheet: Sheet, state: str) -> None:
+    if any(f.kind == "state" for f in sheet.flags):
+        return
+    text = STATE_GENERIC
+    if state == "NC":
+        text = ("North Carolina taxes a nonresident alien's NC wages: the return is Form D-400 with Schedule PN "
+                "(part-year resident and nonresident), and the state gives no standard deduction to a nonresident "
+                "alien. How it treats pay a treaty exempts federally isn't settled in the state's own text. "
+                "taxtrace flags this and computes nothing.")
+    sheet.flags.append(Flag("state", "A state return is probable", text,
+                            "https://www.ncdor.gov/taxes-forms/individual-income-tax/individual-income-filing-requirements"
+                            if state == "NC" else ""))
+
+
+def _1042s(sheet: Sheet, row: dict) -> None:
+    code = (row.get("codes", {}).get("1") or {}).get("quote", "")
+    country = (row.get("codes", {}).get("13b") or {}).get("quote", "")
+    if code == "16":
+        _add(sheet, row, "2", INCOME, "Schedule 1 (Form 1040), line 8r, carried to Form 1040-NR line 8",
+             "Scholarship or fellowship (1042-S box 2, income code 16)",
+             "Only what paid for more than tuition, fees and required course costs is taxable for a degree "
+             "candidate; box 2 may not show those costs. A treaty may exempt it: line 1k, item L.")
+    elif code in ("17", "18", "19", "20"):
+        _add(sheet, row, "2", TREATY, "Form 1040-NR, line 1k, only if you claim a treaty exemption for it",
+             f"Pay on a 1042-S (income code {code})",
+             "Not line 1a. If a treaty exempts it, it is the exempt amount for Schedule OI item L, column (d): "
+             "your decision, not taxtrace's.")
+    credit = "10" if _amount(row, "10") else "7a"
+    _add(sheet, row, credit, TAX, "Form 1040-NR, line 25g", "Tax withheld on the 1042-S "
+         f"(box {credit})", "Attach the 1042-S to the front of the return.", "1042-S")
+    if country:
+        name, pointers = COUNTRIES.get(country, (country, []))
+        sheet.lines.append(Line(TREATY, "Schedule OI, item L, column (a): country", "Country code on the 1042-S "
+                                f"(box 13b): {name}", country, row.get("file", ""), row.get("page", 0),
+                                "1042-S box 13b", "The treaty country is the one you lived in before coming: "
+                                "check it."))
+        for p in pointers or [OTHER_COUNTRY]:
+            text = f"{name}, {p}" if pointers else p
+            if text not in sheet.treaty:
+                sheet.treaty.append(text)
+    if (row.get("codes", {}).get("3a") or {}).get("quote"):
+        sheet.flags.append(Flag("treaty", "The payer used an exemption code (box 3a)",
+                                "It treated some of this payment as exempt. Whether the treaty applies to you is your "
+                                "call with the filing tool: item L asks for the article, the months claimed in earlier "
+                                "years and the amount.", INSTRUCTIONS))
+
+
+def _interest(sheet: Sheet, row: dict) -> None:
+    _add(sheet, row, "1", LEAVE_OFF, "Not on the 1040-NR", "Bank interest (1099-INT box 1)",
+         "Interest from a US bank or credit union isn't taxed for a nonresident (section 871(i)).")
+    if not any(f.kind == "interest" for f in sheet.flags):
+        sheet.flags.append(Flag("interest", "Don't pay tax on bank interest",
+                                "Interest from a US bank, savings and loan or credit union isn't taxable for a "
+                                "nonresident unless it ties to a US business, and it isn't reported on the 1040-NR.",
+                                INSTRUCTIONS))
+
+
+def build(year: int, rows: list[dict]) -> Sheet:
+    """The hand-off sheet for a year from the saved readings of its W-2s, 1042-Ss, 1099-INTs and 1098-Ts."""
+    sheet = Sheet(year)
+    for kind, fn in (("W-2", _w2), ("1042-S", _1042s), ("1099-INT", _interest)):
+        found = [r for r in rows if r.get("form") == kind]
+        sheet.documents[kind] = len(found)
+        for row in found:
+            fn(sheet, row)
+    sheet.documents["1098-T"] = sum(r.get("form") == "1098-T" for r in rows)
+    sheet.flags.insert(0, Flag("wrong form", "File a 1040-NR, not a 1040",
+                               "A nonresident files Form 1040-NR. A regular 1040 can't be used: it claims the "
+                               "standard deduction and credits you can't take. After five calendar years on an F, J, "
+                               "M or Q visa you may be a resident for tax: run the residency check first.", FORM))
+    if sheet.documents["1098-T"]:
+        sheet.flags.append(Flag("credit", "A 1098-T can't be used for an education credit",
+                                "A 1040-NR filer can't claim the American opportunity or lifetime learning credit. "
+                                "Keep the 1098-T for your records.", INSTRUCTIONS))
+    sheet.flags.append(Flag("8843", "Form 8843 is separate and easy to miss",
+                            "Every F-1 or J-1 student files Form 8843, even with no income, and so does an F-2 or J-2 "
+                            "spouse or child. With a return it goes with it; with none it's mailed alone."))
+    return sheet
+
+
+def to_markdown(sheet: Sheet) -> str:
+    """The sheet as a page to print or keep: real values, for the student's own use."""
+    out = [f"# Nonresident hand-off sheet, {sheet.year}", "",
+           "Take this into the tool you file with. taxtrace files nothing and works out no tax.", ""]
+    for group, title in GROUPS.items():
+        lines = [x for x in sheet.lines if x.group == group]
+        if lines:
+            out += [f"## {title}", ""]
+            out += [f"- {x.where}: {x.what}" + (f" = {x.value}" if x.value else "") +
+                    f" ({x.source}, {x.doc} page {x.page})" + (f". {x.note}" if x.note else "") for x in lines]
+            out.append("")
+    if sheet.treaty:
+        out += ["## Treaty articles to check (pointers only)", "", *[f"- {t}" for t in sheet.treaty], ""]
+    out += ["## Watch for", "", *[f"- {f.title}: {f.text}" for f in sheet.flags], ""]
+    out += ["## Where to file", "", *[f"- {name}: {text}" for name, text in WHERE_TO_FILE], f"- {SPRINTAX_NOTE}", "",
+            "## What taxtrace won't do", "", *[f"- {w}" for w in WONT]]
+    return "\n".join(out) + "\n"
+
+
+def masked(sheet: Sheet, mask) -> dict:
+    """The sheet for an assistant: lines and flags as they are, each value and document name masked."""
+    data = sheet.to_json()
+    for line in data["lines"]:
+        line["value"] = mask(line["value"]) if line["value"] else ""
+        line["doc"] = mask(line["doc"], names=True)
+    for line in data["lines"]:
+        if line["source"] == "1042-S box 13b":  # the country is the person's own
+            line["what"], line["value"] = "Country code on the 1042-S (box 13b)", "**"
+    data["treaty"] = [f"{len(sheet.treaty)} treaty article(s) to check for the 1042-S's country; the page names them"]
+    for flag in data["flags"]:
+        if flag["kind"] == "state":  # which state is the person's own
+            flag["text"], flag["url"] = STATE_GENERIC, ""
+    return data

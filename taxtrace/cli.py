@@ -3076,6 +3076,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="a form to wait for that last year's forms don't show: 1098=Acme Mortgage, 1099=5678 (words of "
                         "its payer, lender, partnership, account or file name; K-1 and W-2 too). Kept until it's read")
     p.set_defaults(func=cmd_entry)
+    from . import nonres_cli
+
+    nonres_cli.register(sub)
     p = sub.add_parser("passive", help="each passive activity's year, from the saved returns and K-1s",
                        description=cmd_passive.__doc__)
     p.add_argument("--year", type=int, help="the tax year (default: the latest year of the K-1s read)")
