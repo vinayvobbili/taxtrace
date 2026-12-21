@@ -45,7 +45,7 @@ function f8843Intro(i) {
       row("🎓", "Who files it.", `International students (non-resident aliens on an F-1, J-1, M-1 or Q-1 visa) who were in the United States during ${i.year} file Form 8843, even with no income at all. It tells the IRS that your days here don't count towards becoming a US tax resident.`),
       row("📅", "When.", `With a Form 1040-NR: April 15 if you had wages with US tax withheld, otherwise June 15. With no income, Form 8843 is due the same day as a 1040-NR would be, June 15. For ${i.year} that is ${i.due_no_wages} (${i.due_with_wages} if you had wages with tax withheld). When the day is a weekend or a holiday, it moves to the next business day. The ${i.year} form covers the calendar year, so you can fill it in after December 31, ${i.year}.`),
       row("📮", "Where.", `With a 1040-NR, attach it and mail them together to the address in the 1040-NR instructions. Alone, mail it to: ${i.mail_to}.`),
-      row("⚠️", "What it is not.", "It does not replace a Form 1040-NR. If you earned money in the United States (a campus job, taxable scholarship or stipend, interest), you may need a 1040-NR too, and taxtrace does not prepare one yet. This is a helper: check every line against the form's instructions; you sign it and you mail it. taxtrace files nothing.")),
+      row("⚠️", "What it is not.", "It does not replace a Form 1040-NR. If you earned money in the United States (a campus job, taxable scholarship or stipend, interest), you may need a 1040-NR too, and taxtrace does not prepare one. This is a helper: check every line against the form's instructions; you sign it and you mail it. taxtrace files nothing.")),
     h("p", { class: "f8-src" }, "Sources: the 2026 Form 8843 and its instructions (",
       h("a", { href: i.source, target: "_blank", rel: "noopener" }, "irs.gov/pub/irs-pdf/f8843.pdf"), ") and the 2025 ",
       h("a", { href: "https://www.irs.gov/pub/irs-pdf/i1040nr.pdf", target: "_blank", rel: "noopener" }, "Instructions for Form 1040-NR"),
@@ -83,7 +83,7 @@ function f8843Draw() {
     h("aside", { class: "f8-side" }, h("div", { class: "card f8-result", id: "f8843-result", "aria-live": "polite" }), pdfBtn,
       h("p", { class: "f8-note" }, "The PDF is made on this computer. Print it, sign it and date it by hand, and mail it yourself.")))];
   const who = f8843A.who;
-  root.replaceChildren(h("p", { class: "f8-only" }, h("b", {}, ONLY8843)), f8843Gate(who),
+  root.replaceChildren(h("p", { class: "f8-only" }, h("b", {}, ONLY8843), " ", h("a", { href: "#residency" }, "Not sure you need this? Check which return fits you first")), f8843Gate(who),
     ...(who === "visa" ? body : []));
   if (who === "visa") f8843Changed();
 }

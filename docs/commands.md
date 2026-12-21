@@ -17,6 +17,7 @@ Early. What works today:
   [Passive activities](https://github.com/vinayvobbili/taxtrace/blob/main/docs/passive.md#passive-activities)).
 - `taxtrace 1098`: reads each Form 1098 mortgage interest statement (see [Form 1098](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#form-1098)).
 - `taxtrace 1098t`: reads each Form 1098-T tuition statement (see [Form 1098-T](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#form-1098-t)).
+- `taxtrace 1042s`, `residency`, `8843` and `handoff`: for international students on a visa, the Form 1042-S reader, the residency check, Form 8843 filled in to print and the nonresident hand-off sheet (see [For international students](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#for-international-students)). None prepares a Form 1040-NR.
 - `taxtrace 1099`: reads the 1099-DIVs, 1099-INTs and 1099-Bs on brokers' consolidated 1099 statements (see
   [Forms 1099-DIV and 1099-INT](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#forms-1099-div-and-1099-int) and [Stock sales](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#stock-sales)).
 - `taxtrace rental`: puts the rental's Schedule E together, line by line (see [Schedule E](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#schedule-e)).

@@ -25,9 +25,9 @@ server = MCPServer(
         "tell the person to open the page (taxtrace ui) or ask the local model for the real values. "
         "get_status counts the tax years, folders and documents, and how many were read; list_documents names "
         "each document (masked) with an id; get_document_outline lists a document's pages by masked heading, which "
-        "forms it holds; get_form_checks says which Form 1098, 1098-T, 1099-DIV, 1099-INT and K-1 readings passed "
-        "their checks (every value traced to its page) and which failed or raised a question; get_todo lists the "
-        "person's "
+        "forms it holds; get_form_checks says which Form 1042-S, 1098, 1098-T, 1099-DIV, 1099-INT and K-1 readings "
+        "passed their checks (every value traced to its page) and which failed or raised a question; "
+        "get_todo lists the person's "
         "money and tax to-dos by due date (the dates are real, the wording masked); get_moves lists the year's "
         "tax-saving moves in rank order with their deadlines (amounts and savings masked); "
         "get_jobchange compares the year with a change of job against the year without one, and get_sales "
@@ -41,7 +41,7 @@ server = MCPServer(
 
 READ = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
-Form = Literal["1098", "1098-T", "1099", "k1"]
+Form = Literal["1042-S", "1098", "1098-T", "1099", "k1"]
 Only = Literal["all", "read", "unread"]
 
 DocId = Annotated[int, Field(ge=1, description=(
@@ -101,7 +101,8 @@ def get_document_outline(
 @server.tool(annotations=READ)
 def get_form_checks(
     form: Annotated[Form, Field(description=(
-        "Which form to read: 1098 (mortgage interest), 1098-T (a school's tuition statement), "
+        "Which form to read: 1042-S (a nonresident's foreign-person income), 1098 (mortgage interest), "
+        "1098-T (a school's tuition statement), "
         "1099 (the 1099-DIVs and 1099-INTs on a broker's statement) or k1 (the federal Schedule K-1 face)."))],
     id: Annotated[int | None, Field(ge=1, description=(
         "Only this document (its id from list_documents). Omit to read every PDF in the workspace, which "

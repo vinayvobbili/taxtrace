@@ -1,4 +1,4 @@
-# Forms: W-2, 1098, 1098-T, 1099, Schedule E, Form 8995
+# Forms: W-2, 1098, 1098-T, 1099, Schedule E, Form 8995, and the international student pieces
 
 ## Form W-2
 
@@ -73,6 +73,34 @@ settles.
 
 To rebuild the test statements (the IRS's own page with made-up values for Initech University), see
 `scripts/make-1098t-fixture`; `--pdfs FOLDER` also saves them as PDFs for a demo workspace.
+
+## For international students
+
+Five pieces for a student on an F-1, J-1, M-1 or Q-1 visa. None of them prepares a Form 1040-NR (a nonresident
+return): taxtrace works out no nonresident tax, picks no treaty benefit and files nothing. They tell you which return
+fits, fill the one form that is only paperwork, and hand your numbers to the tool you file with.
+
+- **Residency check** (the Residency tab, or `taxtrace residency --year 2026 --days 300,280,120`): applies the
+  substantial presence test and the 5-year student rule (IRS Publication 519) to a few answers and says which federal
+  return fits: a 1040-NR with Form 8843, Form 8843 alone, a regular 1040, or see a professional, with the counting
+  shown line by line. It refuses dual-status years, treaty choices, Form 8840 and resident elections.
+- **Form 8843** (the Form 8843 tab, or `taxtrace 8843 fill answers.json out.pdf`): a short questionnaire that fills the
+  IRS's own Form 8843 to print, sign and mail yourself. Only for international students on a student visa; US
+  citizens and green card holders don't file it. Past the fifth calendar year a student's days count unless they
+  show no intent to stay: the tab then offers that tick and reminds you to attach the signed statement. The passport
+  number and taxpayer ID go on the PDF only and are kept nowhere.
+- **Form 1042-S reader** (`taxtrace 1042s`): reads each box by where its label sits: income code, gross income,
+  exemption code and tax rate, tax withheld, the payer and the country. Recipient name, address, taxpayer ID and
+  account number are never read. The values go to the workspace's `forms` folder; `get_form_checks` takes
+  `form: "1042-S"`. It is tested on a synthetic layout drawn from the IRS form, not on a real student's copy.
+- **Form 1098-T reader**: see [Form 1098-T](#form-1098-t) above.
+- **Nonresident hand-off sheet** (a card on the Entry sheet tab, or `taxtrace handoff 2026`): maps the W-2, 1042-S
+  and 1099-INT amounts read to Form 1040-NR lines and Schedule OI items, lists the treaty articles to check as
+  pointers only, and flags the common mistakes (a 1040 instead of a 1040-NR, education credits, Social Security tax
+  withheld, bank interest, a missing Form 8843, a state return). Take it into Sprintax, GLACIER Tax Prep, a campus
+  VITA site or TaxAct. The MCP tool `get_handoff` returns the lines and flags with every value masked.
+
+North Carolina's Form D-400 is for full-year residents only, so a nonresident student's state return isn't prepared.
 
 ## Forms 1099-DIV and 1099-INT
 

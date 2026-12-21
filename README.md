@@ -57,7 +57,10 @@ taxtrace prior                                  # carryforwards from last year's
 taxtrace k1 2026                                # every K-1 in the 2026 folder
 taxtrace w2 "2026 W-2 Initech.pdf"              # a W-2, every box
 taxtrace entry --year 2026                      # the entry sheet, plus what is still to come
+taxtrace 1098t 2026                             # every Form 1098-T tuition statement in the 2026 folder
 taxtrace 1042s                                  # read a nonresident student's Forms 1042-S
+taxtrace residency --year 2026 --days 300,280,120   # which return fits an international student (also a tab)
+taxtrace 8843 fields                            # Form 8843 for international students (the tab fills it in)
 taxtrace handoff 2026                           # where a nonresident's W-2, 1042-S and 1099-INT amounts go on the 1040-NR
 taxtrace agi --year 2026                        # adjusted gross income, against the filed return if any
 taxtrace ui                                     # the workspace and a chat in the browser
@@ -71,6 +74,12 @@ Start by putting your documents in a workspace folder, one subfolder per tax yea
 
 The page has a guide, Tuck: a squirrel in an accountant's green eyeshade. A small Tuck sits beside each screen's headline, in a pose for that screen (reading on the Overview, carrying a folder on Import, ticking a clipboard on the Entry sheet, holding a coin on Budget), in his own space so he never covers a figure or a table. He turns up in empty states and when a to-do is ticked off, and while a screen loads: skeleton cards show its layout at once, and past a second a panel floats over them with Tuck perched on its top edge, a rotating tax tip, money tip or joke (a new one every 10 seconds), a progress bar and the seconds against the last load's time. Click him for a trick and a line in a speech bubble: he plays with his prop (a magnifier, a calculator, a long receipt, a notepad), hops, spins or tosses acorns, and quick clicks make him giggle, then dizzy, then grumpy. He reacts to the page too: a hop when an import is filed, coins for a refund on Insights, a think over a bill, a shiver at an error. Left alone he glances about, takes up another prop now and then and, after a few quiet minutes, dozes off until the mouse moves. His bubble goes where it covers no figure. Setting `taxtrace-tuck-motion` to `calm` in the browser's storage keeps him still (faces and lines only). The squirrel button in the header hides him, and the browser remembers it; he stays still with reduced motion, and never prints.
 
+A first run opens a **Welcome tour**: seven skippable steps (what taxtrace does, who it is for, your folder, import, what it found, the entry sheet, privacy) that resume where you left them and reopen from Settings.
+
+## For international students
+
+On a student visa (F-1, J-1, M-1 or Q-1)? The page has a **Residency check** tab (which federal return fits, counted line by line), a **Form 8843** tab (fills the IRS's own form to print, sign and mail; international students only, not for US citizens or green card holders), a **Form 1098-T** reader, a **Form 1042-S** reader and a **nonresident hand-off sheet** on the Entry sheet tab that maps your W-2, 1042-S and 1099-INT amounts to Form 1040-NR lines and flags the common mistakes, to take into Sprintax, GLACIER Tax Prep, a campus VITA site or TaxAct. taxtrace does not prepare a nonresident return (Form 1040-NR) or a nonresident state return, picks no treaty benefit and files nothing. The 1042-S reader is tested on a synthetic layout drawn from the IRS form. See [Forms](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#for-international-students).
+
 ## Insights
 
 The Insights tab of `taxtrace ui` draws charts across your filed years: where the money went (a Sankey), a year-by-year race, a waterfall from income to tax, the bracket stack, a rental scorecard and the year's tax-saving moves. They are built from what taxtrace already saved, drawn on the page and kept on your computer. `taxtrace insights` lists which years have a whole return (filed, or built and projected) and why a year or a chart is missing; it prints years and plain words, never amounts. The demo household (invented figures) has five filed years, so the tab is full from the first run.
@@ -79,7 +88,7 @@ The Insights tab of `taxtrace ui` draws charts across your filed years: where th
 
 - Not tax advice, and not a filing tool: you type the entry sheet into your own tax software, and a preparer should review the result.
 - Federal tax tables are built in for 2025 and 2026, for single and joint returns. The alternative minimum tax and Form 8995-A (the long form of the business-income deduction) are not worked out, and the output says so.
-- The only state return is North Carolina's Form D-400 (full-year residents).
+- The only state return is North Carolina's Form D-400, for full-year residents only. Nonresident returns (Form 1040-NR and state) are not prepared.
 - Readers are written for the layouts seen so far: printouts from Drake (a tax preparer's software), common broker and lender forms, and some Indian bank statements. An unfamiliar layout becomes a question, not a guess.
 - The budget reads CSV exports and pipe-separated lists you download yourself: no bank login, no aggregator.
 - macOS is the best-supported system: the Keychain password handling (for locked PDFs), the always-on service and local MLX models are macOS only.

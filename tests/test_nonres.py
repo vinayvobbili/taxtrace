@@ -138,3 +138,16 @@ def test_the_mcp_tool_returns_lines_and_flags_but_no_values(workspace_home: Path
     assert any(x["where"] == "Form 1040-NR, line 1a" for x in data["lines"])
     assert [x["value"] for x in data["lines"] if not re.fullmatch(r"[#*,.]*", x["value"])] == []
     assert "North Carolina" not in body
+
+
+def test_1042s_checks_report_passes_without_a_value(workspace_home: Path):
+    mcp = pytest.importorskip("taxtrace.mcp_server")
+    draw(workspace_home / "2026" / "Initech 1042-S.pdf", [FORM_1042S])
+    result = asyncio.run(mcp.server.call_tool("get_form_checks", {"form": "1042-S"}))
+    body = result.content[0].text
+    out = json.loads(body)
+    assert out["forms_found"] == 1 and out["forms_failing"] == 0
+    assert (out["forms"][0]["form"], out["forms"][0]["year"]) == ("1042-S", 2026)
+    assert out["forms"][0]["checks"] == out["forms"][0]["passed"] > 0
+    for secret in SECRETS:
+        assert secret not in body

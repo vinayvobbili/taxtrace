@@ -92,6 +92,8 @@ function rsShow(d) {
     h("h4", {}, "How it was counted"), h("ol", { class: "rs-steps" }, d.steps.map(s => h("li", {}, s))),
     d.notes.length ? h("ul", { class: "rs-flags" }, d.notes.map(n => h("li", {}, n))) : null,
     to8843 ? h("a", { class: "btn go rs-go", href: "#form8843" }, "Fill in Form 8843 →") : null,
+    d.outcome === "1040nr" ? h("p", { class: "rs-note" }, "A 1040-NR needs your W-2, 1042-S and 1099-INT amounts: the ",
+      h("a", { href: "#entry" }, "hand-off card on the Entry sheet"), " maps them to its lines. taxtrace does not prepare the return.") : null,
     h("details", { class: "rs-wont" }, h("summary", {}, "What this check never decides"), h("ul", {}, d.wont.map(w => h("li", {}, w)))),
     h("p", { class: "rs-disclaimer" }, d.disclaimer, " ", h("a", { href: d.source, target: "_blank", rel: "noopener" }, "IRS Publication 519")));
 }
