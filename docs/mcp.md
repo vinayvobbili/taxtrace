@@ -65,7 +65,7 @@ For a workspace elsewhere, set `TAXTRACE_HOME` in a server named `taxtrace` in t
 | `get_status` | Counts: tax years, folders, documents, how many were read, what was saved from them, whether a to-do list exists |
 | `list_documents` | Each document's id, folder and name (masked), kind, and whether it was read; filter to read or unread |
 | `get_document_outline` | A document's pages by masked heading: which forms it holds, in order (a locked PDF is reported, not opened) |
-| `get_form_checks` | Per Form 1098, 1099-DIV or 1099-INT, or K-1: checks passed of total, the ones that failed, the questions left |
+| `get_form_checks` | Per Form 1098, 1098-T, 1099-DIV or 1099-INT, or K-1: checks passed of total, the ones that failed, the questions left |
 | `get_todo` | `todo.md` by due date: section, date, days left, group, and masked text, notes and sub-tasks |
 | `get_moves` | The year's tax-saving moves in rank order: name, action, deadline, done flag; amounts and savings masked |
 | `get_jobchange` | The year with a change of job against staying: leave and start dates, rollover deadline, paychecks left, quarters short; wages, withholding, 401(k), loan, tax and balance masked |

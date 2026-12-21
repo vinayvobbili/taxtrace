@@ -162,6 +162,20 @@ def test_form_checks_report_a_failure_without_its_value(workspace_home):
     assert "17,000" not in json.dumps(out) and "170,000" not in json.dumps(out)
 
 
+def test_1098t_checks_report_passes_and_questions_without_a_value(workspace_home):
+    from test_f1098t import sample_pdf
+    sample_pdf(workspace_home / "2026" / "Initech University 1098-T.pdf")
+    sample_pdf(workspace_home / "2026" / "Globex 1098-T.pdf", "graduate")
+    out = call("get_form_checks", form="1098-T")
+    assert out["forms_found"] == 2 and out["forms_failing"] == 0
+    first, second = out["forms"]
+    assert (first["form"], first["year"], first["checks"], first["passed"]) == ("1098-T", 2026, 5, 5)
+    assert len(first["questions"]) == 3 and second["questions"] == []  # Globex's graduate student, then Initech's
+    blob = json.dumps(out)
+    for secret in ("12,000", "4,000", "9,500", "Initech", "Tolliver", "Quenby", "4410", "7654321", "0004471"):
+        assert secret not in blob, secret
+
+
 def test_todo_groups_by_due_date_with_masked_text(workspace_with_documents):
     out = call("get_todo")
     assert out["exists"] and out["counts"] == {"overdue": 1, "week": 1, "undated": 1}

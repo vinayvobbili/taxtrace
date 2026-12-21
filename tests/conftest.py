@@ -33,6 +33,7 @@ SMOKE = {
     "tests/test_w2.py": "the W-2 reading: every value traced to its page and checked",
     "tests/test_f1099.py": "the 1099 readings pass their checks or fail loudly",
     "tests/test_f1098.py": "the 1098 reading passes its checks or fails loudly",
+    "tests/test_f1098t.py": "the 1098-T reading passes its checks or fails loudly",
     "tests/test_k1.py": "the K-1 reading passes its checks or fails loudly",
     "tests/test_web_import.py": "the page's import endpoint wants its token and refuses unsafe names and git folders",
     "tests/test_web_entry.py": "the entry sheet's API: token, year check, and the sheet it returns",

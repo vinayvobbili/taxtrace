@@ -772,6 +772,63 @@ def cmd_1098(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_1098t(args: argparse.Namespace) -> int:
+    """Read every Form 1098-T (Tuition Statement) into <workspace>/forms: each box, the school and the year.
+
+    The values go only to that folder. What's printed is masked: which boxes have amounts, whether boxes 7, 8 and 9
+    are checked, the checks that failed (a value not found on its page, scholarships above the payments) and the
+    questions. taxtrace only reads and checks the form: education credits (Form 8863) generally need US resident
+    status for tax purposes, and it never files.
+    """
+    from . import education, f1098t, k1
+
+    home = workspace.outside_git(workspace.home())
+    terms = workspace.redact_terms()
+
+    def masked(line: str) -> str:
+        return redact.redact(line, terms).text.strip()
+
+    out, written, failed = home / workspace.FORMS, 0, 0
+    for doc in _documents(args):
+        name = redact.redact(doc.name, terms, bare_years=True).text
+        try:
+            pages, password = _unlocked(doc)
+        except text.UnsupportedDocument as err:
+            print(f"{name}: skipped, {err}")
+            continue
+        forms = [n for n, page in enumerate(pages, 1) if f1098t.is_form(page)]
+        if not forms or doc.suffix.lower() not in text.PDF_SUFFIXES:
+            continue
+        words = {n: text.words(doc, n, password) for n in forms}
+        found = f1098t.read(doc.name, words)
+        for f in found:
+            problems = k1.verify(f, words[f.page])
+            failed += bool(f.failed or problems)
+            checked = [f"box {box}" for attr, box in education.FLAG_BOXES.items() if f.flags.get(attr)]
+            print(f"{name} p{f.page}: {f.year or '?'} Form 1098-T from {masked(f.filer_tin) or 'no filer TIN found'}"
+                  f", amounts in boxes {', '.join(f.amounts) or 'none'}; checked: {', '.join(checked) or 'none'}; "
+                  f"{len(f.checks) - len(f.failed)} of {len(f.checks)} checks pass, {len(f.questions)} questions"
+                  + ("; corrected" if f.corrected else "")
+                  + (f"; a second copy of p{f.copy_of}'s, counted once" if f.copy_of else ""))
+            for c in f.failed:
+                print(f"  failed: {c.what}" + (f" ({masked(c.quote)})" if c.quote else ""))
+            for p in problems:
+                print(f"  failed: {masked(p)}")
+            for q in f.questions:
+                print(f"  question: {q.text}" + (f" ({masked(q.quote)})" if q.quote else ""))
+            if args.layout:
+                print(f"  school {masked(f.filer)}; student {masked(f.student)}, TIN ending "
+                      f"{masked(f.student_tin) or '?'}; account {masked(f.account)}")
+                for box, v in f.amounts.items():
+                    print(f"  box {box}: {masked(v.quote)} at {v.top}, {v.x0}")
+        if found:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / f"{doc.stem}.json").write_text(json.dumps([f.to_json() for f in found], indent=2) + "\n")
+            written += 1
+    print(f"wrote to {out}\n{education.NOTE}" if written else "no 1098-Ts found")
+    return 1 if failed else 0
+
+
 def cmd_fees(args: argparse.Namespace) -> int:
     """Total what a brokerage charged, from Edward Jones monthly statements (XXXX4321-12_2025-edj-statement.pdf).
 
@@ -1658,7 +1715,7 @@ def cmd_moves(args: argparse.Namespace) -> int:
     What's printed is the order and the deadlines, the amounts masked; --show prints the amounts, only to a terminal
     (your own, not a session that reads the output), and the page shows them too.
     """
-    from . import estimates, moves
+    from . import education, estimates, moves
 
     if args.show and not sys.stdout.isatty():
         print("--show prints the amounts only to a terminal: run it in your own")
@@ -1686,7 +1743,8 @@ def cmd_moves(args: argparse.Namespace) -> int:
         kept.write_text(json.dumps(confirmed, indent=2) + "\n")
     plan = moves.build(year, stub=estimates.latest_stub(_forms(home), year), returns=_returns(home),
                        confirmed=confirmed, filing=_filing(home, year), sales=saved(workspace.SALES),
-                       jobchange=saved(workspace.JOBCHANGE))
+                       jobchange=saved(workspace.JOBCHANGE),
+                       tuition=bool(education.year_forms(_forms(home), year)))
     print(f"{year} tax-saving moves, {money(plan.open_saving)} still open:")
     for n, m in enumerate(plan.moves, 1):
         print(f"  {n}. {m.name}{' (done)' if m.done else ''}: saves {money(m.saving)}, by {m.by:%b} {m.by.day}, "
@@ -2809,6 +2867,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("paths", nargs="*", help=PATHS_HELP)
     p.add_argument("--layout", action="store_true", help="also print each value's text and place, masked")
     p.set_defaults(func=cmd_1098)
+    p = sub.add_parser("1098t", help="read Form 1098-T tuition statements: payments, scholarships, the checked boxes",
+                       description=cmd_1098t.__doc__)
+    p.add_argument("paths", nargs="*", help=PATHS_HELP)
+    p.add_argument("--layout", action="store_true", help="also print each value's text and place, masked")
+    p.set_defaults(func=cmd_1098t)
     p = sub.add_parser("fees", help="total the fees a brokerage charged, from Edward Jones monthly statements",
                        description=cmd_fees.__doc__)
     p.add_argument("paths", nargs="*", help="statements or folders (default: the workspace's EJ-history folder)")

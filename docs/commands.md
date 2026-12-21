@@ -16,6 +16,7 @@ Early. What works today:
 - `taxtrace passive`: each passive activity's year and the loss it carries in (see
   [Passive activities](https://github.com/vinayvobbili/taxtrace/blob/main/docs/passive.md#passive-activities)).
 - `taxtrace 1098`: reads each Form 1098 mortgage interest statement (see [Form 1098](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#form-1098)).
+- `taxtrace 1098t`: reads each Form 1098-T tuition statement (see [Form 1098-T](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#form-1098-t)).
 - `taxtrace 1099`: reads the 1099-DIVs, 1099-INTs and 1099-Bs on brokers' consolidated 1099 statements (see
   [Forms 1099-DIV and 1099-INT](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#forms-1099-div-and-1099-int) and [Stock sales](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#stock-sales)).
 - `taxtrace rental`: puts the rental's Schedule E together, line by line (see [Schedule E](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#schedule-e)).

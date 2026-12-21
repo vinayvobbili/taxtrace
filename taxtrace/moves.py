@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, ROUND_UP, Decimal, InvalidOperation
 
-from . import ira, paystub
+from . import education, ira, paystub
 from .prior import Question
 
 CENT = Decimal("0.01")
@@ -87,9 +87,12 @@ def confirmation(spec: str) -> tuple[str, str]:
 
 
 def build(year: int, *, stub: dict | None, returns: list[dict], confirmed: dict | None = None, filing: str = "",
-          sales: dict | None = None, jobchange: dict | None = None) -> Plan:
+          sales: dict | None = None, jobchange: dict | None = None, tuition: bool = False) -> Plan:
+    """`tuition`: a 1098-T was read for the year, so the education credit is listed for the return."""
     confirmed = confirmed or {}
     plan = Plan(year)
+    if tuition:
+        plan.at_the_return += (education.MOVE,)
     filing = filing or "joint"
     if stub is None or not stub.get("taxable_wages"):
         plan.ask(f"no {year} pay stub with its federal taxable wages has been read (`taxtrace paystub`)")

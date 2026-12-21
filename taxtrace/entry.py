@@ -20,7 +20,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from decimal import Decimal
 
-from . import estimates, paystub, qbi, schedule_e
+from . import education, estimates, paystub, qbi, schedule_e
 
 READY, ESTIMATE, MISSING = "ready", "estimate", "missing"
 YOURSELF = ("Type these yourself, they aren't on this sheet: names, Social Security numbers, birth dates, this year's "
@@ -29,8 +29,9 @@ SCHEDULE_B_1116 = ("A carryover needs Schedule B (Form 1116): check that the fil
                    "e-filing. If it can't, the return can still be mailed.")
 COMING_NOTE = ("This list holds only what came last year and what `--expect` added, so anything new this year isn't on "
                "it unless you add it. Before filing, check your forms against every account and investment you held.")
-EXPECTS = {"1098": ("1098",), "1099": ("1099-INT", "1099-DIV", "1099-B"), "K-1": (), "W-2": ("W-2",)}
-IDENTIFIERS = ("lender", "lender_tin", "payer_tin", "account", "partnership", "ein", "file")
+EXPECTS = {"1098": ("1098",), "1098-T": ("1098-T",), "1099": ("1099-INT", "1099-DIV", "1099-B"), "K-1": (),
+           "W-2": ("W-2",)}
+IDENTIFIERS = ("lender", "lender_tin", "filer", "filer_tin", "payer_tin", "account", "partnership", "ein", "file")
 
 
 @dataclass
@@ -128,6 +129,7 @@ def build(year: int, *, forms: list[dict], k1s: list[dict], returns: list[dict],
     sheet.sections.append(_passive(passive))
     sheet.sections.append(_qbi(form_8995))
     sheet.sections.append(_deductions(forms, year, rental, moves))
+    sheet.sections += _education(forms, year)
     sheet.sections.append(_payments(plan))
     sheet.sections.append(_north_carolina(k1s, year, nc))
     sheet.sections.append(_checks(federal, nc))
@@ -399,6 +401,18 @@ def _deductions(forms: list[dict], year: int, rental: dict | None, moves: dict |
     return s
 
 
+def _education(forms: list[dict], year: int) -> list[Section]:
+    """One section per 1098-T, its boxes as printed, with the note on who can claim an education credit."""
+    out = []
+    for f in education.year_forms(forms, year):
+        s = Section(f"Education (Form 1098-T), {f.get('filer') or '?'}")
+        for what, value, page in education.rows(f):
+            s.add(what, value, READY if value != "" else MISSING, _where(f, page))
+        s.notes.append(education.NOTE)
+        out.append(s)
+    return out
+
+
 def _payments(plan: dict | None) -> Section:
     s = Section("Payments")
     if plan is None:
@@ -465,6 +479,10 @@ def _coming(year: int, forms: list[dict], k1s: list[dict], found: dict | None) -
     for f in _year_forms(forms, year - 1, "1098"):
         if (f.get("lender_tin"), f.get("account")) not in now:
             coming.append(f"1098: {f.get('lender') or f.get('lender_tin') or '?'}")
+    now = {(f.get("filer_tin"), f.get("student_tin")) for f in education.year_forms(forms, year)}
+    for f in education.year_forms(forms, year - 1):
+        if (f.get("filer_tin"), f.get("student_tin")) not in now:
+            coming.append(f"1098-T: {f.get('filer') or f.get('filer_tin') or '?'}")
     for a in (found or {}).get("accounts", []):
         if a.get("missing"):
             # never "ending <digits>" here: redaction keeps a year after that word, and last digits can look like one

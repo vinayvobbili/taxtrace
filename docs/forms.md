@@ -1,4 +1,4 @@
-# Forms: W-2, 1098, 1099, Schedule E, Form 8995
+# Forms: W-2, 1098, 1098-T, 1099, Schedule E, Form 8995
 
 ## Form W-2
 
@@ -40,6 +40,39 @@ four digits only), the account number and the calendar year are read by their la
   points (box 6), more than one property (box 9) and a corrected form.
 - Box 8's address, or box 7's mark, says which property the interest is for: a rental's goes on Schedule E line 12,
   a home's on Schedule A. A 1098 with neither is a question.
+
+## Form 1098-T
+
+```bash
+taxtrace 1098t 2026           # every Form 1098-T in <workspace>/2026
+taxtrace 1098t 2026 --layout  # also the school and student (masked) and each value's place
+```
+
+Read like the 1098, from the IRS's current layout (Rev. 2026, irs.gov/pub/irs-pdf/f1098t.pdf): box 1 payments received
+for qualified tuition and related expenses, box 4 adjustments made for a prior year, box 5 scholarships or grants, box
+6 adjustments to scholarships or grants for a prior year, box 7 (checked when box 1 includes amounts for an academic
+period beginning January to March of next year), box 8 (at least half-time student), box 9 (graduate student) and
+box 10 (insurance contract reimbursements or refunds). Boxes 2 and 3 are reserved and never read. The school, the
+student, the school's EIN, the last four digits of the student's TIN, the service provider's account number and the
+calendar year (printed beside "Form 1098-T") are read by their labels. The values go to
+`<workspace>/forms/<document>.json`; the terminal gets which boxes hold amounts, which of boxes 7, 8 and 9 are
+checked, the checks and the questions. `get_form_checks` takes `form: "1098-T"`.
+
+- Box 1 or box 5 has to hold an amount, the year has to be printed, and boxes 7, 8 and 9 have to be on the page.
+- Scholarships (box 5) above the payments (box 1), and an adjustment (box 4) above the payments, fail a check: look
+  at the page. A box 5 with nothing in box 1 passes but is a question (a full scholarship).
+- Questions: a prior-year adjustment (box 4 or 6), insurance reimbursements (box 10), box 7 checked, box 9 checked (a
+  graduate student can claim only the Lifetime Learning credit) and box 8 unchecked (the American Opportunity credit
+  needs at least half-time), and a corrected form.
+
+Education credits (the American Opportunity and Lifetime Learning credits, Form 8863) generally need US resident
+status for tax purposes: a nonresident alien generally can't claim them. taxtrace only reads and checks the form; it
+never files and doesn't work out the credit. The entry sheet lists each form's boxes under "Education (Form 1098-T)"
+with that note, last year's school shows under "still to come", and `moves` lists the credit among what the return
+settles.
+
+To rebuild the test statements (the IRS's own page with made-up values for Initech University), see
+`scripts/make-1098t-fixture`; `--pdfs FOLDER` also saves them as PDFs for a demo workspace.
 
 ## Forms 1099-DIV and 1099-INT
 

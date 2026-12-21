@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import redact, text, todo, workspace
 
-FORMS = ("1098", "1099", "k1")
+FORMS = ("1098", "1098-T", "1099", "k1")
 YEAR_FOLDER = re.compile(r"(?:19|20)\d\d")
 # derived folders whose saved files say which documents were read, and under what name (a prefix before the stem)
 READ_IN = (workspace.FORMS, workspace.K1, workspace.CARRYFORWARDS)
@@ -135,10 +135,14 @@ def outline(doc_id: int, start: int = 1, limit: int = 40, lines: int = 2) -> dic
 def _forms(form: str, doc: Path, pages: list[str], password: str | None, mask: Callable[..., str]) -> list[dict]:
     """The forms of one kind on a document's pages, each as its checks' results: the pass count, and what failed
     or is still a question for the person, masked."""
-    from . import f1098, f1099, k1
+    from . import f1098, f1098t, f1099, k1
 
     found: list[tuple[str, int, int | None, object, list[str]]] = []  # (form, page, year, form object, problems)
-    if form == "1098":
+    if form == "1098-T":
+        pages_ = [n for n, page in enumerate(pages, 1) if f1098t.is_form(page)]
+        words = {n: text.words(doc, n, password) for n in pages_}
+        found = [("1098-T", f.page, f.year, f, k1.verify(f, words[f.page])) for f in f1098t.read(doc.name, words)]
+    elif form == "1098":
         pages_ = [n for n, page in enumerate(pages, 1) if f1098.is_form(page)]
         words = {n: text.words(doc, n, password) for n in pages_}
         found = [("1098", f.page, f.year, f, k1.verify(f, words[f.page])) for f in f1098.read(doc.name, words)]
