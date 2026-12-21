@@ -18,6 +18,7 @@
 .wl-dot { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: var(--line); transition: transform .2s, background .2s; }
 .wl-dot.seen { background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .wl-dot.on { background: var(--grad); transform: scale(1.35); }
-.wl-dot:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+.wl-dot:focus-visible, .wl-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wl-dot:focus-visible { border-radius: 50%; }
 .wl-nav { display: flex; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .wl-card { animation: none; } }

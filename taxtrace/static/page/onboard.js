@@ -28,8 +28,10 @@ function openWelcome(workspacePath = "") {
           h("code", { class: "path" }, workspacePath || "~/TaxData")) : null,
         s.facts ? h("div", { class: "wl-chips" }, s.facts.map(f => h("span", { class: "pill" }, f))) : null,
         s.go ? h("button", { class: "btn wl-go", type: "button", onclick: () => { leave(""); location.hash = s.go.hash; } }, s.go.label) : null)));
+    const keepFocus = dots.contains(document.activeElement);  // the dots are redrawn: a keyboard user stays on one
     dots.replaceChildren(...WELCOME_STEPS.map((p, i) => h("button", { class: "wl-dot" + (i === at ? " on" : i < at ? " seen" : ""), type: "button",
       role: "listitem", "aria-label": `Step ${i + 1}: ${p.title}`, "aria-current": i === at ? "step" : null, onclick: () => { at = i; draw(); } })));
+    if (keepFocus) dots.children[at].focus();
     back.disabled = at === 0;
     next.textContent = last() ? "Done" : "Next";
     skip.hidden = last();
@@ -43,7 +45,8 @@ function openWelcome(workspacePath = "") {
   dlg.addEventListener("keydown", e => {
     if (e.key === "ArrowRight" && !last()) { at += 1; draw(); } else if (e.key === "ArrowLeft" && at) { at -= 1; draw(); }
   });
-  dlg.addEventListener("close", () => { dlg.remove(); welcomeOpen = null; if (opener && opener.isConnected) opener.focus(); });
+  dlg.addEventListener("close", () => { dlg.remove(); welcomeOpen = null;
+    const start = document.getElementById("welcome-start"); if (start) start.textContent = welcomeLabel(welcomeLoad()); if (opener && opener.isConnected) opener.focus(); });
   document.body.append(dlg);
   welcomeOpen = dlg;
   draw();

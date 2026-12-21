@@ -44,5 +44,7 @@ function welcomeLoad() {
 const welcomeSave = state => browserSet(WELCOME_KEY, JSON.stringify(state));
 // Where Settings' "Take the tour" starts: a finished or skipped walk begins again, an unfinished one resumes.
 const welcomeStart = state => (state.status ? 0 : state.step);
+// The Settings button's words, for where the walk would start; onboard.js refreshes it when the walk closes.
+const welcomeLabel = state => !state.status && state.step > 0 ? `Resume the tour (step ${state.step + 1} of ${WELCOME_STEPS.length})` : "Take the tour";
 // Opens by itself once: never seen (no saved state), and nothing in the workspace yet.
 const welcomeIsDue = (stored, documents) => !stored && documents === 0;
