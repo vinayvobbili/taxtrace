@@ -42,6 +42,11 @@ def test_every_spec_loads_with_three_beats_and_the_full_name(name):
     assert spec.narration["end"].endswith(spec.tagline)
 
 
+def test_a_spec_that_asks_the_chat_keeps_the_chat_button():
+    assert short_spec.load("chat").uses_chat
+    assert not short_spec.load("import").uses_chat
+
+
 @pytest.mark.parametrize("change, field", [
     (lambda d: d["beats"].pop(), "3 beats"),
     (lambda d: d["ending"].update(tagline="Sorted at last!"), "with taxtrace!"),

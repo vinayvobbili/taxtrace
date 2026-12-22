@@ -1,0 +1,79 @@
+# YouTube Short: asking the chat about your own documents. The household is demo.py's, made up (Initech, Globex Bank,
+# Boulder, CO). The chat's answers are the video harness's canned replies (common.pretend_models), streamed like a model's;
+# everything around them (the chat, its routing, who answers) is the real page.
+slug = "chat"
+title = "Chat: ask a question in plain English, answered on your own computer"
+workspace = "household"
+start = "home"
+
+[[beats]]
+key = "ask"
+headline = "A tax question,<br><b>in plain English.</b>"
+say = "Stuck on a tax form? With taxtrace, just ask the chat, in plain English."
+pose = "hello"
+seconds = 8.0
+stickers = [{ text = "💬 Plain English", colour = "teal", at = 2.4 }]
+actions = [
+  { hold = 0.8 },
+  { ask = "Which document shows my mortgage interest?" },
+]
+
+[[beats]]
+key = "answer"
+headline = "It names the<br><b>document.</b>"
+say = "It names the document in your folder: your Globex Bank Form 1098, and where it goes."
+pose = "magnifier"
+seconds = 7.0
+stickers = [
+  { text = "📄 Your document", colour = "green", at = 1.0 },
+  { text = "🧾 Schedule A", colour = "violet", at = 4.4 },
+]
+actions = [
+  { ring = ".cd-pop .cd-bot" },
+  { hold = 1.8 },
+  { point = ".cd-pop .cd-bot strong" },
+  { hold = 1.5 },
+]
+
+[[beats]]
+key = "private"
+headline = "Answered on<br><b>your computer.</b>"
+say = "Ask a follow-up. By default, answers are worked out on your computer. The cloud only if you choose it."
+pose = "cheer"
+seconds = 8.5
+stickers = [
+  { text = "💻 On your computer", colour = "teal", at = 3.0 },
+  { text = "☁️ Cloud: only if you choose", colour = "amber", at = 6.6 },
+]
+actions = [
+  { ask = "And where does it go on my return?" },
+  { hold = 1.0 },
+  { point = ":nth-match(.cd-pop .pill.mine, 2)" },
+]
+
+[ending]
+say = "Ask taxtrace, then you file."
+tagline = "Ask first, then file, with taxtrace!"
+headline = "Free, private,<br><b>on your computer.</b>"
+
+[poster]
+beat = "answer"
+at = 2.0
+
+[thumbnail]
+lines = ["Ask your", "tax papers"]
+art = "chat"
+pose = "hello"
+
+[youtube]
+title = "Ask a tax question in plain English, answered on your computer #shorts"
+description = """
+Ask taxtrace's chat a tax question in plain English. It answers from your own documents folder and names the document it means. By default the answer is worked out on your own computer; a cloud model is used only if you choose it in Settings, and then it only sees masked text.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #privacy #opensource
+"""

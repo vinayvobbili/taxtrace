@@ -125,6 +125,10 @@ def act(rec, served: Served, name: str, value, ringed: list) -> None:
         rec.page.wait_for_function(value, timeout=30000)
     elif name == "choose":
         choose(rec, served, value)
+    elif name == "ask":
+        if not rec.page.locator(".cd-pop").first.is_visible():
+            stories.open_chat(rec)
+        stories.ask(rec, value)
     else:
         raise ValueError(f"no action {name!r}")
 
@@ -158,7 +162,8 @@ def record(spec, work: Path, seconds: dict, dry: bool = False) -> dict:
         rec = Recorder(page, check=False, shots=work / "stills" if dry else None)
         page.goto(served.url + ("" if spec.start == "home" else f"#{spec.start}"))
         page.wait_for_load_state("networkidle")
-        stories.hide_fab(rec)
+        if not spec.uses_chat:
+            stories.hide_fab(rec)
         page.wait_for_timeout(int(SETTLE * 1000))
         rec.begin()
         try:

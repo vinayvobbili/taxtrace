@@ -30,6 +30,7 @@ ACTIONS = {  # what an action may be, and the kind of value it takes
     "hold": (int, float),  # seconds of rest
     "wait": str,  # a JavaScript expression: wait until it is true
     "choose": str,  # "folder" or "files": the Import screen's picker, given the demo's incoming documents
+    "ask": str,  # a question for the chat: opens it (ringing Tuck's button) if closed, types it, sends it, waits
 }
 COLOURS = ("teal", "green", "amber", "pink", "violet", "sky")
 POSES = ("hello", "reading", "cheer", "rest", "oops", "folder", "coin", "clipboard", "chart", "magnifier",
@@ -77,6 +78,11 @@ class Spec:
     end_link: str = "github.com/vinayvobbili/taxtrace"
     thumb_pose: str = "hello"
     poster: tuple[str, float] = ("", 2.0)  # beat key and seconds into it, for the still beside the video
+
+    @property
+    def uses_chat(self) -> bool:
+        """Some beat asks the chat, so its button stays on the page."""
+        return any(name == "ask" for beat in self.beats for name, _ in beat.actions)
 
     @property
     def narration(self) -> dict[str, str]:

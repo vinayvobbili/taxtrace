@@ -46,6 +46,8 @@ field. The fields:
   - `{ ring = "SELECTOR" }`: ring it in teal until the beat ends
   - `{ hold = 1.2 }`: rest; `{ wait = "JS expression" }`: wait until it is true
   - `{ choose = "folder" }` or `"files"`: the Import picker, given the household's incoming documents
+  - `{ ask = "QUESTION" }`: the chat (Tuck's button is ringed and clicked if it is closed), types the question,
+    sends it, waits for the canned reply (common.ASKED; add an entry there for a new question)
   Selectors are Playwright's: CSS plus `:has-text('...')`.
 - `[ending]`: `tagline` (ends "... with taxtrace!"), `headline` (under it), `say` (an optional line before it).
 - `[poster]`: `beat` and `at` (seconds into it) for the still beside the video.
