@@ -10,50 +10,50 @@ music = "pulse"
 [[beats]]
 key = "ask"
 headline = "A tax question,<br><b>in plain English.</b>"
-say = "Stuck on a tax form? With taxtrace, just ask the chat, in plain English."
+say = "Stuck on a tax form? With taxtrace, just ask the chat."
 pose = "hello"
-seconds = 8.0
+seconds = 7.0
 stickers = [{ text = "💬 Plain English", colour = "teal", at = 2.4 }]
 actions = [
-  { hold = 0.8 },
+  { hold = 0.3 },
   { ask = "Which document shows my interest income?" },
 ]
 
 [[beats]]
 key = "answer"
 headline = "It names the<br><b>document and page.</b>"
-say = "It names the document and the page: box 1 of your interest form 1099, on page 3. One click opens that page."
+say = "It names the document and page: box 1 of your 1099, page 3. One click opens it."
 pose = "magnifier"
-seconds = 8.0
+seconds = 7.0
 stickers = [
   { text = "📄 Document and page", colour = "green", at = 1.0 },
   { text = "🔗 Opens that page", colour = "violet", at = 5.0 },
 ]
 actions = [
   { ring = ".cd-pop .cd-bot" },
-  { hold = 1.8 },
+  { hold = 1.0 },
   { point = ".cd-pop .cite-open" },
-  { hold = 1.5 },
+  { hold = 0.8 },
 ]
 
 [[beats]]
 key = "private"
 headline = "Answered on<br><b>your computer.</b>"
-say = "Ask a follow-up. By default, answers are worked out on your computer. The cloud only if you choose it."
+say = "Ask a follow-up. Answers are worked out on your computer; the cloud only if you choose it."
 pose = "cheer"
-seconds = 8.5
+seconds = 7.0
 stickers = [
   { text = "💻 On your computer", colour = "teal", at = 3.0 },
   { text = "☁️ Cloud: only if you choose", colour = "amber", at = 6.6 },
 ]
 actions = [
   { ask = "And where does it go on my return?" },
-  { hold = 1.0 },
+  { hold = 0.3 },
   { point = ":nth-match(.cd-pop .pill.mine, 2)" },
 ]
 
 [ending]
-say = "Ask taxtrace, then you file."
+say = ""
 tagline = "Ask first, then file, with taxtrace!"
 headline = "Free, private,<br><b>on your computer.</b>"
 
