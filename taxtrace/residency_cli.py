@@ -20,9 +20,11 @@ def cmd_residency(args: argparse.Namespace) -> int:
     except ValueError:
         print("--days takes three whole numbers: this year, last year, the year before (300,280,120)", file=sys.stderr)
         return 2
-    a = residency.Answers(year=args.year, visa=args.visa, first_year=args.first_year, gap_years=args.away,
+    a = residency.Answers(year=args.year, visa=args.visa, before=args.before, first_year=args.first_year,
+                          last_year=args.last_year, gap_years=args.away,
                           days=dict(zip([args.year, args.year - 1, args.year - 2], days, strict=True)),
-                          changed_status=args.changed_status, days_not_exempt=args.not_exempt,
+                          changed_status=args.changed_status, both_student=args.both_student,
+                          days_not_exempt=args.not_exempt,
                           away_jan1=args.away_jan1, left_for_good=args.left_for_good, green_card=args.green_card,
                           us_income=not args.no_income)
     try:
@@ -49,14 +51,23 @@ def register(sub) -> None:
     p.add_argument("--year", type=int, required=True, help="the tax year, such as 2026")
     p.add_argument("--visa", choices=residency.VISAS, default=residency.STUDENT,
                    help="student: F-1, J-1, M-1 or Q-1 (or F-2, J-2, M-2 with one); teacher: a J or Q teacher, "
-                        "trainee or researcher; other: any other visa (default: student)")
+                        "trainee or researcher; other: any other visa now, H-1B say, whatever you had before "
+                        "(default: student)")
+    p.add_argument("--before", choices=residency.BEFORE,
+                   help="with --visa other: what you were at any time in the tax year or the two before it, before "
+                        "the visa you have now (student needs --first-year, --last-year and --not-exempt)")
     p.add_argument("--first-year", type=int, help="students: the first calendar year in the US on an F, J, M or Q visa")
+    p.add_argument("--last-year", type=int,
+                   help="with --before student: the last calendar year with any part on the student visa")
     p.add_argument("--away", type=int, action="append", default=[], metavar="YEAR",
                    help="students: a year since then with no day in that status (repeatable)")
     p.add_argument("--days", required=True, help="days in the US: this year, last year, the year before (300,280,120)")
     p.add_argument("--changed-status", action="store_true", help="your visa status changed this year")
-    p.add_argument("--not-exempt", type=int, default=0, metavar="DAYS",
-                   help="days this year in the US not as a student (before the student visa, or after a change)")
+    p.add_argument("--both-student", action="store_true",
+                   help="with --changed-status: from one student visa to another (F-1 to J-1)")
+    p.add_argument("--not-exempt", type=int, metavar="DAYS",
+                   help="days this year (or in --last-year) in the US not as a student: before the student visa, or "
+                        "after a change")
     p.add_argument("--away-jan1", action="store_true", help="you were outside the US on 1 January")
     p.add_argument("--left-for-good", action="store_true", help="you left the US for good this year")
     p.add_argument("--green-card", choices=residency.GREEN_CARDS, default=residency.GREEN_NO,

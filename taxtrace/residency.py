@@ -9,8 +9,12 @@ It follows IRS Publication 519 (U.S. Tax Guide for Aliens), chapter 1, and count
   exempt as a teacher, trainee or student for any part of more than 5 calendar years; any part of a year is a year.
   Past 5 years a student can still be exempt by showing they don't intend to stay (a statement with Form 8843): the
   check says so and leaves it to the student and a professional.
+- Someone on another visa now (F-1 to H-1B, say) was exempt while a student: those years count the same way, less the
+  days after the change. J or Q teacher or trainee time in the three years goes to a professional.
 - Residency under the test starts on the first day present in the year (a resident the year before is one from
   1 January); a resident who leaves, or someone who arrives mid-year and meets the test, is dual-status.
+- Residency under the test is decided year by year: a resident last year who doesn't meet the test this year is a
+  nonresident for the whole year (last year's residency ended by 31 December).
 - A green card holder at any time in the year is a resident under the green card test.
 
 It is general information, not a determination, and it says so. It refuses, with its reason, whatever needs a
@@ -22,7 +26,7 @@ status with a spouse. Nothing is stored: the answers come in and the reasoning g
 from __future__ import annotations
 
 from calendar import isleap
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from . import f8843
@@ -32,6 +36,9 @@ SOURCE = "https://www.irs.gov/publications/p519"
 # The visa answers. "student" covers F-1, J-1, M-1 and Q-1 students and a spouse or child with them (F-2, J-2, M-2).
 STUDENT, TEACHER, OTHER = "student", "teacher", "other"
 VISAS = (STUDENT, TEACHER, OTHER)
+# On another visa now: the exempt status held at any time in the three years the test counts
+NEITHER = "neither"
+BEFORE = (STUDENT, TEACHER, NEITHER)
 GREEN_NO, GREEN_ALL_YEAR, GREEN_IN_YEAR = "no", "all_year", "in_year"
 GREEN_CARDS = (GREEN_NO, GREEN_ALL_YEAR, GREEN_IN_YEAR)
 STUDENT_YEARS = 5  # calendar years a student stays exempt (any part of a year is a year)
@@ -69,11 +76,16 @@ class Invalid(ValueError):
 class Answers:
     year: int  # the tax year being filed
     visa: str = STUDENT
+    before: str | None = None  # on another visa now: student, teacher or neither in this year and the two before
     first_year: int | None = None  # the first calendar year in the US on an F, J, M or Q visa (any part of it)
+    last_year: int | None = None  # on another visa now: the last calendar year with any part on the student visa
     gap_years: list[int] = field(default_factory=list)  # years since then with no day at all in that status
     days: dict[int, int] = field(default_factory=dict)  # days present: this year and the two before
     changed_status: bool = False  # the visa status changed this year (F-1 to H-1B, say)
-    days_not_exempt: int = 0  # days this year in the US not as a student (before the student visa, after a change)
+    both_student: bool = False  # it changed from one student visa to another (F-1 to J-1), so no day stopped counting
+    # days in the US not as a student (before the student visa, after a change) in the last student year, which is
+    # this year for someone still a student; None is not answered
+    days_not_exempt: int | None = None
     away_jan1: bool = False  # outside the US on 1 January, here (or back) later in the year
     left_for_good: bool = False  # left the US for good this year
     green_card: str = GREEN_NO
@@ -81,14 +93,17 @@ class Answers:
 
     @classmethod
     def from_json(cls, data: dict) -> Answers:
+        def number(key: str) -> int | None:
+            value = data.get(key)
+            return int(value) if value not in (None, "") else None
+
         try:
-            first = data.get("first_year")
-            return cls(year=int(data["year"]), visa=str(data.get("visa") or STUDENT),
-                       first_year=int(first) if first not in (None, "") else None,
+            return cls(year=int(data["year"]), visa=str(data.get("visa") or STUDENT), before=data.get("before") or None,
+                       first_year=number("first_year"), last_year=number("last_year"),
                        gap_years=sorted({int(y) for y in data.get("gap_years") or []}),
                        days={int(y): int(v) for y, v in (data.get("days") or {}).items() if v not in (None, "")},
                        changed_status=data.get("changed_status") is True,
-                       days_not_exempt=int(data.get("days_not_exempt") or 0),
+                       both_student=data.get("both_student") is True, days_not_exempt=number("days_not_exempt"),
                        away_jan1=data.get("away_jan1") is True, left_for_good=data.get("left_for_good") is True,
                        green_card=str(data.get("green_card") or GREEN_NO), us_income=data.get("us_income") is not False)
         except (KeyError, TypeError, ValueError) as e:
@@ -129,32 +144,70 @@ def check(a: Answers) -> None:
         raise Invalid("pick a visa: a student visa, a J or Q teacher or trainee, or another one")
     if a.green_card not in GREEN_CARDS:
         raise Invalid("pick a green card answer")
+    if a.green_card != GREEN_NO or was_teacher(a):  # decided without the days, which the page doesn't ask for then
+        return
     for y in years_of(a):
         d = a.days.get(y)
         if d is None:
             raise Invalid(f"the days you were in the US in {y} are needed (0 if none)")
         if not 0 <= d <= (366 if isleap(y) else 365):
             raise Invalid(f"{y} had {366 if isleap(y) else 365} days: the days in the US can't be more")
-    if a.visa == STUDENT:
-        if a.first_year is None:
-            raise Invalid("the first year you were in the US on an F, J, M or Q visa is needed")
-        if not 1991 <= a.first_year <= a.year:
-            raise Invalid(f"the first year on a student visa is a year up to {a.year}")
-        if any(not a.first_year < y < a.year for y in a.gap_years):
-            raise Invalid("a year away is after the first year and before the tax year")
-    if not 0 <= a.days_not_exempt <= a.days[a.year]:
-        raise Invalid("days in the US not as a student can't be more than the days in the US this year")
+    if a.visa == OTHER and a.before not in BEFORE:
+        raise Invalid(f"say whether you were on a student visa, or a J or Q teacher or trainee, at any time in "
+                      f"{a.year - 2} to {a.year}, before the visa you have now (or neither)")
+    if not was_student(a):
+        return
+    if a.first_year is None:
+        raise Invalid("the first year you were in the US on an F, J, M or Q visa is needed")
+    if not 1991 <= a.first_year <= a.year:
+        raise Invalid(f"the first year on a student visa is a year up to {a.year}")
+    if a.visa == OTHER:
+        if a.last_year is None:
+            raise Invalid("the last year with any part on the student visa is needed")
+        if not max(a.first_year, a.year - 2) <= a.last_year <= a.year:
+            raise Invalid(f"the last year on the student visa is from {max(a.first_year, a.year - 2)} to {a.year}")
+    last = last_student_year(a)
+    if any(not a.first_year < y < last for y in a.gap_years):
+        raise Invalid("a year away is after the first year and before the last one on a student visa")
+    if not 0 <= (a.days_not_exempt or 0) <= a.days[last]:
+        raise Invalid(f"days in the US not as a student can't be more than the days in the US in {last}")
+    if last in exempt_years(a) and a.days[last]:
+        _check_change(a, last)
+
+
+def _check_change(a: Answers, last: int) -> None:
+    """After a change of status in an exempt year, the days not as a student decide the test: never assume none."""
+    if a.visa == OTHER:
+        if a.days_not_exempt is None or (last == a.year and not a.days_not_exempt):
+            raise Invalid(f"the days you were in the US in {last} not as a student, from the day your status changed, "
+                          "are needed: they count towards the test")
+    elif a.changed_status and not a.days_not_exempt and not a.both_student:
+        raise Invalid(f"your status changed: the days you were in the US in {last} not as a student are needed, or "
+                      "confirm that both visas were student visas (F-1 to J-1, say)")
+
+
+def was_student(a: Answers) -> bool:
+    return a.visa == STUDENT or (a.visa == OTHER and a.before == STUDENT)
+
+
+def was_teacher(a: Answers) -> bool:
+    return a.visa == TEACHER or (a.visa == OTHER and a.before == TEACHER)
+
+
+def last_student_year(a: Answers) -> int:
+    return a.last_year if a.visa == OTHER and a.last_year else a.year
 
 
 def _form(a: Answers) -> f8843.Answers:
     """The same facts as Form 8843's answers, so its day counting is the one used here."""
-    return f8843.Answers(year=a.year, days_present=dict(a.days), days_not_exempt=a.days_not_exempt,
+    return f8843.Answers(year=a.year, days_present=dict(a.days), days_not_exempt=a.days_not_exempt or 0,
                          first_exempt_year=a.first_year or 0, gap_years=list(a.gap_years))
 
 
 def student_years(a: Answers) -> list[int]:
-    """Every calendar year, up to this one, with any part in student status (the years away left out)."""
-    return f8843.exempt_years(_form(a)) if a.visa == STUDENT else []
+    """Every calendar year, up to the last on a student visa, with any part in that status (the years away left
+    out)."""
+    return f8843.exempt_years(replace(_form(a), year=last_student_year(a))) if was_student(a) else []
 
 
 def exempt_years(a: Answers) -> list[int]:
@@ -163,11 +216,14 @@ def exempt_years(a: Answers) -> list[int]:
 
 
 def days_counted(a: Answers) -> dict[int, Fraction]:
-    """Each year's days towards the substantial presence test, weighted: an exempt year counts only this year's days
-    not as a student; every other year counts all its days."""
-    exempt = exempt_years(a)
-    excluded = a.days[a.year] - a.days_not_exempt if a.year in exempt else 0
-    return f8843.counted_days(_form(a), exempt, excluded)
+    """Each year's days towards the substantial presence test, weighted: an exempt year counts only the last student
+    year's days not as a student; every other year counts all its days."""
+    exempt, last, not_student = exempt_years(a), last_student_year(a), a.days_not_exempt or 0
+    excluded = a.days[a.year] - not_student if a.year in exempt else 0
+    counted = f8843.counted_days(_form(a), exempt, excluded)
+    if last != a.year and last in exempt:  # changed in an earlier year: the days after the change count there
+        counted[last] = WEIGHTS[a.year - last] * not_student
+    return counted
 
 
 def _counting_lines(a: Answers, counted: dict[int, Fraction], exempt: list[int]) -> list[str]:
@@ -175,7 +231,7 @@ def _counting_lines(a: Answers, counted: dict[int, Fraction], exempt: list[int])
     lines = []
     for y, w in zip(years_of(a), WEIGHTS, strict=True):
         part = "all" if w == 1 else f"1/{w.denominator} of"
-        if y in exempt and y == a.year and a.days_not_exempt:
+        if y in exempt and y == last_student_year(a) and a.days_not_exempt:
             lines.append(f"{y}: {a.days_not_exempt} of your {a.days[y]} days were not as a student: {part} "
                          f"{a.days_not_exempt} = {show(counted[y])}.")
         elif y in exempt:
@@ -205,23 +261,25 @@ def decide(a: Answers) -> Result:
         notes.append("A school's Sprintax or GLACIER code is for nonresidents: those tools won't prepare a resident "
                      "return.")
         return _done(RESIDENT, steps, notes, [], {}, True)
-    if a.visa == TEACHER:
+    if was_teacher(a):
         steps.append("A J or Q teacher, trainee or researcher is exempt unless exempt in 2 of the 6 years before this "
                      "one, a different rule from a student's, and this check doesn't count it.")
         return _done(PRO, steps, notes, [], {}, False)
 
     exempt = exempt_years(a)
     past_five = False
-    if a.visa == STUDENT:
-        years = student_years(a)
-        n = years.index(a.year) + 1
-        past_five = n > STUDENT_YEARS
+    if was_student(a):
+        last, n = last_student_year(a), len(student_years(a))
+        over = n > STUDENT_YEARS
+        past_five = over and last == a.year
         away = f" (not counting {', '.join(map(str, a.gap_years))}, with no day in that status)" if a.gap_years else ""
-        steps.append(f"First year on a student visa: {a.first_year}{away}. {a.year} is your student year {n}. A "
+        steps.append(f"First year on a student visa: {a.first_year}{away}. {last} is your student year {n}. A "
                      f"student is exempt for {STUDENT_YEARS} calendar years, and any part of a year counts as a whole "
                      "year.")
-        steps.append(f"{a.year} is past the {STUDENT_YEARS} exempt years: every day you were here counts." if past_five
-                     else f"{a.year} is an exempt year: your days as a student don't count towards the test.")
+        steps.append(f"{last} is past the {STUDENT_YEARS} exempt years: every day you were here counts." if over
+                     else f"{last} is an exempt year: your days as a student don't count towards the test.")
+        if last != a.year:
+            steps.append(f"You weren't a student in {a.year}: every day you were here in {a.year} counts.")
     else:
         steps.append("Your visa doesn't make you an exempt individual: every day you were here counts.")
 
@@ -242,9 +300,9 @@ def decide(a: Answers) -> Result:
     last_resident_sure = a.year - 1 not in exempt and a.days[a.year - 1] >= 183
 
     if met:
-        if a.changed_status and a.year in exempt:
-            steps.append("Your status changed this year, so your residency would start on the day of the change: a "
-                         "dual-status year.")
+        if a.year in exempt:  # met on days not as a student alone, so the year is part student, part not
+            steps.append("You were a student for only part of the year, so your residency may cover only part of it: "
+                         "probably a dual-status year.")
             return _done(PRO, steps, notes, exempt, counted, met)
         if a.left_for_good:
             steps.append("You meet the test and left the US for good this year: your residency ends on the day you "
@@ -269,15 +327,13 @@ def decide(a: Answers) -> Result:
             return _done(RESIDENT, steps, notes, exempt, counted, met, STUDENT_RESIDENT)
         return _done(RESIDENT, steps, notes, exempt, counted, met)
 
-    if last_resident_sure and a.days[a.year]:
-        steps.append("You were a resident last year and don't meet the test this year: you were a resident until you "
-                     "left, a dual-status year.")
-        return _done(PRO, steps, notes, exempt, counted, met)
-    steps.append("You don't meet the test, so you are a nonresident for the whole year.")
-    if a.changed_status:
-        notes.append("Your status changed this year: days on the new visa count from now on, so you may be a resident "
-                     "next year.")
-    claims = a.year in exempt and a.days[a.year] > a.days_not_exempt
+    steps.append("You don't meet the test, so you are a nonresident for the whole year." + (
+        " Being a resident last year doesn't carry over: that residency ended by 31 December."
+        if last_resident_sure else ""))
+    if a.year in exempt and a.days_not_exempt and (a.changed_status or a.visa == OTHER):
+        notes.append("Your status changed this year: days not on a student visa count, so you may be a resident next "
+                     "year.")
+    claims = a.year in exempt and a.days[a.year] > (a.days_not_exempt or 0)
     if claims:
         steps.append("You left out days as an exempt student, so you file Form 8843 to say so, even with no income.")
     if a.us_income:

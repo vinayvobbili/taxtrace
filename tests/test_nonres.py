@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 from conftest import printed
 from test_k1 import draw
+from test_w2 import irs_copy
 
-from taxtrace import cli, f1042s, k1, nonres, text
+from taxtrace import cli, f1042s, k1, nonres, saved_forms, text
 
 AGENT = "Initech University"
 # (x, top, text) at the IRS form's label positions; the values are invented
@@ -75,7 +76,72 @@ def test_the_1042s_is_read_by_where_each_value_sits(tmp_path: Path):
                                                            "10": Decimal("1260.00")}
     assert (f.year, f.agent, f.failed) == (2026, AGENT, [])
     assert k1.verify(f, words[1]) == []
-    assert [q.text.split(":")[0] for q in f.questions] == ["box 3a has an exemption code"]
+    assert [q.text.split(":")[0] for q in f.questions] == ["box 3a has exemption code 04, a tax treaty"]
+
+
+@pytest.mark.parametrize(("code", "asked"), [("00", 0), ("02", 0), ("04", 1), ("03", 1)])
+def test_only_exemption_code_04_is_called_a_treaty(tmp_path: Path, code: str, asked: int):
+    face = [(x, top, code if phrase == "04" else phrase) for x, top, phrase in FORM_1042S]
+    path = draw(tmp_path / "2026 1042-S.pdf", [face])
+    (f,) = f1042s.read(path.name, {1: text.words(path, 1)})
+    assert len(f.questions) == asked and f.code("3a") == code
+    sheet = nonres.build(2026, [f.to_json()])
+    assert any(x.kind == "treaty" for x in sheet.flags) == (code == "04")
+    # a treaty scholarship shows both places as alternatives; any other only line 8r
+    assert [x.where.split()[0] for x in sheet.lines if x.source == "1042-S box 2"] == (
+        ["Either", "Or"] if code == "04" else ["Schedule"])
+
+
+def form_1042s(codes: dict[str, str], amounts: dict[str, str], year: int | None = 2026) -> dict:
+    return {"form": "1042-S", "file": "2026 1042-S.pdf", "page": 1, "year": year,
+            "codes": {box: {"quote": code} for box, code in codes.items()},
+            "amounts": {box: amount(value) for box, value in amounts.items()}}
+
+
+def test_a_printed_zero_in_box_10_is_the_credit():
+    withheld = lambda amounts: [(x.source, x.value) for x in nonres.build(  # noqa: E731
+        2026, [form_1042s({"1": "16"}, amounts)]).lines if x.group == nonres.TAX]
+    assert withheld({"7a": "140.00", "10": "0.00"}) == [("1042-S box 10", "0.00")]
+    assert withheld({"7a": "140.00"}) == [("1042-S box 7a", "140.00")]
+
+
+def test_income_the_sheet_cannot_place_and_forms_with_no_year_are_flagged(workspace_home: Path):
+    sheet = nonres.build(2026, [form_1042s({"1": "23"}, {"2": "500.00"})])
+    assert ("Not placed: ask the tool you file with", "500.00") in [(x.where, x.value) for x in sheet.lines]
+    assert "not placed" in [f.kind for f in sheet.flags]
+    forms = workspace_home / "forms"
+    forms.mkdir(parents=True)
+    (forms / "undated.json").write_text(json.dumps([form_1042s({"1": "16"}, {"2": "700.00"}, year=None)]))
+    sheet = nonres.build(2026, nonres.load(workspace_home, 2026))
+    assert sheet.lines == [] and "1 1042-S" in next(f.title for f in sheet.flags if f.kind == "no year")
+
+
+def test_the_country_shows_nowhere_masked(tmp_path: Path, workspace_home: Path, capsys):
+    path = draw(tmp_path / "2026 1042-S.pdf", [FORM_1042S])
+    assert cli.main(["1042s", str(path), "--layout"]) == 0 and cli.main(["handoff"]) == 0
+    out = printed(capsys)
+    assert "box 13b: ** at" in out and "(box 13b) = **" in out
+    assert "India" not in out and not re.search(r"\bIN\b", out)
+    views = [nonres.masked(nonres.build(2026, [form_1042s({"1": "16", "13b": c}, {})]), lambda s, names=False: s)
+             for c in ("IN", "CH", "FR")]
+    assert views[0] == views[1] == views[2]
+
+
+def test_readers_of_one_pdf_keep_each_others_forms(tmp_path: Path, workspace_home: Path):
+    path = draw(tmp_path / "2026 Combined.pdf", [irs_copy(), FORM_1042S])
+    saved = workspace_home / "forms" / "2026 Combined.json"
+    for command in ("w2", "1042s", "w2"):  # a second reading replaces its own forms only
+        cli.main([command, str(path)])
+    assert sorted(r["form"] for r in json.loads(saved.read_text())) == ["1042-S", "W-2"]
+
+
+def test_a_file_saved_before_forms_were_named_is_replaced_not_doubled(tmp_path: Path):
+    path = tmp_path / "old.json"
+    path.write_text(json.dumps([{"employer": "Initech", "amounts": {}}, {"form": "1098-T"}]))
+    saved_forms.save(tmp_path, "old", [{"form": "W-2"}], {"W-2"})
+    assert [r["form"] for r in json.loads(path.read_text())] == ["1098-T", "W-2"]
+    saved_forms.save_one(tmp_path, "stub", {"form": "paystub"})
+    assert json.loads((tmp_path / "stub.json").read_text()) == {"form": "paystub"}  # alone, as it always was
 
 
 def test_each_amount_lands_on_its_line():

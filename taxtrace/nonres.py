@@ -14,11 +14,12 @@ line 25g. A nonresident leaves off bank interest (section 871(i)) and can't clai
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from . import workspace
+from . import codes1042s, workspace
 
 INCOME, TAX, TREATY, LEAVE_OFF = "income", "withheld", "treaty", "leave off"
 GROUPS = {INCOME: "Income", TAX: "Tax already withheld", TREATY: "Schedule OI, item L (treaty income)",
@@ -37,6 +38,9 @@ COUNTRIES = {
     "CH": ("China", ["Article 20(c): up to 5,000 a year of pay while training or gaining experience",
                      "Article 20(b): scholarship or fellowship grants"]),
 }
+COUNTRY_BOX = "1042-S box 13b"
+COUNTRY_MASKED = ("Country code on the 1042-S (box 13b)", "**")  # what a masked view says: the country is personal
+TREATY_MASKED = "Treaty articles to check, by the 1042-S's country: the page names them"
 OTHER_COUNTRY = f"No pointer here for this country: find it in the IRS's treaty table ({TREATY_TABLE})."
 WHERE_TO_FILE = [
     ("Sprintax or GLACIER Tax Prep", "Many schools pay for one of them: ask your international student office. Both "
@@ -70,7 +74,7 @@ class Line:
 
 @dataclass
 class Flag:
-    kind: str  # "wrong form", "credit", "FICA", "interest", "8843", "state", "treaty"
+    kind: str  # "wrong form", "credit", "FICA", "interest", "8843", "state", "treaty", "not placed", "no year"
     title: str
     text: str
     url: str = ""
@@ -98,7 +102,8 @@ def load_all(home: Path) -> list[dict]:
 
 
 def load(home: Path, year: int) -> list[dict]:
-    return [r for r in load_all(home) if r.get("year") == year]
+    """The year's forms, and the ones with no year read: `build` flags those on every year's sheet."""
+    return [r for r in load_all(home) if r.get("year") in (year, None)]
 
 
 def _amount(row: dict, box: str) -> Decimal:
@@ -106,6 +111,10 @@ def _amount(row: dict, box: str) -> Decimal:
         return Decimal(str(row.get("amounts", {}).get(box, {}).get("amount") or 0))
     except InvalidOperation:
         return Decimal(0)
+
+
+def _code(row: dict, box: str) -> str:
+    return (row.get("codes", {}).get(box) or {}).get("quote", "")
 
 
 def _text(value: Decimal) -> str:
@@ -155,36 +164,62 @@ def _state(sheet: Sheet, state: str) -> None:
 
 
 def _1042s(sheet: Sheet, row: dict) -> None:
-    code = (row.get("codes", {}).get("1") or {}).get("quote", "")
-    country = (row.get("codes", {}).get("13b") or {}).get("quote", "")
-    if code == "16":
-        _add(sheet, row, "2", INCOME, "Schedule 1 (Form 1040), line 8r, carried to Form 1040-NR line 8",
-             "Scholarship or fellowship (1042-S box 2, income code 16)",
-             "Only what paid for more than tuition, fees and required course costs is taxable for a degree "
-             "candidate; box 2 may not show those costs. A treaty may exempt it: line 1k, item L.")
-    elif code in ("17", "18", "19", "20"):
+    code, exemption, country = _code(row, "1"), _code(row, "3a"), _code(row, "13b")
+    if code == codes1042s.SCHOLARSHIP:
+        _scholarship(sheet, row, treaty=exemption == codes1042s.TREATY)
+    elif code in codes1042s.PAY and exemption in ("", codes1042s.TREATY):
         _add(sheet, row, "2", TREATY, "Form 1040-NR, line 1k, only if you claim a treaty exemption for it",
              f"Pay on a 1042-S (income code {code})",
              "Not line 1a. If a treaty exempts it, it is the exempt amount for Schedule OI item L, column (d): "
              "your decision, not taxtrace's.")
-    credit = "10" if _amount(row, "10") else "7a"
+    elif code in codes1042s.PAY:
+        _add(sheet, row, "2", INCOME, "Not placed: ask the payer or the tool you file with",
+             f"Pay on a 1042-S (income code {code}, exemption code {codes1042s.exemption(exemption)})",
+             "Box 3a isn't 04, so the payer didn't treat this pay as exempt under a treaty. It goes on line 1k only if "
+             "a treaty does exempt it; otherwise it is taxable, so ask why it isn't on a W-2.")
+    else:
+        what = f"income code {codes1042s.income(code)}" if code else "an income code taxtrace couldn't read"
+        _add(sheet, row, "2", INCOME, "Not placed: ask the tool you file with", f"Income on a 1042-S with {what}",
+             "taxtrace places only scholarships and pay (income codes 16 to 20).")
+        sheet.flags.append(Flag("not placed", f"A 1042-S has {what}",
+                                "taxtrace places only scholarships and pay (income codes 16 to 20), so this form's "
+                                "income has no line here. Don't leave it off: enter the form in the tool you file with "
+                                "or ask your school's tax office.", INSTRUCTIONS))
+    printed = row.get("amounts", {}).get("10") or {}
+    credit = "10" if printed.get("amount") is not None else "7a"  # a printed 0.00 is the credit: box 7a was repaid
     _add(sheet, row, credit, TAX, "Form 1040-NR, line 25g", "Tax withheld on the 1042-S "
          f"(box {credit})", "Attach the 1042-S to the front of the return.", "1042-S")
     if country:
         name, pointers = COUNTRIES.get(country, (country, []))
         sheet.lines.append(Line(TREATY, "Schedule OI, item L, column (a): country", "Country code on the 1042-S "
                                 f"(box 13b): {name}", country, row.get("file", ""), row.get("page", 0),
-                                "1042-S box 13b", "The treaty country is the one you lived in before coming: "
+                                COUNTRY_BOX, "The treaty country is the one you lived in before coming: "
                                 "check it."))
         for p in pointers or [OTHER_COUNTRY]:
             text = f"{name}, {p}" if pointers else p
             if text not in sheet.treaty:
                 sheet.treaty.append(text)
-    if (row.get("codes", {}).get("3a") or {}).get("quote"):
-        sheet.flags.append(Flag("treaty", "The payer used an exemption code (box 3a)",
-                                "It treated some of this payment as exempt. Whether the treaty applies to you is your "
-                                "call with the filing tool: item L asks for the article, the months claimed in earlier "
-                                "years and the amount.", INSTRUCTIONS))
+    if exemption == codes1042s.TREATY:
+        sheet.flags.append(Flag("treaty", "The payer used the tax treaty exemption code (box 3a, code 04)",
+                                "It withheld less or nothing because of a treaty. Whether the treaty applies to you is "
+                                "your call with the filing tool: item L asks for the article, the months claimed in "
+                                "earlier years and the amount.", INSTRUCTIONS))
+
+
+def _scholarship(sheet: Sheet, row: dict, treaty: bool) -> None:
+    """Box 2 of a scholarship's 1042-S: line 8r, or line 1k for what a treaty exempts, never both."""
+    what = "Scholarship or fellowship (1042-S box 2, income code 16)"
+    line_8r = "Schedule 1 (Form 1040), line 8r, carried to Form 1040-NR line 8"
+    costs = ("Only what paid for more than tuition, fees and required course costs is taxable for a degree candidate; "
+             "box 2 may not show those costs.")
+    if not treaty:
+        _add(sheet, row, "2", INCOME, line_8r, what, f"{costs} If a treaty exempts it, line 1k and item L instead.")
+        return
+    _add(sheet, row, "2", INCOME, f"Either {line_8r}", what,
+         f"For any part no treaty exempts. The same money as the line 1k entry: never enter it on both. {costs}")
+    _add(sheet, row, "2", TREATY, "Or Form 1040-NR, line 1k, with Schedule OI item L", what,
+         "For the part you claim a treaty exempts (item L, column (d)), instead of line 8r: your decision, not "
+         "taxtrace's.")
 
 
 def _interest(sheet: Sheet, row: dict) -> None:
@@ -200,6 +235,13 @@ def _interest(sheet: Sheet, row: dict) -> None:
 def build(year: int, rows: list[dict]) -> Sheet:
     """The hand-off sheet for a year from the saved readings of its W-2s, 1042-Ss, 1099-INTs and 1098-Ts."""
     sheet = Sheet(year)
+    undated = Counter(r.get("form") for r in rows if r.get("year") is None)
+    rows = [r for r in rows if r.get("year") is not None]
+    if undated:
+        kinds = ", ".join(f"{n} {kind}" for kind, n in undated.items())
+        sheet.flags.append(Flag("no year", f"Read with no tax year, so not on this sheet: {kinds}",
+                                "taxtrace couldn't find the year printed on the form. Look at it: if it is for "
+                                f"{year}, add its amounts yourself."))
     for kind, fn in (("W-2", _w2), ("1042-S", _1042s), ("1099-INT", _interest)):
         found = [r for r in rows if r.get("form") == kind]
         sheet.documents[kind] = len(found)
@@ -239,16 +281,20 @@ def to_markdown(sheet: Sheet) -> str:
     return "\n".join(out) + "\n"
 
 
+def masked_entry(line: Line, mask) -> tuple[str, str]:
+    """What a line is and its value, for anywhere but the person's own page and file."""
+    if line.source == COUNTRY_BOX:
+        return COUNTRY_MASKED
+    return line.what, mask(line.value) if line.value else ""
+
+
 def masked(sheet: Sheet, mask) -> dict:
     """The sheet for an assistant: lines and flags as they are, each value and document name masked."""
     data = sheet.to_json()
-    for line in data["lines"]:
-        line["value"] = mask(line["value"]) if line["value"] else ""
+    for line, own in zip(data["lines"], sheet.lines, strict=True):
+        line["what"], line["value"] = masked_entry(own, mask)
         line["doc"] = mask(line["doc"], names=True)
-    for line in data["lines"]:
-        if line["source"] == "1042-S box 13b":  # the country is the person's own
-            line["what"], line["value"] = "Country code on the 1042-S (box 13b)", "**"
-    data["treaty"] = [f"{len(sheet.treaty)} treaty article(s) to check for the 1042-S's country; the page names them"]
+    data["treaty"] = [TREATY_MASKED] if sheet.treaty else []  # no count: it differs by country
     for flag in data["flags"]:
         if flag["kind"] == "state":  # which state is the person's own
             flag["text"], flag["url"] = STATE_GENERIC, ""

@@ -24,4 +24,5 @@ def masked_view(year: int | None = None) -> dict:
     """The sheet an assistant may see: lines, line numbers and flags as they are; every value and name masked."""
     sheet, years = _sheet(year)
     return {**nonres.masked(sheet, review.masker()), "years": years,
-            "empty": not sheet.lines and not any(sheet.documents.values())}
+            "empty": not sheet.lines and not any(sheet.documents.values())
+            and not any(f.kind == "no year" for f in sheet.flags)}

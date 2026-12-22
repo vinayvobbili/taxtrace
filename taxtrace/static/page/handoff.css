@@ -10,5 +10,5 @@
 .ho-group ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .ho-flag { list-style: square; }
 .ho-flag.wrong-form, .ho-flag.FICA, .ho-flag.credit { color: inherit; }
-.ho-flag.wrong-form b, .ho-flag.FICA b, .ho-flag.credit b { color: var(--bad); }
+.ho-flag.wrong-form b, .ho-flag.FICA b, .ho-flag.credit b, .ho-flag.not-placed b, .ho-flag.no-year b { color: var(--bad); }
 @media print { .handoff > button, #handoff-body .btn { display: none; } #handoff-body[hidden] { display: none; } }

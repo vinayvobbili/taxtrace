@@ -49,13 +49,13 @@ def test_the_weighted_sum_counts_prior_years_past_the_fifth():
 
 
 def test_fractions_stay_exact_until_shown():
-    got = decide(visa="other", days={"2026": 100, "2025": 100, "2024": 100}, first_year=None)
+    got = decide(visa="other", before="neither", days={"2026": 100, "2025": 100, "2024": 100}, first_year=None)
     assert got.total == Fraction(100) + Fraction(100, 3) + Fraction(100, 6)
     assert got.to_json()["counted"] == {"2026": "100", "2025": "33.3", "2024": "16.7"}
 
 
 def test_under_31_days_this_year_never_meets_the_test():
-    got = decide(visa="other", first_year=None, days={"2026": 30, "2025": 365, "2024": 366})
+    got = decide(visa="other", before="neither", first_year=None, days={"2026": 30, "2025": 365, "2024": 366})
     assert got.total > 183 and not got.meets_test
 
 
@@ -70,12 +70,56 @@ def test_status_change_in_an_exempt_year():
     assert decide(changed_status=True, days_not_exempt=200).outcome == r.PRO
 
 
+FULL = {"2026": 365, "2025": 365, "2024": 365}
+WORK_VISA = {"visa": "other", "before": "student", "first_year": 2023, "last_year": 2026, "days": FULL}
+
+
+def test_a_student_who_changed_to_a_work_visa_is_not_a_full_year_resident():
+    """F-1 to H-1B on 1 October: 92 days count, the F-1 days don't. Past 183 it is dual-status, never a 1040."""
+    got = decide(**WORK_VISA, changed_status=True, days_not_exempt=92)
+    assert got.total == 92 and got.outcome == r.NR and "8843" in got.headline
+    assert decide(**WORK_VISA, days_not_exempt=200).outcome == r.PRO
+
+
+def test_a_change_in_an_earlier_year_counts_that_years_days_after_it():
+    """F-1 to H-1B on 1 October 2025: 2025's 92 days on the work visa count at a third, 2024's not at all."""
+    days = {"2026": 160, "2025": 365, "2024": 366}
+    got = decide(**{**WORK_VISA, "last_year": 2025, "days": days}, days_not_exempt=92)
+    assert got.counted == {2026: 160, 2025: Fraction(92, 3), 2024: 0} and got.meets_test
+    got = decide(**{**WORK_VISA, "last_year": 2025, "days": days}, days_not_exempt=0)
+    assert got.total == 160 and got.outcome == r.NR and "8843" not in got.headline
+
+
+@pytest.mark.parametrize("more", [
+    {"visa": "other", "first_year": None, "days": FULL, "changed_status": True},  # says nothing of student time
+    {**WORK_VISA, "last_year": None}, WORK_VISA, {**WORK_VISA, "days_not_exempt": 0},
+    {"changed_status": True}, {"changed_status": True, "days_not_exempt": 0},  # a change, and no day counted
+])
+def test_a_status_change_is_asked_about_never_assumed(more):
+    with pytest.raises(r.Invalid):
+        decide(**more)
+
+
+def test_one_student_visa_to_another_has_no_days_to_count():
+    assert decide(changed_status=True, both_student=True).outcome == r.NR
+
+
+def test_resident_last_year_who_does_not_meet_the_test_is_a_nonresident():
+    """The IRS's own residency examples (M, J-1 to F-1): residency ended on 31 December of the year before."""
+    got = decide(first_year=2019, days={"2026": 20, "2025": 300, "2024": 300})
+    assert got.outcome == r.NR and any("doesn't carry over" in s for s in got.steps)
+
+
+def test_a_green_card_answer_needs_no_days():
+    assert decide(green_card="all_year", first_year=None, days={}).outcome == r.RESIDENT
+
+
 @pytest.mark.parametrize("more", [
     {"green_card": "in_year"},  # a green card gained or given up mid-year
     {"visa": "teacher"},  # the 2-of-6 teacher and trainee rule
     {"first_year": 2021, "left_for_good": True},  # a resident who left: residency ends mid-year
     {"first_year": 2021, "away_jan1": True},  # first resident year, arrived after 1 January
-    {"first_year": 2019, "days": {"2026": 20, "2025": 300, "2024": 300}},  # resident last year, not this year
+    {"visa": "other", "before": "teacher"},  # teacher or trainee time in the three years
 ])
 def test_dual_status_and_out_of_scope_cases_are_refused(more):
     got = decide(**more)
@@ -89,7 +133,8 @@ def test_resident_last_year_away_on_jan1_stays_a_resident():
 
 def test_green_card_all_year_is_a_resident_and_other_visas_count_every_day():
     assert decide(green_card="all_year").outcome == r.RESIDENT
-    got = decide(visa="other", first_year=None, us_income=False, days={"2026": 60, "2025": 0, "2024": 0})
+    days = {"2026": 60, "2025": 0, "2024": 0}
+    got = decide(visa="other", before="neither", first_year=None, us_income=False, days=days)
     assert got.outcome == r.NONE
 
 

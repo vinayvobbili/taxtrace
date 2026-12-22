@@ -11,7 +11,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from . import __version__, f8843_cli, importer, redact, text, workspace
+from . import __version__, f8843_cli, importer, redact, saved_forms, text, workspace
 
 PRIVACY_CHOICES = ("masked", "amounts")  # chat.PRIVACY, named here so the parser doesn't import the chat
 
@@ -707,8 +707,7 @@ def cmd_w2(args: argparse.Namespace) -> int:
                 for box, v in {**f.amounts, **f.box_12}.items():
                     print(f"  box {box}: {masked(v.quote)} at {v.top}, {v.x0}")
         if found:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / f"{doc.stem}.json").write_text(json.dumps([f.to_json() for f in found], indent=2) + "\n")
+            saved_forms.save(out, doc.stem, [f.to_json() for f in found], {"W-2"})
             written += 1
     print(f"wrote to {out}" if written else "no W-2s found")
     return 1 if failed else 0
@@ -765,8 +764,7 @@ def cmd_1098(args: argparse.Namespace) -> int:
                 for box, v in f.amounts.items():
                     print(f"  box {box}: {masked(v.quote)} at {v.top}, {v.x0}")
         if found:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / f"{doc.stem}.json").write_text(json.dumps([f.to_json() for f in found], indent=2) + "\n")
+            saved_forms.save(out, doc.stem, [f.to_json() for f in found], {"1098"})
             written += 1
     print(f"wrote to {out}" if written else "no 1098s found")
     return 1 if failed else 0
@@ -822,8 +820,7 @@ def cmd_1098t(args: argparse.Namespace) -> int:
                 for box, v in f.amounts.items():
                     print(f"  box {box}: {masked(v.quote)} at {v.top}, {v.x0}")
         if found:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / f"{doc.stem}.json").write_text(json.dumps([f.to_json() for f in found], indent=2) + "\n")
+            saved_forms.save(out, doc.stem, [f.to_json() for f in found], {"1098-T"})
             written += 1
     print(f"wrote to {out}\n{education.NOTE}" if written else "no 1098-Ts found")
     return 1 if failed else 0
@@ -976,9 +973,8 @@ def cmd_1099(args: argparse.Namespace) -> int:
                     print(f"  box {box} {masked(label)}: " + (f"{masked(v.quote)} at {v.top}, {v.x0}" if v else
                                                               masked(f.words.get(box, "")) or "blank"))
         if found or sales_form:
-            out.mkdir(parents=True, exist_ok=True)
             saved = [f.to_json() for f in found] + ([sales_form.to_json()] if sales_form else [])
-            (out / f"{doc.stem}.json").write_text(json.dumps(saved, indent=2) + "\n")
+            saved_forms.save(out, doc.stem, saved, {"1099-DIV", "1099-INT", "1099-B"})
             written += 1
     print(f"wrote to {out}" if written else "no 1099-DIVs, 1099-INTs or 1099-Bs found")
     return 1 if failed else 0
@@ -1066,8 +1062,7 @@ def cmd_paystub(args: argparse.Namespace) -> int:
             print(f"  failed: {c.what}")
         for q in stub.questions:
             print(f"  question: {q.text}")
-        out.mkdir(parents=True, exist_ok=True)
-        (out / f"{doc.stem}.json").write_text(json.dumps(stub.to_json(args.rate, filing), indent=2) + "\n")
+        saved_forms.save_one(out, doc.stem, stub.to_json(args.rate, filing))
         written += 1
     print(f"wrote to {out}" if written else "no pay stubs found")
     return 1 if failed else 0

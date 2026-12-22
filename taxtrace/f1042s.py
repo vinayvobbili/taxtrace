@@ -17,6 +17,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal
 
+from . import codes1042s
 from .k1 import Value
 from .prior import YEAR, Check, Question, _rows, amount
 from .w2 import DOWN, LEFT, MONEY, NAME_GAP, NEAR_ROW, ROW, Place, _squeezed
@@ -39,9 +40,6 @@ LABEL_START = re.compile(r"^\d{1,2}[a-z]?$")
 GLUED = re.compile(r"^(\d{1,2}[a-z]?)([A-Z].*)$")
 CHAR = 3.9  # points: about a digit's width at the form's size
 GLUE = 6.0 # points: a label's first word starts this close after its box number
-SCHOLARSHIP = "16"
-PAY = {"17": "independent personal services", "18": "dependent personal services (wages)", "19": "teaching",
-       "20": "studying and training"}
 
 
 @dataclass
@@ -198,12 +196,16 @@ def _checks(f: F1042S) -> None:
         f.check("box 7a is no more than box 2", f.amount("7a") <= f.amount("2"),
                 f"{f.amounts['7a'].quote} against {f.amounts['2'].quote}")
     code = f.code("1")
-    if code and code != SCHOLARSHIP and code not in PAY:
-        f.ask(f"box 1 income code {code} isn't a scholarship or pay for study: the hand-off sheet doesn't place it",
-              code)
-    if f.code("3a"):
-        f.ask("box 3a has an exemption code: the payer treated some of this as exempt, so check whether a treaty "
-              "covers it (Schedule OI, item L) and keep a copy of what you gave the payer", f.code("3a"))
+    if code and code != codes1042s.SCHOLARSHIP and code not in codes1042s.PAY:
+        f.ask(f"box 1 income code {codes1042s.income(code)} isn't a scholarship or pay for study: the hand-off sheet "
+              "doesn't place it", code)
+    exemption = f.code("3a")
+    if exemption == codes1042s.TREATY:
+        f.ask("box 3a has exemption code 04, a tax treaty: the payer withheld less or nothing because of it, so check "
+              "that the treaty covers you (Schedule OI, item L) and keep a copy of what you gave the payer", exemption)
+    elif exemption and exemption not in codes1042s.ORDINARY:
+        f.ask(f"box 3a has exemption code {codes1042s.exemption(exemption)}, which isn't a tax treaty: ask the payer "
+              "why it was used", exemption)
 
 
 def read(name: str, pages: dict[int, list[dict]]) -> list[F1042S]:

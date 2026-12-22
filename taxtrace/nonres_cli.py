@@ -4,9 +4,8 @@
 from __future__ import annotations
 
 import argparse
-import json
 
-from . import nonres, redact, text, workspace
+from . import nonres, redact, saved_forms, text, workspace
 
 HANDOFF = "handoff"  # <workspace>/handoff/<year>.md
 
@@ -54,10 +53,10 @@ def cmd_1042s(args: argparse.Namespace) -> int:
                 print(f"  question: {q.text}" + (f" ({masked(q.quote)})" if q.quote else ""))
             if args.layout:
                 for box, v in {**f.codes, **f.amounts}.items():
-                    print(f"  box {box}: {masked(v.quote)} at {v.top}, {v.x0}")
+                    # a country code can be a word the masking keeps (IN), and it is the person's own
+                    print(f"  box {box}: {'**' if box == '13b' else masked(v.quote)} at {v.top}, {v.x0}")
         if found:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / f"{doc.stem}.json").write_text(json.dumps([f.to_json() for f in found], indent=2) + "\n")
+            saved_forms.save(out, doc.stem, [f.to_json() for f in found], {"1042-S"})
             written += 1
     print(f"wrote to {out}" if written else "no 1042-Ss found")
     return 1 if failed else 0
@@ -83,13 +82,16 @@ def cmd_handoff(args: argparse.Namespace) -> int:
     home = workspace.outside_git(workspace.home())
     year = args.year or latest_year(home)
     if year is None:
-        print("no W-2 or 1042-S read yet: run `taxtrace w2` and `taxtrace 1042s` first")
+        print("the W-2s and 1042-Ss read have no tax year: name it, such as `taxtrace handoff 2026`"
+              if any(r["form"] in ("W-2", "1042-S") for r in nonres.load_all(home)) else
+              "no W-2 or 1042-S read yet: run `taxtrace w2` and `taxtrace 1042s` first")
         return 1
     sheet = nonres.build(year, nonres.load(home, year))
     mask = review.masker()
     print(f"{year} hand-off sheet: " + ", ".join(f"{n} {kind}" for kind, n in sheet.documents.items() if n))
     for line in sheet.lines:
-        print(f"  {line.where}: {line.what} = {mask(_value(line))} ({line.source}, page {line.page})")
+        what, value = nonres.masked_entry(line, mask)
+        print(f"  {line.where}: {what} = {value or '-'} ({line.source}, page {line.page})")
     for flag in sheet.flags:
         print(f"  watch: {flag.title}")
     out = home / HANDOFF
@@ -97,10 +99,6 @@ def cmd_handoff(args: argparse.Namespace) -> int:
     (out / f"{year}.md").write_text(nonres.to_markdown(sheet))
     print(f"wrote to {out / f'{year}.md'}")
     return 0
-
-
-def _value(line: nonres.Line) -> str:
-    return line.value or "-"
 
 
 def register(sub) -> None:
