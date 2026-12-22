@@ -1,4 +1,5 @@
-"""What a finished Short must be, checked: its length, its .vtt (cues of two short lines, never overlapping,
+"""What a finished Short must be, checked: its length, its first frame and cover picture (the
+thumbnail), its .vtt (cues of two short lines, never overlapping,
 covering the voice), and its sound (no clipping, the chimes no louder than the voice, the closing rung out to
 silence, sound and picture ending together).
 
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import json
 import re
 import subprocess
 import sys
@@ -24,6 +26,7 @@ import captions
 
 SHORTEST, LONGEST = 30.0, 40.0  # seconds
 VTT_CHARS, VTT_LINES = 42, 2  # a caption cue: at most two lines of 42 letters (the captions are a .vtt, not burned in)
+FRAME0_MOST = 12.0  # grey levels: the thumbnail through the encoder is within a few; another page is over 30
 SHORTEST_CUE = 20  # letters: a shorter cue is joined to its neighbour
 VTT_GAP = 0.3  # seconds of the voice a cue may leave uncovered
 PEAK_MOST = -0.5  # dBFS: a louder peak is clipping, or as good as
@@ -160,15 +163,48 @@ def _peak(video: Path) -> float:
     return float(found.group(1)) if found else 0.0
 
 
+def _streams(video: Path) -> list[dict]:
+    run = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration:stream_disposition",
+                          "-of", "json", str(video)], capture_output=True, text=True, check=True)
+    return json.loads(run.stdout)["streams"]
+
+
 def stream_lengths(video: Path) -> dict[str, float]:
-    run = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0",
-                          str(video)], capture_output=True, text=True, check=True)
-    out = {}
-    for row in run.stdout.split():
-        kind, _, seconds = row.partition(",")
-        if seconds and seconds != "N/A":
-            out[kind] = float(seconds)
-    return out
+    """The picture's and the sound's length in seconds (the attached cover picture is neither)."""
+    return {s["codec_type"]: float(s["duration"]) for s in _streams(video)
+            if s.get("duration", "N/A") != "N/A" and not s["disposition"]["attached_pic"]}
+
+
+def attached_pictures(video: Path) -> int:
+    """How many cover pictures the file carries."""
+    return sum(1 for s in _streams(video) if s["disposition"]["attached_pic"])
+
+
+def first_frame_diff(video: Path, picture: Path) -> float:
+    """How far the video's first frame is from `picture`: the mean difference of their grey pixels at a small size,
+    0 (the same) to 255."""
+    import numpy as np
+
+    def grey(source: Path, *options: str):
+        raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(source), *options, "-frames:v", "1", "-vf",
+                              "scale=108:192,format=gray", "-f", "rawvideo", "-"], capture_output=True,
+                             check=True).stdout
+        return np.frombuffer(raw, dtype="u1").astype("float64")
+
+    return float(np.mean(np.abs(grey(video, "-map", "0:v:0") - grey(picture))))
+
+
+def first_frame_fault(diff: float) -> str:
+    """Empty when the first frame is the thumbnail (FRAME0_MOST is far under a different page's distance)."""
+    if diff > FRAME0_MOST:
+        return (f"its first frame is not the thumbnail (it differs by {diff:.1f}; at most {FRAME0_MOST:g}): "
+                "a previewer would show the page, not the topic")
+    return ""
+
+
+def cover_fault(pictures: int) -> str:
+    """Empty when the file carries exactly one cover picture."""
+    return "" if pictures == 1 else f"the file carries {pictures} cover pictures; it needs exactly one"
 
 
 def measure(video: Path, voice: list[tuple[float, float]], opening: float, closing: float) -> Levels:
@@ -191,12 +227,17 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--voice", action="append", default=[], metavar="START:END", help="when the narration speaks")
     ap.add_argument("--opening", type=float, default=1.75)
     ap.add_argument("--closing", type=float, default=3.0)
+    ap.add_argument("--thumbnail", type=Path, help="the thumbnail PNG: frame 0 must be it, and the cover picture there")
     args = ap.parse_args(argv)
     spans = [tuple(float(v) for v in s.split(":")) for s in args.voice]
     lv = measure(args.video, spans, args.opening, args.closing)
     seconds = stream_lengths(args.video).get("video", 0.0)
     print(f"{seconds:.2f} s; {lv}")
     wrong = [w for w in [length_fault(seconds), *level_faults(lv)] if w]
+    if args.thumbnail:
+        diff = first_frame_diff(args.video, args.thumbnail)
+        print(f"first frame differs from the thumbnail by {diff:.1f}; {attached_pictures(args.video)} cover picture(s)")
+        wrong += [w for w in [first_frame_fault(diff), cover_fault(attached_pictures(args.video))] if w]
     if wrong:
         sys.exit("; ".join(wrong))
 

@@ -31,8 +31,14 @@ Captions are never burned into the video: upload `NAME.vtt` in Studio, Subtitles
   slidecast's own 124 BPM bed, or beds.py's `sunrise`, `pulse`, `bounce`, `anthem`, `spark`, 118 to 132 BPM, all in C
   with a build every 8 bars, so the chimes, the same over every bed, fit them all). A test fails when two specs share
   one. The build fails on a clipped peak, a chime louder than the voice, an end cut mid-ring, sound and picture
-  ending apart, a length outside 30 to 40 s, or a bad .vtt (a cue over 2 lines or 42 letters a line, two cues up
+  ending apart, a length outside 30 to 40 s, a first frame that is not the thumbnail, a file without its cover
+  picture, or a bad .vtt (a cue over 2 lines or 42 letters a line, two cues up
   at once, or voice no cue covers).
+
+- The thumbnail is also frame 0: it fills the picture for the first half second (the opening chime is already
+  sounding; the voice still starts after it) and fades into the page (short_cover.py), and it is the mp4's attached
+  cover picture, so QuickTime, Finder and any feed that previews frame 0 show the topic, never the page's first
+  screen. The build checks frame 0 against the thumbnail and that the file carries one cover picture.
 
 ## Writing a spec
 
@@ -86,5 +92,6 @@ thumbnail at phone size and at the small feed size too: the headline readable, t
 | `short_layers.py`, `short_layout.py` | Frames from the HTML, layered with the recording by ffmpeg; where everything sits |
 | `short_sound.py`, `beds.py`, `chimes.py` | The spec's bed fitted to the Short, ducked under the voice, and the two chimes |
 | `short_checks.py` | Length, .vtt and sound rules (tests/test_shorts.py) |
+| `short_cover.py` | The thumbnail as the first half second and the attached cover picture of the mp4 |
 | `short_capture.py`, `short_thumb.py` | The still of the feature's page, and the designed thumbnail drawn from it |
 | `short_build.py`, `make-short` | The command |

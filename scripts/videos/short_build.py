@@ -1,7 +1,7 @@
 """Render a YouTube Short from its spec (scripts/videos/shorts/NAME.toml): about 35 seconds, 1080 x 1920, three beats
 of the real page on a made-up workspace and an end card, a Kokoro voice, a .vtt (the captions are never burned in:
 the viewer turns them on in YouTube), the opening and closing chimes over an upbeat bed, and a designed thumbnail
-built from a capture of the feature's own page.
+built from a capture of the feature's own page, which is also the video's first half second and its cover picture.
 
     scripts/videos/make-short build NAME [--reuse-recording] [--voice kokoro|silent]   # the Short, checked
     scripts/videos/make-short dry NAME          # a still of the page after each beat, to check the framing (cheap)
@@ -32,6 +32,7 @@ import captions  # noqa: E402
 import chimes  # noqa: E402
 import short_art as art  # noqa: E402
 import short_checks as checks  # noqa: E402
+import short_cover  # noqa: E402
 import short_layers as layers  # noqa: E402
 import short_layout as layout  # noqa: E402
 import short_page  # noqa: E402
@@ -122,7 +123,7 @@ def voice_spans(beats: list[art.Beat], spoken: dict, end_start: float) -> list[t
 
 
 def check(spec: short_spec.Spec, out: Path, beats: list[art.Beat], end_start: float, end_cues: list,
-          spoken: dict) -> str:
+          spoken: dict, cover: Path) -> str:
     """Every rule a finished Short keeps; exits naming each one it breaks. Writes the .vtt (the captions are not
     burned in: the viewer turns them on). Returns what was measured."""
     all_cues = [(b.start + a, b.start + e, t) for b in beats for a, e, t in b.cues]
@@ -132,7 +133,8 @@ def check(spec: short_spec.Spec, out: Path, beats: list[art.Beat], end_start: fl
     lv = checks.measure(out, voice, chimes.INTRO_SECONDS, chimes.OUTRO_SECONDS)
     seconds = checks.stream_lengths(out).get("video", 0.0)
     wrong = [w for w in [checks.length_fault(seconds), *checks.vtt_faults(all_cues, voice),
-                         *checks.level_faults(lv)] if w]
+                         *checks.level_faults(lv), checks.cover_fault(checks.attached_pictures(out)),
+                         checks.first_frame_fault(checks.first_frame_diff(out, cover))] if w]
     said = f"{seconds:.2f} s; {lv}"
     if wrong:
         sys.exit(f"{spec.slug}: " + "; ".join(wrong) + f" ({said})")
@@ -192,10 +194,11 @@ def build(spec: short_spec.Spec, where: Path, voice: str, reuse: bool) -> Path:
         finally:
             browser.close()
     short_sound.limit(out)
-    print(f"checked: {check(spec, out, beats, total, end_cues, spoken)}", flush=True)
+    cover = thumbnail(spec, where)
+    short_cover.apply(out, cover)
+    print(f"checked: {check(spec, out, beats, total, end_cues, spoken, cover)}", flush=True)
     shot = next(b for b in beats if b.key == spec.poster[0])
     slidecast.video.poster(out, where / f"{spec.slug}_poster.jpg", at=shot.start + spec.poster[1], ffmpeg=ffmpeg)
-    thumbnail(spec, where)
     youtube_text(spec, where)
     return out
 

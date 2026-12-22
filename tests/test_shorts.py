@@ -106,6 +106,13 @@ def test_a_spec_names_the_page_its_thumbnail_is_of_and_a_known_bed():
         short_spec.parse(data, "import.toml")
 
 
+def test_a_first_frame_that_is_not_the_thumbnail_or_a_missing_cover_is_a_fault():
+    assert checks.first_frame_fault(2.5) == ""
+    assert "not the thumbnail" in checks.first_frame_fault(48.0)
+    assert checks.cover_fault(1) == ""
+    assert "needs exactly one" in checks.cover_fault(0)
+
+
 def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():
     good = checks.Levels(peak=-1.2, opening=-20.0, closing=-22.0, voice=-17.0, ending=-60.0, apart=0.02)
     assert checks.level_faults(good) == []
