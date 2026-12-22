@@ -28,6 +28,7 @@ def _load(name: str):
 short_spec = _load("short_spec")
 checks = _load("short_checks")
 layout = sys.modules["short_layout"]
+short_sound = sys.modules["short_sound"]
 
 
 def raw(name: str = "import") -> dict:
@@ -74,15 +75,35 @@ def test_cues_fit_two_lines_and_share_the_spoken_time():
             "what it skips.")
     cues = checks.cues(line, 6.0, lead=1.75)
     assert cues[0][0] == 1.75 and cues[-1][1] == pytest.approx(7.75, abs=0.01)
-    assert all(len(checks.cue_lines(t)) <= layout.CAPTION_LINES for _, _, t in cues)
-    assert " ".join(t for _, _, t in cues) == line
-    assert checks.caption_faults(cues) == []
+    assert all(len(t.split("\n")) <= checks.VTT_LINES and all(len(x) <= checks.VTT_CHARS for x in t.split("\n"))
+               for _, _, t in cues)
+    assert " ".join(t.replace("\n", " ") for _, _, t in cues) == line
+    assert checks.vtt_faults(cues, [(1.75, 7.75)]) == []
 
 
-def test_a_caption_running_past_the_safe_area_or_overlapping_is_a_fault():
+def test_a_vtt_with_long_overlapping_or_missing_cues_is_a_fault():
     long = "word " * 40
-    assert any("safe area" in w for w in checks.caption_faults([(0.0, 2.0, long.strip())]))
-    assert any("still up" in w for w in checks.caption_faults([(0.0, 2.0, "One."), (1.5, 3.0, "Two.")]))
+    assert any("lines of" in w for w in checks.vtt_faults([(0.0, 2.0, long.strip())], []))
+    assert any("still up" in w for w in checks.vtt_faults([(0.0, 2.0, "One."), (1.5, 3.0, "Two.")], []))
+    assert any("no caption" in w for w in checks.vtt_faults([(0.0, 2.0, "One.")], [(0.0, 5.0)]))
+
+
+def test_no_two_specs_share_a_music_bed():
+    beds = [short_spec.load(n).music for n in short_spec.names()]
+    assert len(set(beds)) == len(beds)
+    assert len(short_sound.BEDS) >= 4 and all(118 <= short_sound.BPM[b] <= 132 for b in short_sound.BEDS)
+
+
+def test_a_spec_names_the_page_its_thumbnail_is_of_and_a_known_bed():
+    for field in ("page", "crop"):
+        data = raw()
+        data["thumbnail"].pop(field)
+        with pytest.raises(short_spec.SpecError, match=f"`{field}` is missing"):
+            short_spec.parse(data, "import.toml")
+    data = raw()
+    data["music"] = "polka"
+    with pytest.raises(short_spec.SpecError, match="no music"):
+        short_spec.parse(data, "import.toml")
 
 
 def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():

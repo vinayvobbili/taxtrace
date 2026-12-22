@@ -5,6 +5,7 @@ slug = "chat"
 title = "Chat: ask a question in plain English, answered on your own computer"
 workspace = "household"
 start = "home"
+music = "pulse"
 
 [[beats]]
 key = "ask"
@@ -62,8 +63,11 @@ at = 2.0
 
 [thumbnail]
 lines = ["Ask your", "tax papers"]
-art = "chat"
 pose = "hello"
+under = ["Answered on", "your computer"]
+page = "home"
+crop = [290, 570]
+actions = [{ ask = "Which document shows my mortgage interest?" }, { hold = 1.5 }]
 
 [youtube]
 title = "Ask a tax question in plain English, answered on your computer #shorts"

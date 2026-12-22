@@ -1,16 +1,19 @@
 """Render a YouTube Short from its spec (scripts/videos/shorts/NAME.toml): about 35 seconds, 1080 x 1920, three beats
-of the real page on a made-up workspace and an end card, a Kokoro voice, burned-in captions and a .vtt, the opening
-and closing chimes over an upbeat bed, and a designed thumbnail.
+of the real page on a made-up workspace and an end card, a Kokoro voice, a .vtt (the captions are never burned in:
+the viewer turns them on in YouTube), the opening and closing chimes over an upbeat bed, and a designed thumbnail
+built from a capture of the feature's own page.
 
     scripts/videos/make-short build NAME [--reuse-recording] [--voice kokoro|silent]   # the Short, checked
     scripts/videos/make-short dry NAME          # a still of the page after each beat, to check the framing (cheap)
     scripts/videos/make-short thumbnail NAME    # only the thumbnail
+    scripts/videos/make-short captions NAME     # only the .vtt, again, from the last build's work folder
     scripts/videos/make-short list              # the specs there are
 
 Writes ~/work/taxtrace-shorts/NAME/ (outside every repo): NAME.mp4, NAME.vtt, NAME_thumbnail.png, NAME_poster.jpg,
 title.txt and description.md (to paste into YouTube Studio; nothing is uploaded here), and work/ (the recording and
-the layers). A render that breaks a rule exits: under 30 s or over 40, a caption outside the safe area, a clipped
-peak, a chime louder than the voice, an end cut while the closing still rings, or sound and picture ending apart.
+the layers). A render that breaks a rule exits: under 30 s or over 40, a bad .vtt (a cue over two lines,
+overlapping, or the voice uncovered), a clipped peak, a chime louder than the
+voice, an end cut while the closing still rings, or sound and picture ending apart.
 Run renders through `serial heavy -- scripts/videos/make-short build NAME`.
 """
 
@@ -72,11 +75,33 @@ def voice_ends(wav: Path, seconds: float) -> float:
 def youtube_text(spec: short_spec.Spec, where: Path) -> None:
     (where / "title.txt").write_text(spec.youtube_title.strip() + "\n", encoding="utf-8")
     (where / "description.md").write_text(spec.youtube_description.strip() + "\n", encoding="utf-8")
+    (where / "notes.md").write_text(
+        f"# {spec.slug}: upload notes\n\n"
+        f"- Captions: upload `{spec.slug}.vtt` in Studio, Subtitles tab (English). They are not burned into the video, "
+        "so the viewer chooses CC on or off.\n"
+        f"- Thumbnail: `{spec.slug}_thumbnail.png`. Title: `title.txt`. Description: `description.md`.\n"
+        f"- Music bed: {spec.music}.\n", encoding="utf-8")
 
 
 def thumbnail(spec: short_spec.Spec, where: Path) -> Path:
-    return short_thumb.render(spec.thumb_lines, spec.thumb_art, spec.thumb_pose,
-                              where / f"{spec.slug}_thumbnail.png")
+    return short_thumb.render(spec, where / f"{spec.slug}_thumbnail.png")
+
+
+def write_vtt(spec: short_spec.Spec, where: Path) -> Path:
+    """Only the .vtt, again, from the last build's work folder (its marks and the measured voice files): the cues of
+    a finished Short rewritten without rendering it."""
+    work = where / "work"
+    marks = json.loads((work / "marks.json").read_text())
+    spoken = {key: captions.seconds_of(work / f"measure-{key}.wav") for key in spec.narration}
+    beats, total = plan(spec, marks, spoken)
+    cues = [(b.start + a, b.start + e, t) for b in beats for a, e, t in b.cues]
+    cues += [(total + a, total + e, t) for a, e, t in checks.cues(spec.narration["end"], spoken["end"])]
+    faults = checks.vtt_faults(cues, voice_spans(beats, spoken, total))
+    if faults:
+        sys.exit(f"{spec.slug}: " + "; ".join(faults))
+    path = where / f"{spec.slug}.vtt"
+    path.write_text(captions.vtt(cues), encoding="utf-8")
+    return path
 
 
 def make_tts(voice: str):
@@ -88,15 +113,26 @@ def make_tts(voice: str):
     return slidecast.MLXKokoroTTS(voice="af_heart", phonetic=PHONETIC)
 
 
-def check(spec: short_spec.Spec, out: Path, beats: list[art.Beat], end_start: float, end_cues: list) -> str:
-    """Every rule a finished Short keeps; exits naming each one it breaks. Returns what was measured."""
+def voice_spans(beats: list[art.Beat], spoken: dict, end_start: float) -> list[tuple[float, float]]:
+    """When the voice speaks on the Short's clock: each beat's line (the first after the opening chime), then the end
+    card's."""
+    spans = [(b.start + (0.0 if i else chimes.INTRO_SECONDS), b.start + (0.0 if i else chimes.INTRO_SECONDS)
+              + spoken[b.key]) for i, b in enumerate(beats)]
+    return [*spans, (end_start, end_start + spoken["end"])]
+
+
+def check(spec: short_spec.Spec, out: Path, beats: list[art.Beat], end_start: float, end_cues: list,
+          spoken: dict) -> str:
+    """Every rule a finished Short keeps; exits naming each one it breaks. Writes the .vtt (the captions are not
+    burned in: the viewer turns them on). Returns what was measured."""
     all_cues = [(b.start + a, b.start + e, t) for b in beats for a, e, t in b.cues]
     all_cues += [(end_start + a, end_start + e, t) for a, e, t in end_cues]
-    voice = [(a, e) for a, e, _ in all_cues]
+    voice = voice_spans(beats, spoken, end_start)
     out.with_suffix(".vtt").write_text(captions.vtt(all_cues), encoding="utf-8")
     lv = checks.measure(out, voice, chimes.INTRO_SECONDS, chimes.OUTRO_SECONDS)
     seconds = checks.stream_lengths(out).get("video", 0.0)
-    wrong = [w for w in [checks.length_fault(seconds), *checks.caption_faults(all_cues), *checks.level_faults(lv)] if w]
+    wrong = [w for w in [checks.length_fault(seconds), *checks.vtt_faults(all_cues, voice),
+                         *checks.level_faults(lv)] if w]
     said = f"{seconds:.2f} s; {lv}"
     if wrong:
         sys.exit(f"{spec.slug}: " + "; ".join(wrong) + f" ({said})")
@@ -118,16 +154,16 @@ def build(spec: short_spec.Spec, where: Path, voice: str, reuse: bool) -> Path:
         short_page.record(spec, work, seconds)
     marks = json.loads((work / "marks.json").read_text())
     beats, total = plan(spec, marks, spoken)
-    ending = frames_of(short_sound.end_seconds(voice_ends(work / "measure-end.wav", spoken["end"]), total))
-    sound = short_sound.mix(work, total + ending)
+    ending = frames_of(short_sound.end_seconds(voice_ends(work / "measure-end.wav", spoken["end"]), total,
+                                               bed=spec.music))
+    sound = short_sound.mix(work, total + ending, spec.music)
     ffmpeg = slidecast.find_ffmpeg()
     clips = work / "clips"
     shutil.rmtree(clips, ignore_errors=True)
     clips.mkdir()
     mask = layers.corner_mask(work / "mask.png", layout.PAGE_PX, layout.RADIUS)
     end_cues = checks.cues(narration["end"], spoken["end"])
-    # The card already shows the tagline big, so its caption lives in the .vtt only.
-    card = art.end_card(spec.end_headline, spec.end_chips, [], spec.end_link, spec.tagline)
+    card = art.end_card(spec.end_headline, spec.end_chips, spec.end_link, spec.tagline)
     out = where / f"{spec.slug}.mp4"
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -156,7 +192,7 @@ def build(spec: short_spec.Spec, where: Path, voice: str, reuse: bool) -> Path:
         finally:
             browser.close()
     short_sound.limit(out)
-    print(f"checked: {check(spec, out, beats, total, end_cues)}", flush=True)
+    print(f"checked: {check(spec, out, beats, total, end_cues, spoken)}", flush=True)
     shot = next(b for b in beats if b.key == spec.poster[0])
     slidecast.video.poster(out, where / f"{spec.slug}_poster.jpg", at=shot.start + spec.poster[1], ffmpeg=ffmpeg)
     thumbnail(spec, where)
@@ -166,7 +202,7 @@ def build(spec: short_spec.Spec, where: Path, voice: str, reuse: bool) -> Path:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["build", "dry", "thumbnail", "list"])
+    ap.add_argument("command", choices=["build", "dry", "thumbnail", "captions", "list"])
     ap.add_argument("name", nargs="?", help="a spec's name: shorts/NAME.toml")
     ap.add_argument("--out", type=Path, default=OUT, help=f"the parent folder (default {OUT})")
     ap.add_argument("--voice", default="kokoro", choices=["kokoro", "silent"])
@@ -184,6 +220,8 @@ def main(argv: list[str] | None = None) -> None:
     where = args.out.expanduser().resolve() / spec.slug
     if args.command == "thumbnail":
         print(f"Wrote {thumbnail(spec, where)}")
+    elif args.command == "captions":
+        print(f"Wrote {write_vtt(spec, where)}")
     elif args.command == "dry":
         seconds = {b.key: max(b.seconds, 3.0) for b in spec.beats}
         marks = short_page.record(spec, where / "work", seconds, dry=True)

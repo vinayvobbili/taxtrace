@@ -1,30 +1,38 @@
 # taxtrace Shorts: one spec per feature
 
 A YouTube Short is one TOML file here. The code in `scripts/videos/short_*.py` records the real page on a made-up
-workspace, voices it, captions it, scores it and draws its thumbnail. A new Short needs a new spec, not new code.
+workspace, voices it, writes its captions as a .vtt, scores it and draws its thumbnail from a capture of the feature's
+own page. A new Short needs a new spec, not new code.
 
 ```
 scripts/videos/make-short list                     # the specs there are
 scripts/videos/make-short dry NAME                 # a still of the page after each beat: check the framing (cheap)
-scripts/videos/make-short thumbnail NAME           # only the thumbnail
+scripts/videos/make-short thumbnail NAME           # only the thumbnail (captures the page, then draws it)
+scripts/videos/make-short captions NAME            # only the .vtt, again, from the last build (no render)
 serial heavy -- scripts/videos/make-short build NAME   # the Short, checked (a few minutes)
 scripts/videos/make-short build NAME --reuse-recording # redo the look and sound, keep the recording
 ```
 
 Output: `~/work/taxtrace-shorts/NAME/` (outside every repo): `NAME.mp4` (1080 x 1920, 30 to 40 s), `NAME.vtt` (the
-caption track to upload), `NAME_thumbnail.png`, `NAME_poster.jpg`, `title.txt` and `description.md` (to paste into
-YouTube Studio; nothing is uploaded from here), and `work/` (the recording, the layers, the voice).
+caption track to upload), `NAME_thumbnail.png` (and `NAME_thumbnail_page.png`, the capture it crops),
+`NAME_poster.jpg`, `title.txt` and `description.md` (to paste into YouTube Studio; nothing is uploaded from here),
+`notes.md` (the upload steps) and `work/` (the recording, the layers, the voice).
+
+Captions are never burned into the video: upload `NAME.vtt` in Studio, Subtitles tab, so the viewer turns CC on or off.
 
 ## The shape of every Short
 
 - Three beats, then the end card. Each beat is the real page in a browser card, a headline above it, Tuck in the
-  top right corner, pills under it and burned-in captions under those. The first beat opens on the opening chime;
+  top right corner and pills under it (no burned-in captions). The first beat opens on the opening chime;
   its line starts with the pain in a few words, then names taxtrace.
 - The end card: Tuck cheering, the name, the tagline big (spoken, ending "with taxtrace!"), a headline, the chips
   (Free, Open source, On your computer) and the GitHub address, then the closing chime rings out to silence.
-- An upbeat bed under it all, 9 dB down under the voice; the build fails on a clipped peak, a chime louder than the
-  voice, an end cut mid-ring, sound and picture ending apart, a length outside 30 to 40 s or a caption outside the
-  phone's safe area.
+- An upbeat bed under it all, 9 dB down under the voice, a different one per Short (the spec's `music`: `upbeat`,
+  slidecast's own 124 BPM bed, or beds.py's `sunrise`, `pulse`, `bounce`, `anthem`, `spark`, 118 to 132 BPM, all in C
+  with a build every 8 bars, so the chimes, the same over every bed, fit them all). A test fails when two specs share
+  one. The build fails on a clipped peak, a chime louder than the voice, an end cut mid-ring, sound and picture
+  ending apart, a length outside 30 to 40 s, or a bad .vtt (a cue over 2 lines or 42 letters a line, two cues up
+  at once, or voice no cue covers).
 
 ## Writing a spec
 
@@ -51,8 +59,13 @@ field. The fields:
   Selectors are Playwright's: CSS plus `:has-text('...')`.
 - `[ending]`: `tagline` (ends "... with taxtrace!"), `headline` (under it), `say` (an optional line before it).
 - `[poster]`: `beat` and `at` (seconds into it) for the still beside the video.
-- `[thumbnail]`: `lines` (two short lines, the second in the gradient), `art` (import, entry, moves, chat, folder:
-  short_thumb.ART) and `pose`.
+- `music`: the bed (see above); give each Short its own.
+- `[thumbnail]`: built from a capture of THE page the Short is about, never a generic one, in jobwatch's layout
+  (the name, a huge two-line title, the page in a tilted card, Tuck under its corner with a few words beside him) on
+  taxtrace's teal. `page` (the tab to open: import, entry, home...) and `crop` (`[top, height]` of the 1008 x 880
+  capture the card shows) are required; `actions` are the same as a beat's (ring, scroll, choose, ask...) and set the
+  page up first; `lines` (two short lines, the second in the gradient), `under` (up to three short words beside
+  Tuck, the last in teal) and `pose`. The capture is kept as `NAME_thumbnail_page.png`: look at it to choose `crop`.
 - `[youtube]`: `title` (at most 100 letters) and `description` (Markdown; the link on its own line).
 
 Everything on screen is made up: invented people, employers (Initech, Globex, Umbrella), towns (Boulder, CO) and round
@@ -61,16 +74,17 @@ amounts. Never a real person, company or figure, and never anything from a real 
 ## Checking one
 
 After a build, look at stills at each beat (`ffmpeg -ss T -i NAME.mp4 -frames:v 1 OUT.png`) at phone size: the page's
-text legible, nothing clipped, captions inside the safe area, and the end card's tagline on one or two clean lines.
+text legible, nothing clipped, no burned-in text, and the end card's tagline on one or two clean lines. Look at the
+thumbnail at phone size and at the small feed size too: the headline readable, the right page, Tuck clear of it.
 `python scripts/videos/short_checks.py NAME.mp4` measures the length and sound again.
 
 | File | What it holds |
 |---|---|
 | `short_spec.py` | Loads and checks a spec |
 | `short_page.py` | Serves the made-up workspace on a free port and records the spec's actions |
-| `short_art.py`, `short_art.css` | The background, overlay (headline, browser bar, Tuck, pills, captions) and end card |
+| `short_art.py`, `short_art.css` | The background, overlay (headline, browser bar, Tuck, pills) and end card |
 | `short_layers.py`, `short_layout.py` | Frames from the HTML, layered with the recording by ffmpeg; where everything sits |
-| `short_sound.py`, `chimes.py` | The bed fitted to the Short, ducked under the voice, and the two chimes |
-| `short_checks.py` | Length, captions and sound rules (tests/test_shorts.py) |
-| `short_thumb.py` | The designed thumbnail |
+| `short_sound.py`, `beds.py`, `chimes.py` | The spec's bed fitted to the Short, ducked under the voice, and the two chimes |
+| `short_checks.py` | Length, .vtt and sound rules (tests/test_shorts.py) |
+| `short_capture.py`, `short_thumb.py` | The still of the feature's page, and the designed thumbnail drawn from it |
 | `short_build.py`, `make-short` | The command |

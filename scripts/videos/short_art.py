@@ -46,8 +46,7 @@ def page(rest: str, body_class: str) -> str:
     """A page with Tuck's drawing and the Short's styles, and its body."""
     tuck_css, tuck_script = cards.tuck_drawing()
     x, y, w = layout.TUCK
-    style = (f"--row:{layout.ROW_Y}px;--cap:{layout.CAPTION_Y}px;--capx:{layout.CAPTION_X}px;"
-             f"--capw:{layout.CAPTION_W}px;--capsize:{layout.CAPTION_PX}px;--cx:{layout.CARD_X}px;"
+    style = (f"--row:{layout.ROW_Y}px;--cx:{layout.CARD_X}px;"
              f"--cy:{layout.CARD_Y}px;--cw:{layout.CARD[0]}px;--ch:{layout.CARD[1]}px;--tx:{x}px;--ty:{y}px;--tw:{w}px")
     return (f'<!doctype html><html data-theme="dark"><head><meta charset="utf-8"><style>{tuck_css}{CSS}</style></head>'
             f'<body class="{body_class}" style="{style}">{rest}<script>{tuck_script}</script></body></html>')
@@ -86,14 +85,9 @@ def sticker_row(beat: Beat) -> str:
     return f'<div class="slot" style="position:absolute"><div class="stickers">{items}</div></div>'
 
 
-def captions(cues: list, offset: float) -> str:
-    return "".join(f'<div class="at cap" style="--t:{offset + a:.3f}s;--e:{offset + b:.3f}s"><span>'
-                   f'{html.escape(text)}</span></div>' for a, b, text in cues)
-
-
 def overlay(beats: list[Beat], total: float) -> str:
     """Everything above the recording, for the whole Short: the wordmark, headlines, the card's bar, Tuck in his
-    corner, the pills, the sweep between beats and the captions."""
+    corner, the pills and the sweep between beats. No captions: those are the .vtt, which the viewer turns on."""
     parts = [f'<div class="at brand" style="--t:0s;--e:{total + 5:.2f}s"><img src="{ICON}" alt="">{WORDMARK}</div>']
     for i, beat in enumerate(beats):
         parts.append(f'<h1 class="at" {when(beat.start + .05, beat.end)}>{beat.headline}</h1>')
@@ -103,17 +97,16 @@ def overlay(beats: list[Beat], total: float) -> str:
         parts.append(sticker_row(beat))
         if i:
             parts.append(f'<div class="wipe" style="--t:{beat.start - .05:.3f}s"></div>')
-        parts.append(captions(beat.cues, beat.start))
     return page("".join(parts), "fg")
 
 
-def end_card(headline: str, chips: tuple, cues: list, link: str, tagline: str) -> str:
+def end_card(headline: str, chips: tuple, link: str, tagline: str) -> str:
     """The closing card: Tuck cheering, the name, the `tagline` big as the voice says it, what it is, what it costs
-    and where to get it, with the captions."""
+    and where to get it."""
     body = (f'<div class="end"><div class="tuckbig">{cards.tuck("cheer", 470)}</div>'
             f'<div class="name"><img src="{ICON}" alt="">{WORDMARK}</div>'
             f'<div class="tagline">{"<br>".join(html.escape(x) for x in cards.fit_lines(tagline, TAGLINE_CHARS))}'
             f'</div><h2>{headline}</h2>'
             f'<div class="chips">{"".join(f"<span>{html.escape(c)}</span>" for c in chips)}</div>'
-            f'<div class="link">{html.escape(link)}</div></div>{captions(cues, 0)}')
+            f'<div class="link">{html.escape(link)}</div></div>')
     return page(f"{blobs()}{body}", "bg")

@@ -14,9 +14,15 @@ the file and the field, before anything is recorded.
 from __future__ import annotations
 
 import re
+import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import short_layout as layout
+import short_sound
 
 SHORTS = Path(__file__).resolve().parent / "shorts"
 BEATS = 3
@@ -68,9 +74,13 @@ class Spec:
     tagline: str
     end_headline: str
     thumb_lines: tuple[str, str]
-    thumb_art: str  # a name in short_thumb.ART
+    thumb_page: str  # the tab the thumbnail's still is of: the page this Short is about
+    thumb_crop: tuple[int, int]  # the still's top and height, in its pixels (short_layout.PAGE_PX)
     youtube_title: str
     youtube_description: str
+    music: str  # the bed under it (short_sound.BEDS); each Short has its own
+    thumb_under: tuple[str, ...] = ()  # two or three short words beside Tuck, the last in the accent
+    thumb_actions: list[tuple[str, object]] = field(default_factory=list)  # done on that page before the still
     end_say: str = ""
     workspace: str = "household"
     start: str = "home"  # the tab the page opens on
@@ -151,6 +161,17 @@ def parse(data: dict, where: str = "spec") -> Spec:
     lines = _need(thumb, "lines", list, f"{where} [thumbnail]")
     if len(lines) != 2 or not all(isinstance(x, str) and x.strip() for x in lines):
         raise SpecError(f"{where} [thumbnail]: `lines` is two short lines of words")
+    page = _need(thumb, "page", str, f"{where} [thumbnail]")  # the page the Short is about, never a generic one
+    crop = _need(thumb, "crop", list, f"{where} [thumbnail]")
+    if len(crop) != 2 or not all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in crop) \
+            or crop[0] + crop[1] > layout.PAGE_PX[1]:
+        raise SpecError(f"{where} [thumbnail]: `crop` is [top, height] in the {layout.PAGE_PX[1]} px still")
+    under = thumb.get("under", [])
+    if not isinstance(under, list) or len(under) > 3 or not all(isinstance(x, str) and x.strip() for x in under):
+        raise SpecError(f"{where} [thumbnail]: `under` is up to three short lines of words")
+    music = _need(data, "music", str, where)
+    if music not in short_sound.BEDS:
+        raise SpecError(f"{where}: no music `{music}`; there are {', '.join(short_sound.BEDS)}")
     workspace = data.get("workspace", "household")
     if workspace not in WORKSPACES:
         raise SpecError(f"{where}: no workspace `{workspace}`; there are {', '.join(WORKSPACES)}")
@@ -158,7 +179,8 @@ def parse(data: dict, where: str = "spec") -> Spec:
     spec = Spec(
         slug=_need(data, "slug", str, where), title=_need(data, "title", str, where), beats=beats, tagline=tagline,
         end_headline=_need(ending, "headline", str, f"{where} [ending]"), end_say=ending.get("say", ""),
-        thumb_lines=(lines[0], lines[1]), thumb_art=_need(thumb, "art", str, f"{where} [thumbnail]"),
+        thumb_lines=(lines[0], lines[1]), thumb_page=page, thumb_crop=(crop[0], crop[1]), music=music,
+        thumb_under=tuple(under), thumb_actions=_actions(thumb.get("actions", []), f"{where} [thumbnail]"),
         thumb_pose=thumb.get("pose", "hello"),
         youtube_title=_need(youtube, "title", str, f"{where} [youtube]"),
         youtube_description=_need(youtube, "description", str, f"{where} [youtube]"),
@@ -169,7 +191,7 @@ def parse(data: dict, where: str = "spec") -> Spec:
     if len(spec.youtube_title) > 100:
         raise SpecError(f"{where} [youtube]: the title is {len(spec.youtube_title)} letters; YouTube allows 100")
     public = [spec.tagline, spec.end_say, spec.end_headline, spec.youtube_title, spec.youtube_description,
-              *spec.thumb_lines, *(b.say for b in beats), *(b.headline for b in beats)]
+              *spec.thumb_lines, *spec.thumb_under, *(b.say for b in beats), *(b.headline for b in beats)]
     if any(SHORT_NAME.search(text) for text in public):
         raise SpecError(f"{where}: say \"taxtrace\" in full, never \"tt\"")
     return spec

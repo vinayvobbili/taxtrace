@@ -3,6 +3,7 @@ slug = "todo_moves"
 title = "To-do and moves: what is due, and the ranked tax-saving moves with their deadlines"
 workspace = "household"
 start = "home"
+music = "spark"
 
 [[beats]]
 key = "todo"
@@ -72,8 +73,11 @@ at = 2.0
 
 [thumbnail]
 lines = ["What to do", "next, ranked"]
-art = "moves"
-pose = "clipboard"
+pose = "coin"
+under = ["Biggest", "saving first"]
+page = "home"
+crop = [0, 600]
+actions = [{ scroll = "#plan" }, { ring = "#plan-stats" }]
 
 [youtube]
 title = "Your tax to-do list and best money-saving moves, in taxtrace #shorts"

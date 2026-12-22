@@ -71,13 +71,7 @@ h1 { margin: 0; left: 44px; top: 176px; width: 760px; font-size: 72px; line-heig
                 filter: blur(10px); animation: sweep .8s ease-in-out var(--t) both; }
 @keyframes sweep { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
 
-.cap { left: var(--capx); top: var(--cap); width: var(--capw); text-align: center; text-wrap: balance;
-       animation: capin .16s ease-out var(--t) both, capout .08s var(--e) forwards; animation-fill-mode: both, forwards; }
-.cap span { display: inline; font-size: var(--capsize); line-height: 1.3; font-weight: 800; color: #fff; padding: 4px 22px;
-            background: rgb(4 30 32 / .84); border-radius: 22px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
-            box-shadow: 0 10px 30px rgb(3 20 30 / .35); }
-@keyframes capin { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
-@keyframes capout { to { opacity: 0; } }
+/* no burned-in captions: the words are a .vtt the viewer turns on in YouTube */
 
 /* ---- the end card ---- */
 .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 190px; text-align: center; }

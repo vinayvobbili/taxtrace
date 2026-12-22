@@ -3,6 +3,7 @@ slug = "entry_sheet"
 title = "Entry sheet: every value your tax program asks for, with the document and page it came from"
 workspace = "household"
 start = "home"
+music = "sunrise"
 
 [[beats]]
 key = "open"
@@ -65,8 +66,15 @@ at = 2.0
 
 [thumbnail]
 lines = ["Every value,", "with its source"]
-art = "entry"
 pose = "clipboard"
+under = ["Ready to", "type in"]
+page = "entry"
+crop = [0, 600]
+actions = [
+  { wait = "document.querySelector('#entry-sections .sec')" },
+  { scroll = "#entry-sections .sec:has-text('W-2')" },
+  { ring = "#entry-sections .sec:has-text('W-2') tbody tr .src" },
+]
 
 [youtube]
 title = "Every tax value with the document and page it came from, taxtrace #shorts"

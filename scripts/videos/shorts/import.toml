@@ -3,6 +3,7 @@ slug = "import"
 title = "Import: drop a folder of tax documents, taxtrace reads and files them"
 workspace = "household"
 start = "home"
+music = "upbeat"
 
 [[beats]]
 key = "choose"
@@ -70,8 +71,11 @@ at = 2.0
 
 [thumbnail]
 lines = ["Drop the", "whole folder"]
-art = "import"
 pose = "folder"
+under = ["Each form", "read and filed"]
+page = "import"
+crop = [0, 600]
+actions = [{ choose = "folder" }, { ring = "#import-stats" }, { scroll = "#import-stats" }]
 
 [youtube]
 title = "Drop a folder of tax forms, taxtrace sorts them #shorts"
