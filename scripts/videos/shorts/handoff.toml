@@ -1,0 +1,99 @@
+# YouTube Short: the nonresident hand-off sheet. The workspace is scripts/make-student-demo's (a made-up student at
+# Initech University, Boulder, CO).
+slug = "handoff"
+title = "Hand-off sheet: where each W-2 and 1042-S amount goes on Form 1040-NR, with its document and page"
+workspace = "student"
+start = "entry"
+music = "glow"
+
+[[beats]]
+key = "lines"
+headline = "Filing as a<br><b>student?</b>"
+say = "Filing as an international student? With taxtrace, the hand-off sheet lists each W-2 and 1042-S amount, with its line."
+pose = "clipboard"
+seconds = 7.5
+stickers = [{ text = "🎓 Line by line", colour = "teal", at = 3.0 }]
+actions = [
+  { hold = 0.6 },
+  { press = "#handoff-toggle" },
+  { wait = "document.querySelector('#handoff-body .ho-group tbody tr')" },
+  { scroll = "#handoff-body .ho-group:first-of-type" },
+  { point = "#handoff-body .ho-group:first-of-type tbody tr .what" },
+  { hold = 1.0 },
+  { ring = "#handoff-body .ho-group:first-of-type tbody tr .src" },
+  { point = "#handoff-body .ho-group:first-of-type tbody tr .src" },
+]
+
+[[beats]]
+key = "mistakes"
+headline = "Common mistakes,<br><b>flagged.</b>"
+say = "Below, it flags common mistakes: a 1040 instead of a 1040-NR, Social Security tax withheld, education credits."
+pose = "magnifier"
+seconds = 7.5
+stickers = [
+  { text = "⚠️ Watch for", colour = "amber", at = 1.4 },
+  { text = "🔖 Mistakes to avoid", colour = "violet", at = 5.0 },
+]
+actions = [
+  { scroll = "#handoff-body .ho-group:has(h4:has-text('Watch for'))" },
+  { ring = "#handoff-body .ho-group:has(h4:has-text('Watch for')) li >> nth=0" },
+  { point = "#handoff-body .ho-group:has(h4:has-text('Watch for')) li >> nth=0" },
+  { hold = 1.6 },
+  { point = "#handoff-body .ho-group:has(h4:has-text('Watch for')) li >> nth=1" },
+]
+
+[[beats]]
+key = "print"
+headline = "Print it,<br><b>take it along.</b>"
+say = "Print it and take it to your school's tax tool or campus tax help."
+pose = "folder"
+seconds = 7.0
+stickers = [
+  { text = "🖨️ Print it", colour = "sky", at = 1.2 },
+  { text = "🏫 Check with your school", colour = "green", at = 4.0 },
+]
+actions = [
+  { scroll = "#handoff-body .ho-group:has(h4:has-text('What taxtrace'))" },
+  { ring = "#handoff-body .ho-group:has(h4:has-text('What taxtrace'))" },
+  { point = "#handoff-body .ho-group:has(h4:has-text('What taxtrace')) li >> nth=0" },
+  { hold = 1.4 },
+  { ring = "#handoff-body .btn" },
+  { point = "#handoff-body .btn" },
+]
+
+[ending]
+say = ""
+tagline = "You file the numbers, with taxtrace!"
+headline = "It prepares<br><b>no return.</b>"
+
+[poster]
+beat = "lines"
+at = 5.0
+
+[thumbnail]
+lines = ["Filing a 1040-NR?", "Where it goes"]
+pose = "clipboard"
+under = ["Line by", "line"]
+page = "entry"
+crop = [0, 600]
+actions = [
+  { press = "#handoff-toggle" },
+  { wait = "document.querySelector('#handoff-body .ho-group tbody tr')" },
+  { scroll = "#handoff-body .ho-group:first-of-type" },
+  { ring = "#handoff-body .ho-group:first-of-type tbody tr .src" },
+]
+
+[youtube]
+title = "Which line of Form 1040-NR each amount goes on, with its document and page, taxtrace #shorts"
+description = """
+For an international student filing a Form 1040-NR in a free tool the school provides: the hand-off sheet in taxtrace reads your W-2 and 1042-S and lists each amount with the line it belongs on, the document and page it came from, and the common mistakes to avoid. It prints on one page. Check the lines with your school's tax tool or campus tax help.
+
+taxtrace hands you the numbers and you file them: it prepares no nonresident return and files nothing.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #internationalstudent #opensource
+"""

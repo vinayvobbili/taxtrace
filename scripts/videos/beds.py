@@ -57,6 +57,9 @@ STYLES = {s.name: s for s in (
     Style("spark", 126, "electro pump: plucky chords, offbeat 16th bass and a call-and-answer bell on C Am Dm G",
           (C, Am, Dm, G), bass=(1, 3, 5, 7, 9, 11, 13, 15), stabs=(0, 3, 6, 9, 12),
           lead=((0, 0), (4, 2), (7, 1), (10, 2)), lead_voice="bell", pad=0.14, pump=0.55, seed=15),
+    Style("glow", 122, "warm groove: offbeat piano stabs, a walking bell line and a soft pad on C G Am F",
+          (C, G, Am, F), stabs=(2, 6, 10, 14), stab_voice="keys", bass=(0, 3, 6, 8, 11, 14), bass_up=(6, 14),
+          lead=((2, 2), (6, 0), (10, 1), (14, 2)), lead_voice="bell", pad=0.1, pump=0.25, seed=16),
 )}
 
 
