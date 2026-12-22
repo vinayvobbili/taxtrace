@@ -193,7 +193,9 @@ def check(a: Answers) -> None:
     if any(not a.first_year < y < last for y in a.gap_years):
         raise Invalid("a year away is after the first year and before the last one on a student visa")
     for y, n in a.not_student.items():
-        if y in years_of(a) and not 0 <= n <= a.days[y]:
+        if n < 0:
+            raise Invalid("days in the US not as a student are a whole number of 0 or more")
+        if y in years_of(a) and n > a.days[y]:
             raise Invalid(f"days in the US not as a student can't be more than the days in the US in {y}")
     if a.teacher_before not in ("", *TEACHER_ANSWERS):
         raise Invalid("the teacher, trainee or researcher answer is yes, no or not sure")

@@ -150,12 +150,16 @@ async function rsCheck() {
 }
 function loadResidency() {
   if (rsA) return;
-  try { rsA = { ...rsDefaults(), ...JSON.parse(browserGet(RS_KEEP, "{}")) }; } catch { rsA = rsDefaults(); }
+  let saved = {};
+  try { saved = JSON.parse(browserGet(RS_KEEP, "{}")) || {}; } catch { saved = {}; }
+  // an earlier version (no v) saved its pressed default No as an answer: test what was saved, before the defaults
+  // (which carry v) are merged in
+  if (!saved.v) Object.assign(saved, { away_jan1: null, left_for_good: null });
+  rsA = { ...rsDefaults(), ...saved, v: 2 };
   if ("days_not_exempt" in rsA) {  // an earlier version's one answer, for the last student year
     if (rsA.days_not_exempt !== "" && rsLastYear()) rsA.not_student = { [rsLastYear()]: rsA.days_not_exempt, ...rsA.not_student };
     delete rsA.days_not_exempt;
   }
-  if (!rsA.v) Object.assign(rsA, { v: 2, away_jan1: null, left_for_good: null });  // an earlier version saved its default No as an answer
   if (!rsYears().includes(Number(rsA.year))) Object.assign(rsA, { year: rsYear(), days: {}, last_year: "", gap_years: [], not_student: {} });
   rsDraw(); rsChanged();
 }

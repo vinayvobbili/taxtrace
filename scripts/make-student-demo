@@ -23,16 +23,23 @@ from test_w2 import irs_copy  # noqa: E402
 
 from taxtrace import cli, workspace  # noqa: E402
 
+# a campus job's W-2: 24,000 of pay, 10% withheld, Social Security and Medicare at their rates (the sheet flags them:
+# a nonresident student is usually exempt), and no 401(k) deferral larger than the pay
+STUDENT_PAY = {"22,000.00": "2,400.00", "170,000.00": "24,000.00", "10,540.00": "1,488.00",
+               "175,000.00": "24,000.00", "2,537.50": "348.00", "150,000.00": "24,000.00", "6,000.00": "960.00",
+               "D": "", "24,500.00": "", "DD": "", "19,000.00": ""}
+GLOBEX = {"Initech": "Globex", "University": "College", "88-7654321": "88-2468135"}  # the second school is its own filer
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--year", type=int, default=2026)
     year = str(ap.parse_args(argv).year)
     folder = workspace.home() / year
-    draw(folder / f"{year} W-2 Initech University.pdf", [irs_copy(wages="24,000.00")])
+    draw(folder / f"{year} W-2 Initech University.pdf", [irs_copy(wages="24,000.00", swap=STUDENT_PAY)])
     draw(folder / f"{year} 1042-S Initech University.pdf", [FORM_1042S])
     sample_pdf(folder / f"{year} 1098-T Initech University.pdf")
-    sample_pdf(folder / f"{year} 1098-T Globex College.pdf", "graduate")
+    sample_pdf(folder / f"{year} 1098-T Globex College.pdf", "graduate", GLOBEX)
     for command in ("w2", "1042s", "1098t"):
         if cli.main([command, year] if command != "1042s" else [command, str(folder)]) != 0:
             print(f"taxtrace {command} failed", file=sys.stderr)

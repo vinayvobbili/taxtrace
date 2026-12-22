@@ -108,6 +108,13 @@ def test_days_on_another_visa_before_the_first_student_year_count(capsys):
     assert not out.startswith(r.NR_8843) and not out.startswith(r.HEADLINES[r.NR])
 
 
+@pytest.mark.parametrize(("given", "said"), [("-5", "0 or more"), ("2020=50", "isn't one of the three years")])
+def test_odd_days_not_as_a_student_are_refused_by_name(given, said, capsys):
+    """A negative count, or a year the test doesn't count (which would be left out without a word)."""
+    assert cli.main([*H4_F1_H1B[:-4], "--not-exempt", given, "--teacher-before", "no"]) == 2
+    assert said in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("more", [
     {"visa": "other", "first_year": None, "days": FULL, "changed_status": True},  # says nothing of student time
     {**WORK_VISA, "last_year": None}, WORK_VISA, {**WORK_VISA, "days_not_exempt": 0},

@@ -171,8 +171,15 @@ def _state(sheet: Sheet, state: str) -> None:
 
 def _1042s(sheet: Sheet, row: dict) -> None:
     code, exemption, country = _code(row, "1"), _code(row, "3a"), _code(row, "13b")
+    chapter4 = f" Box 4a has chapter 4 code {c}, which isn't the treaty code: only box 3a's 04 is." \
+        if (c := _code(row, "4a")) else ""
     if code == codes1042s.SCHOLARSHIP:
-        _scholarship(sheet, row, treaty=exemption == codes1042s.TREATY)
+        _scholarship(sheet, row, treaty=exemption == codes1042s.TREATY, more=chapter4)
+        if not exemption:
+            _flag_once(sheet, Flag("not placed", "A scholarship 1042-S has a box 3a taxtrace couldn't read",
+                                   "The sheet puts it on line 8r as if no treaty applies. Read box 3a (the exemption "
+                                   "code) off the form: code 04 means the payer applied a treaty, and the part a "
+                                   "treaty exempts goes on line 1k with Schedule OI item L instead.", INSTRUCTIONS))
     elif code in codes1042s.PAY and exemption == codes1042s.TREATY:
         _add(sheet, row, "2", TREATY, "Form 1040-NR, line 1k, only if you claim a treaty exemption for it",
              f"Pay on a 1042-S (income code {code})",
@@ -182,7 +189,7 @@ def _1042s(sheet: Sheet, row: dict) -> None:
         _add(sheet, row, "2", INCOME, "Not placed: ask the payer or the tool you file with",
              f"Pay on a 1042-S (income code {code}, exemption code not read)",
              "Box 3a couldn't be read, so the sheet can't tell whether the payer treated this pay as exempt under a "
-             "treaty (code 04) or not. Read box 3a off the form.")
+             "treaty (code 04) or not. Read box 3a off the form." + chapter4)
         _flag_once(sheet, Flag("not placed", "A 1042-S for pay has a box 3a taxtrace couldn't read",
                                "Read box 3a (the exemption code) off the form. Only code 04 is a treaty exemption, "
                                "which goes on line 1k with Schedule OI item L if a treaty does exempt the pay; any "
@@ -275,14 +282,16 @@ def _tuition(sheet: Sheet, row: dict) -> None:
                            INSTRUCTIONS))
 
 
-def _scholarship(sheet: Sheet, row: dict, treaty: bool) -> None:
-    """Box 2 of a scholarship's 1042-S: line 8r, or line 1k for what a treaty exempts, never both."""
+def _scholarship(sheet: Sheet, row: dict, treaty: bool, more: str = "") -> None:
+    """Box 2 of a scholarship's 1042-S: line 8r, or line 1k for what a treaty exempts, never both. `more` is added to
+    the line 8r entry's note."""
     what = "Scholarship or fellowship (1042-S box 2, income code 16)"
     line_8r = "Schedule 1 (Form 1040), line 8r, carried to Form 1040-NR line 8"
     costs = ("Only what paid for more than tuition, fees and required course costs is taxable for a degree candidate; "
              "box 2 may not show those costs.")
     if not treaty:
-        _add(sheet, row, "2", INCOME, line_8r, what, f"{costs} If a treaty exempts it, line 1k and item L instead.")
+        _add(sheet, row, "2", INCOME, line_8r, what,
+             f"{costs} If a treaty exempts it, line 1k and item L instead.{more}")
         return
     _add(sheet, row, "2", INCOME, f"Either {line_8r}", what,
          f"For any part no treaty exempts. The same money as the line 1k entry: never enter it on both. {costs}")

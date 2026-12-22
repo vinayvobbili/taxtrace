@@ -47,14 +47,78 @@ def test_copy_b_and_copy_c_saved_as_two_pdfs_count_once(tmp_path: Path, workspac
     assert any(f.title == "The same 1042-S was read from two files" for f in s.flags)
 
 
-def test_a_chapter_4_code_beside_3a_is_not_read_as_3a_and_box_10_apart_from_7a_is_flagged(tmp_path: Path):
-    path = fixture(tmp_path / "2026 1042-S.pdf", "3a=02,4a=15,7a=1260.00,10=1000.00")
+def read_1042s(path: Path):
     from taxtrace import f1042s, text
 
     (f,) = f1042s.read(path.name, {1: text.words(path, 1)})
-    assert f.code("3a") == "02" and "4a" not in f.codes
+    return f
+
+
+def test_a_chapter_4_code_beside_3a_is_not_read_as_3a_and_box_10_apart_from_7a_is_flagged(tmp_path: Path):
+    f = read_1042s(fixture(tmp_path / "2026 1042-S.pdf", "3a=02,4a=15,7a=1260.00,10=1000.00"))
+    assert f.code("3a") == "02" and f.code("4a") == "15"
     s = nonres.build(2026, [f.to_json()])
     assert "A 1042-S's box 10 isn't its box 7a" in [x.title for x in s.flags]
+
+
+def test_a_scholarship_with_box_3a_unread_asks_and_shows_box_4a(tmp_path: Path):
+    f = read_1042s(fixture(tmp_path / "2026 1042-S.pdf", "1=16,3a=-,4a=15"))
+    assert "3a" not in f.codes and any("box 3a's exemption code couldn't be read" in q.text for q in f.questions)
+    s = nonres.build(2026, [f.to_json()])
+    assert any("chapter 4 code 15" in x.note for x in s.lines if x.source == "1042-S box 2")
+    assert "A scholarship 1042-S has a box 3a taxtrace couldn't read" in [x.title for x in s.flags]
+
+
+def test_the_same_w2_saved_in_two_folders_counts_once(workspace_home: Path):
+    """The portal download and the emailed copy: one line 1a and one line 25a, not a doubled withholding credit."""
+    from test_k1 import draw
+    from test_w2 import irs_copy
+
+    draw(workspace_home / "2026" / "a" / "W-2.pdf", [irs_copy(wages="24,000.00")])
+    draw(workspace_home / "2026" / "b" / "W-2 copy.pdf", [irs_copy(wages="24,000.00")])
+    assert cli.main(["w2", "2026"]) == 0
+    s = sheet(workspace_home)
+    assert [x.where for x in s.lines].count("Form 1040-NR, line 25a") == 1 and s.documents["W-2"] == 1
+    assert "The same W-2 was read from two files" in [f.title for f in s.flags]
+
+
+def bank(**more) -> dict:
+    return {"form": "1099-INT", "file": "bank.pdf", "page": 1, "year": 2026, "payer_tin": "88-1357913",
+            "account": "####", "amounts": {"1": amount("45.12"), "4": amount("10.83")}, **more}
+
+
+def test_a_1099int_saved_twice_counts_once_and_a_corrected_one_replaces_it():
+    s = nonres.build(2026, [bank(), bank(file="bank copy.pdf")])
+    assert [x.value for x in s.lines if x.group == nonres.TAX] == ["10.83"]
+    corrected = bank(corrected=True, amounts={"1": amount("45.12"), "4": amount("0.00")})
+    s = nonres.build(2026, [bank(), corrected])
+    assert not [x for x in s.lines if x.group == nonres.TAX]
+    assert "A corrected 1099-INT replaces an earlier one" in [f.title for f in s.flags]
+
+
+AMENDED = "2=8000.00,7a=1120.00,10=1120.00,3a=02,amended=1,amendment=1"
+
+
+def test_an_amended_1042s_replaces_its_original_when_only_one_had_its_form_id_read(workspace_home: Path):
+    folder = workspace_home / "2026"
+    fixture(folder / "original.pdf", "ufi=1000000011,2=9000.00,7a=1260.00,10=1260.00,3a=02")
+    fixture(folder / "amended.pdf", f"ufi=-,{AMENDED}")
+    assert cli.main(["1042s", str(folder)]) == 0
+    s = sheet(workspace_home)
+    assert [(src, v) for src, v in income(s) if src.startswith("1042-S")] == [("1042-S box 2", "8,000.00"),
+                                                                               ("1042-S box 10", "1,120.00")]
+    assert "An amended 1042-S replaces an earlier one" in [f.title for f in s.flags]
+
+
+def test_an_amended_1042s_that_could_amend_two_forms_is_flagged_not_guessed(workspace_home: Path):
+    folder = workspace_home / "2026"
+    fixture(folder / "first.pdf", "ufi=1000000011,3a=02")
+    fixture(folder / "second.pdf", "ufi=1000000012,2=5000.00,7a=700.00,10=700.00,3a=02")
+    fixture(folder / "amended.pdf", f"ufi=-,{AMENDED}")
+    assert cli.main(["1042s", str(folder)]) == 0
+    s = sheet(workspace_home)
+    assert s.documents["1042-S"] == 3
+    assert "An amended 1042-S couldn't be matched to its original" in [f.title for f in s.flags]
 
 
 def test_two_different_1042s_in_one_pdf_both_count(tmp_path: Path, workspace_home: Path):

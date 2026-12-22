@@ -26,12 +26,17 @@ def cmd_residency(args: argparse.Namespace) -> int:
                           changed_status=args.changed_status, both_student=args.both_student,
                           away_jan1=args.away_jan1, left_for_good=args.left_for_good, green_card=args.green_card,
                           teacher_before=args.teacher_before or "", us_income=not args.no_income)
+    counted = (args.year, args.year - 1, args.year - 2)
     try:
         for given in args.not_exempt:  # 92 is the last student year's; 2025=243 names the year
             year, _, n = given.rpartition("=")
             a.not_student[int(year) if year else residency.last_student_year(a)] = int(n)
     except ValueError:
         print("--not-exempt takes days (92) or a year and its days (2025=243)", file=sys.stderr)
+        return 2
+    if outside := sorted(set(a.not_student) - set(counted)):  # it would be left out of the count without a word
+        print(f"--not-exempt: {outside[0]} isn't one of the three years the test counts "
+              f"({counted[2]} to {counted[0]})", file=sys.stderr)
         return 2
     try:
         r = residency.decide(a)

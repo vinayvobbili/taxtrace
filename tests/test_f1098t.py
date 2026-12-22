@@ -11,13 +11,14 @@ from taxtrace import f1098t, k1
 SAMPLES = json.loads((Path(__file__).parent / "data" / "f1098t-irs-words.json").read_text(encoding="utf-8"))
 
 
-def sample_pdf(path: Path, kind: str = "undergraduate") -> Path:
+def sample_pdf(path: Path, kind: str = "undergraduate", swap: dict[str, str] | None = None) -> Path:
     """The sample's words drawn back onto a page at their own places, the words of a phrase together so the PDF reads
-    as the printed one does: a PDF the readers can open."""
+    as the printed one does: a PDF the readers can open. `swap` changes words (another school's name and EIN)."""
     from test_k1 import draw
 
     phrases: list[list[dict]] = []
-    for w in sorted(SAMPLES[kind], key=lambda w: (round(w["top"]), w["x0"])):
+    words = [{**w, "text": (swap or {}).get(w["text"], w["text"])} for w in SAMPLES[kind]]
+    for w in sorted(words, key=lambda w: (round(w["top"]), w["x0"])):
         last = phrases[-1][-1] if phrases else None
         if last and abs(w["top"] - last["top"]) <= 1.5 and 0 <= w["x0"] - last["x1"] <= 3:
             phrases[-1].append(w)

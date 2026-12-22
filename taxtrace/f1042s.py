@@ -4,10 +4,11 @@ paying a nonresident, read by where each value sits under its label.
 A student gets one for a scholarship or fellowship (box 1 income code 16) or for pay a treaty exempts from tax (codes
 17 to 20). Like the W-2 (`w2`), each box is found by its number and the first words of its label, and its value is the
 first word of the right shape under the label, or beside it on its row, before the next label. Read: the income code
-(1), gross income (2), the chapter 3 exemption code and tax rate (3a, 3b), federal tax withheld (7a), the total
-withholding credit (10), the withholding agent's EIN and name (12a, 12d) and the recipient's country code (13b); and
-from the band above box 1, the unique form identifier, the AMENDED box and the amendment number, so an amended form
-replaces its original on the hand-off sheet (nonres_dupes). Box 4a's chapter 4 code, beside 3a, is never taken for it.
+(1), gross income (2), the chapter 3 exemption code and tax rate (3a, 3b), the chapter 4 exemption code (4a), federal
+tax withheld (7a), the total withholding credit (10), the withholding agent's EIN and name (12a, 12d) and the
+recipient's country code (13b); and from the band above box 1, the unique form identifier, the AMENDED box and the
+amendment number, so an amended form replaces its original on the hand-off sheet (nonres_dupes). Box 4a's chapter 4
+code, beside 3a, is shown on the sheet but never taken for 3a's: only 3a's 04 is the treaty code.
 
 The recipient's name, address, taxpayer ID, date of birth and account number (13a to 13p) are never read. Copies on a
 page are the same form: the first is read.
@@ -30,12 +31,13 @@ BOXES = {
     "2": (("gross", "income"), None, "Gross income"),
     "3a": (("exemption", "code"), r"\d{2}", "Chapter 3 exemption code"),
     "3b": (("tax", "rate"), r"\d{1,2}\.\d{2}", "Chapter 3 tax rate"),
+    "4a": (("exemption", "code"), r"\d{2}", "Chapter 4 exemption code"),  # FATCA's, never the treaty code
     "7a": (("federal", "tax", "withheld"), None, "Federal tax withheld"),
     "10": (("total", "withholding", "credit"), None, "Total withholding credit"),
     "12a": (("withholding", "agent's", "EIN"), r"\d{2}-?\d{7}", "Withholding agent's EIN"),
     "13b": (("recipient's", "country", "code"), r"[A-Z]{2}", "Recipient's country code"),
 }
-CODED = ("1", "3a", "3b", "12a", "13b")  # boxes that hold a code, a rate or an ID, not an amount
+CODED = ("1", "3a", "3b", "4a", "12a", "13b")  # boxes that hold a code, a rate or an ID, not an amount
 AMOUNTS = ("2", "7a", "10")
 NAME_BOX = "12d"
 LABEL_START = re.compile(r"^\d{1,2}[a-z]?$")
@@ -253,6 +255,11 @@ def _checks(f: F1042S) -> None:
     elif exemption and exemption not in codes1042s.ORDINARY:
         f.ask(f"box 3a has exemption code {codes1042s.exemption(exemption)}, which isn't a tax treaty: ask the payer "
               "why it was used", exemption)
+    elif not exemption and "1" in f.codes:
+        chapter4 = f.code("4a")
+        f.ask("box 3a's exemption code couldn't be read, so whether the payer used the treaty code (04) isn't known: "
+              "read it off the form" + (f" (box 4a's {chapter4} is the chapter 4 code, a different one)"
+                                        if chapter4 else ""), chapter4)
 
 
 def read(name: str, pages: dict[int, list[dict]]) -> list[F1042S]:

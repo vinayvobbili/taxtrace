@@ -33,7 +33,7 @@ function f8843NotStudent(info) {
     el.value = (f8843A.not_student || {})[y] ?? "";
     el.addEventListener("input", () => { (f8843A.not_student ||= {})[y] = el.value; f8843Changed(); });
     // line 4b is this year's days less these: never taken as 0 in a first year or after a change this year
-    const needed = y === info.year && (y === first || (f8843A.status_note || "").trim());
+    const needed = y === info.year && (y === first || f8843A.changed_status || (f8843A.status_note || "").trim());
     const hint = needed ? "Needed for line 4b: the days before your student status began (on B-2 or H-4, say) or after it ended. 0 if you arrived as a student and kept it all year."
       : y === info.year ? "Before your student status began (a B-2 visit, say) or after it ended (a change to H-1B, say). Usually 0."
       : y === first ? "Before your student status began: on H-4, B-2 or another visa. 0 if you arrived as a student." : "Usually 0.";
@@ -110,8 +110,9 @@ function f8843Draw() {
         f8843Input("tin", "US taxpayer ID, if you have one (optional)", { secret: true, hint: "Goes on the PDF only. Never saved here." })),
       f8843Card("🛂", "Your visa", f8843Input("visa", "Visa type on December 31", { ph: "F-1" }),
         f8843Input("entry_visa", "Visa you last entered the US on", { ph: "Same as your visa", hint: "Line 1a. Changed status without leaving (B-2 or H-4 to F-1, say)? The visa you entered on." }),
+        f8843Input("student_visa", "Your student visa (F-1, J-1, M-1 or Q-1)", { ph: "Same as above", hint: "Only if neither visa above is one: your student visa before a change to H-1B, say, if you entered on another." }),
         f8843Input("entry_date", "Date you last entered the US", { type: "date", hint: "On your I-94 at i94.cbp.dhs.gov." }),
-        f8843Input("status_note", "Only if your status changed", { wide: true, hint: "The date of the change and your previous status, for example: changed 08/20/2026 from B-2. Line 1b shows your visa, then this." }),
+        f8843Input("status_note", f8843A.changed_status ? "Your status change (needed: it changed this year)" : "Only if your status changed", { wide: true, hint: "The date of the change and your previous status, for example: changed 10/01/2026 from F-1. Line 1b shows your visa on December 31, then this." }),
         h("label", { class: "f8-check wide" }, h("input", { type: "checkbox", id: "f8843-with_1040nr", checked: !!f8843A.with_1040nr,
           onchange: e => { f8843A.with_1040nr = e.target.checked; f8843Draw(); f8843Changed(); } }),
           h("span", {}, "I'm attaching it to my Form 1040-NR. ", h("small", {}, "Lines 1a to 4a then point to the 1040-NR, and the address boxes stay empty: the form fills them only when it is mailed by itself.")))),
@@ -188,15 +189,15 @@ async function f8843Pdf() {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { $("f8843-result").append(h("p", { class: "f8-need" }, e.message)); } finally { btn.disabled = false; }
 }
-// Arriving from the Residency check with nothing filled in here yet: its days, first year and days not as a student
-// for the same year carry over, so the two can't disagree.
+// Arriving from the Residency check with nothing filled in here yet: its days, first year, days not as a student and
+// whether the status changed, for the same year, carry over, so the two can't disagree.
 function f8843FromResidency() {
   if (Object.keys(f8843A.days_present || {}).length || f8843A.first_exempt_year) return;
   let rs;
   try { rs = JSON.parse(browserGet("residency-answers", "{}")) || {}; } catch { return; }
   if (Number(rs.year) !== f8843Info.year || !rs.first_year) return;
   Object.assign(f8843A, { days_present: { ...rs.days }, first_exempt_year: rs.first_year, gap_years: [...(rs.gap_years || [])],
-    not_student: { ...(rs.not_student || {}) }, teacher_before: rs.teacher_before || "" });
+    not_student: { ...(rs.not_student || {}) }, teacher_before: rs.teacher_before || "", changed_status: !!rs.changed_status });
 }
 async function loadForm8843() {
   if (f8843Ready) return;

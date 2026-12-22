@@ -141,7 +141,8 @@ def test_with_a_1040nr_the_first_lines_point_to_it():
 @pytest.mark.parametrize("change, said", [
     ({"days_present": {"2026": 400, "2025": 1, "2024": 1}}, "2026 can't be more"),
     ({"days_present": {"2026": 10, "2025": 1}}, "2024 are needed"),
-    ({"visa": "B-2"}, "F, J, M or Q"),
+    ({"visa": "B-2"}, "F-1, J-1, M-1 or Q-1"),
+    ({"student_visa": "H-1B"}, "F, J, M or Q"),
     ({"not_student": {"2026": 301}}, "not as a student in 2026"),
     ({"first_exempt_year": 2030}, "first year"),
     ({"entry_date": ""}, "last entered"),

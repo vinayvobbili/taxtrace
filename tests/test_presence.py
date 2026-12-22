@@ -64,6 +64,34 @@ def test_the_residency_command_on_the_b2_case(capsys):
     assert cli.main([*args, "--not-exempt", "150"]) == 0 and capsys.readouterr().out.startswith(r.HEADLINES[r.PRO])
 
 
+def test_an_f1_student_who_changed_to_h1b_gets_the_form_the_check_sends_them_to(tmp_path, capsys):
+    """F-1 from 2023, H-1B from 1 October 2026 (OPT to H-1B): the check says 1040-NR with Form 8843, and the form
+    fills with the true 31 December status on line 1b, the F-1 entry on 1a and 365 less 92 H-1B days on 4b."""
+    args = ["residency", "--year", "2026", "--visa", "other", "--before", "student", "--first-year", "2023",
+            "--last-year", "2026", "--days", "365,365,366", "--not-exempt", "92", "--teacher-before", "no"]
+    assert cli.main(args) == 0 and capsys.readouterr().out.startswith(r.HEADLINES[r.NR])
+    answers = {**STUDENT, "visa": "H-1B", "entry_visa": "F-1", "entry_date": "2023-08-10", "first_exempt_year": 2023,
+               "status_note": "changed 10/01/2026 from F-1", "days_present": DAYS, "not_student": {"2026": 92}}
+    path = tmp_path / "answers.json"
+    path.write_text(json.dumps(answers))
+    assert cli.main(["8843", "check", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "line 4b 273" in out and "not a resident under the test" in out
+    assert "line 1a: F-1, entered 08/10/2023" in out and "line 1b: H-1B; changed 10/01/2026 from F-1" in out
+    with pytest.raises(f8843.Invalid, match="date your status changed"):  # the H-1B status needs line 1b's note
+        f8843.build(f8843.Answers.from_json({**answers, "status_note": ""}))
+
+
+def test_the_residency_checks_status_change_makes_line_4b_ask(capsys):
+    """Carried from the residency page, a change this year needs this year's days not as a student, in year 3 too."""
+    answers = {**STUDENT, "first_exempt_year": 2024, "days_present": DAYS, "changed_status": True,
+               "status_note": "changed 06/01/2026 from F-1"}
+    with pytest.raises(f8843.Invalid, match="line 4b needs the days of 2026"):
+        f8843.build(f8843.Answers.from_json(answers))
+    with pytest.raises(f8843.Invalid, match="date your status changed"):
+        f8843.build(f8843.Answers.from_json({**answers, "status_note": ""}))
+
+
 def test_the_8843_check_command_prints_lines_but_no_names(tmp_path, capsys):
     path = tmp_path / "answers.json"
     path.write_text(json.dumps({**STUDENT, **CASES["H-4 to F-1"][1], "entry_visa": "H-4", "entry_date": "2024-01-05",

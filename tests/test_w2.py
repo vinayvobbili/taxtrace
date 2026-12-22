@@ -15,8 +15,9 @@ from taxtrace import agi, cli, d400, entry, k1, text, w2
 EMPLOYER = "Initech Payroll Services"
 
 
-def irs_copy(top: float = 0.0, wages: str = "150,000.00") -> list:
-    """The positions of the IRS's own form, one copy, starting `top` points down the page."""
+def irs_copy(top: float = 0.0, wages: str = "150,000.00", swap: dict[str, str] | None = None) -> list:
+    """The positions of the IRS's own form, one copy, starting `top` points down the page. `swap` changes a printed
+    value (another one, or "" to leave it off)."""
     rows = [
         (157, 38.5, "a Employee’s social security number"), (170, 49.0, "XXX-XX-4410"),
         (42, 62.5, "b Employer identification number (EIN)"), (50, 74.0, "88-7654321"),
@@ -42,7 +43,8 @@ def irs_copy(top: float = 0.0, wages: str = "150,000.00") -> list:
         (449, 290.5, "19"), (461, 290.5, "Local income tax"),
         (58, 340.7, "W-2"), (289, 340.7, "2026"), (106, 346.3, "Wage and Tax Statement"),
     ]
-    return [(x, y + top, phrase) for x, y, phrase in rows]
+    swap = swap or {}
+    return [(x, y + top, swap.get(phrase, phrase)) for x, y, phrase in rows if swap.get(phrase, phrase)]
 
 
 def payroll_copy(x: float = 0.0, top: float = 0.0) -> list:

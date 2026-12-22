@@ -15,7 +15,9 @@ began, H-1B after a change) count: they are asked year by year, with the residen
 4b is the days present less them: a blank there is never read as none.
 
 Line 1a is the visa of the most recent entry (a B-2 or H-4 before a change in the country), line 1b the status on
-31 December with the date of any change and the status before it, as the form's instructions ask.
+31 December with the date of any change and the status before it, as the form's instructions ask. That status need
+not be a student one (an F-1 student who changed to H-1B in October files Form 8843 for the student part): the F, J, M
+or Q letter is checked on the student visa, never by making the person write a status they no longer hold.
 
 Only the form's own year is filled: its lines name the years (4a's three, line 11's six), so another year's answers
 would land in the wrong boxes. The answers are not written by this module; the page keeps them, but for the passport
@@ -60,8 +62,11 @@ class Invalid(ValueError):
 class Answers:
     first_name: str = ""
     last_name: str = ""
-    visa: str = "F-1"  # the status on the last day of the year (line 1b), as on the I-94
+    visa: str = "F-1"  # the status on the last day of the year (line 1b), as on the I-94: H-1B after a change
     entry_visa: str = ""  # the visa type of the most recent entry (line 1a); blank: the same as `visa`
+    # the F, J, M or Q visa of the student status (line 11's letter); blank: `visa` or `entry_visa`, whichever is one
+    student_visa: str = ""
+    changed_status: bool = False  # the status changed this year (the residency check's answer): line 1b needs the note
     entry_date: str = ""  # the most recent entry to the United States, YYYY-MM-DD
     status_note: str = ""  # only if the status changed: "date of change and previous status"
     citizenship: str = ""
@@ -149,6 +154,8 @@ def exempt_years(a: Answers) -> list[int]:
 def changed_this_year(a: Answers) -> bool:
     """Line 1b's note names a change of status in the form's year: one dated in an earlier year doesn't, and one with
     no date it can read is taken to be this year's (a fixed date format, so a pattern reads it)."""
+    if a.changed_status:
+        return True
     if not a.status_note.strip():
         return False
     dates = re.findall(r"\b\d{1,2}/\d{1,2}/(\d{4})\b|\b(\d{4})-\d{2}-\d{2}\b", a.status_note)
@@ -156,8 +163,19 @@ def changed_this_year(a: Answers) -> bool:
     return not years or a.year in years
 
 
+def is_student(visa: str) -> bool:
+    return visa.strip()[:1].upper() in LETTERS
+
+
+def student_letter(a: Answers) -> str:
+    """Line 11's letter: the student visa given, else the 31 December status or the entry visa, whichever is one (an
+    F-1 student who changed to H-1B entered on F-1); "" when none is."""
+    given = a.student_visa.strip() or next((v for v in (a.visa, a.entry_visa) if is_student(v)), "")
+    return given[:1].upper()
+
+
 def is_q(a: Answers) -> bool:
-    return a.visa.strip()[:1].upper() == "Q"
+    return student_letter(a) == "Q"
 
 
 def check(a: Answers) -> None:
@@ -169,8 +187,16 @@ def check(a: Answers) -> None:
                         ("citizenship", a.citizenship)):
         if not value.strip():
             raise Invalid(f"the {what} is needed")
-    if a.visa.strip()[:1].upper() not in LETTERS:
-        raise Invalid("a student's visa is F, J, M or Q (for example F-1)")
+    if a.student_visa.strip() and not is_student(a.student_visa):
+        raise Invalid("the student visa is F, J, M or Q (for example F-1)")
+    if not student_letter(a):
+        raise Invalid("say which student visa you held (F-1, J-1, M-1 or Q-1): neither your status on December 31 "
+                      "nor the visa you entered on is one")
+    if not a.visa.strip():
+        raise Invalid("your visa status on December 31 is needed (line 1b)")
+    if (a.changed_status or not is_student(a.visa)) and not a.status_note.strip() and not a.with_1040nr:
+        raise Invalid("line 1b needs the date your status changed and the status before it, for example: changed "
+                      "10/01/2026 from F-1")
     for year in (a.year, a.year - 1, a.year - 2):
         days = a.days_present.get(year)
         if days is None:
@@ -228,7 +254,7 @@ def build(a: Answers) -> Result:
     total = sum(counted.values(), Fraction(0))
     resident = count.met
     visa = a.visa.strip().upper()
-    letter = visa[0]
+    letter = student_letter(a)
     entry_visa = a.entry_visa.strip().upper() or visa
     v: dict[str, str | bool] = {}
 
