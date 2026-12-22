@@ -8,7 +8,7 @@ music = "tide"
 [[beats]]
 key = "answer"
 headline = "Which return<br><b>fits you?</b>"
-say = "Which tax return fits a student visa? With taxtrace, answer a few questions on the Residency tab."
+say = "Which tax return fits a student visa? With taxtrace, answer a few questions."
 pose = "hello"
 seconds = 8.0
 stickers = [{ text = "🛂 Visa and days", colour = "teal", at = 2.4 }]
@@ -24,7 +24,7 @@ actions = [
 [[beats]]
 key = "count"
 headline = "Counted<br><b>line by line.</b>"
-say = "It counts your days line by line: this year, a third of last year, a sixth before that. The student rule skips the first five years."
+say = "It counts your days line by line: this year, a third of last year, a sixth before. The student rule skips five years."
 pose = "calculator"
 seconds = 8.0
 stickers = [

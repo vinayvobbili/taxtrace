@@ -65,6 +65,12 @@ def test_a_spec_that_breaks_a_rule_is_refused_by_name(change, field):
         short_spec.parse(data, "import.toml")
 
 
+def test_short_words_finds_a_name_whatever_its_case():
+    import short_words
+
+    assert short_words.found("to take into SPRINTAX, GLACIER or a campus site", ["Sprintax", "TaxAct"]) == ["Sprintax"]
+
+
 def test_open_and_jump_actions_take_a_selector():
     data = raw()
     data["beats"][0]["actions"] = [{"open": "#handoff-toggle"}, {"jump": "#handoff-body"}]

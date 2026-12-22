@@ -52,7 +52,7 @@ stickers = [
   { text = "🏫 Check with your school", colour = "green", at = 4.0 },
 ]
 actions = [
-  { scroll = "#handoff-body .ho-group:has(h4:has-text('What taxtrace'))" },
+  { jump = "#handoff-body .ho-group:has(h4:has-text('What taxtrace'))" },
   { ring = "#handoff-body .ho-group:has(h4:has-text('What taxtrace'))" },
   { point = "#handoff-body .ho-group:has(h4:has-text('What taxtrace')) li >> nth=0" },
   { hold = 1.4 },
