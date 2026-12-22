@@ -1,0 +1,82 @@
+# YouTube Short: the entry sheet. The household is demo.py's, made up (Initech, Globex Bank, Boulder, CO).
+slug = "entry_sheet"
+title = "Entry sheet: every value your tax program asks for, with the document and page it came from"
+workspace = "household"
+start = "home"
+
+[[beats]]
+key = "open"
+headline = "Typing in<br><b>your taxes?</b>"
+say = "Typing in your taxes is slow. With taxtrace, open the entry sheet: every value, in the order the program asks."
+pose = "clipboard"
+seconds = 7.0
+stickers = [{ text = "📋 In filing order", colour = "teal", at = 2.6 }]
+actions = [
+  { hold = 0.6 },
+  { go = "entry" },
+  { wait = "document.querySelector('#entry-sections .sec')" },
+  { scroll = "#entry-sections .sec:has-text('W-2')" },
+  { point = "#entry-sections .sec:has-text('W-2') tbody tr .val" },
+]
+
+[[beats]]
+key = "source"
+headline = "Every value<br><b>shows its source.</b>"
+say = "Beside each value is the document and page it was read from, so you can check it before you type it."
+pose = "magnifier"
+seconds = 7.0
+stickers = [
+  { text = "📄 Document", colour = "sky", at = 1.2 },
+  { text = "🔖 Page", colour = "violet", at = 4.0 },
+]
+actions = [
+  { point = "#entry-sections .sec:has-text('W-2') tbody tr .val" },
+  { hold = 1.0 },
+  { ring = "#entry-sections .sec:has-text('W-2') tbody tr .src" },
+  { point = "#entry-sections .sec:has-text('W-2') tbody tr .src" },
+  { hold = 1.6 },
+  { point = "#entry-sections .sec:has-text('W-2') tbody tr:nth-child(2) .src" },
+]
+
+[[beats]]
+key = "masked"
+headline = "Masked by default.<br><b>Reveal it at home.</b>"
+say = "Everything is masked by default. A cloud model only sees the masked text, and you reveal the real values on your own computer."
+pose = "cheer"
+seconds = 8.0
+stickers = [
+  { text = "🛡️ Masked", colour = "teal", at = 1.2 },
+  { text = "💻 Only on your computer", colour = "green", at = 4.2 },
+]
+actions = [
+  { go = "home" },
+  { ring = "#shield" },
+  { point = "#shield" },
+]
+
+[ending]
+say = ""
+tagline = "It reads, you file, with taxtrace!"
+headline = "It files<br><b>nothing.</b>"
+
+[poster]
+beat = "source"
+at = 2.0
+
+[thumbnail]
+lines = ["Every value,", "with its source"]
+art = "entry"
+pose = "clipboard"
+
+[youtube]
+title = "Every tax value with the document and page it came from, taxtrace #shorts"
+description = """
+The entry sheet in taxtrace lists every value your tax program asks for, in the order it asks, each with the document and page it came from. Values are masked by default; you reveal them only on your own computer. taxtrace reads, you file: it files nothing.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #privacy #opensource
+"""
