@@ -8,7 +8,7 @@ function chatBody(messages, extra = {}) {
 
 // -- the chat: chatdock's window (/chatdock/chatdock.js), with Tuck, taxtrace's words and /api/chat
 const SUGGESTED = ["What carries forward from last year's return into this one?",
-  "Which documents should I expect for a rental property?",
+  "Which document and page show my wages?",
   "When do I need to file an FBAR, and what goes on it?"];
 const CHAT_SUB = "Tax rules and forms";  // fits the window's header line whole
 const CHAT_MOODS = { idle: "hello", thinking: "reading", happy: "cheer" };  // Tuck's face for the window's moods
@@ -25,8 +25,10 @@ function chatAbove(entry) {
 // Under it: who answered, and after the model on this Mac, the offer to ask Claude with the values masked.
 function chatMeta(entry, box) {
   const by = entry.by ? h("div", { class: "tt-notes" }, h("span", { class: "pill " + (entry.local ? "mine" : "cloud") }, entry.by)) : null;
-  if (!(entry.offer && entry.local)) return by;
-  return [by, h("div", { class: "offer" },
+  // cite.js: the document and page taxtrace traced, with a button to open it; with none and no model, the reply says why
+  const cited = entry.cite?.fields?.length || entry.by !== "taxtrace (no model)" ? citeCard(entry.cite) : null;
+  if (!(entry.offer && entry.local)) return [by, cited];
+  return [by, cited, h("div", { class: "offer" },
     h("div", { class: "why" }, "The model on this Mac is much smaller than Claude: check its answer against the IRS instructions before acting on it."),
     h("button", { type: "button", title: `Claude gets: ${entry.offer}`, disabled: !!entry.offered,
       onclick: e => { entry.offered = true; e.currentTarget.disabled = true; box.ask(entry.question, { masked: true }); } },
@@ -35,6 +37,7 @@ function chatMeta(entry, box) {
 function chatEvent(ev, entry, box) {
   if (ev.note) (entry.notes ||= []).push(ev.note);
   if (ev.offer) entry.offer = ev.offer;
+  if (ev.cite) entry.cite = ev.cite;
   if (ev.answering) {
     const a = ev.answering;
     Object.assign(entry, { local: a.local, by: a.label }, a.sent !== undefined ? { sent: a.sent } : {});
@@ -50,12 +53,13 @@ if (!VIEW_ONLY) ChatDock.dock({  // a view-only page has no chat
   hello: () => {
     if (chatSub) chatSub.textContent = CHAT_SUB;
     return { intro: [h("b", {}, "Ask about your return"), h("br"), h("span", { class: "tk-only" }, "Hi, I'm Tuck, the squirrel for your paperwork. "),
-      "Tax rules, forms, what a document is for."], suggestions: SUGGESTED };
+      "Tax rules, forms, what a document is for, and which document and page a figure comes from."], suggestions: SUGGESTED };
   },
   where: el => { chatSub = el; el.textContent = CHAT_SUB; },
-  titleTip: () => "Ask about your return: tax rules, forms, what a document is for",
+  titleTip: () => "Ask about your return: tax rules, forms, what a document is for, where a figure comes from",
   tip: chatTip, onEvent: chatEvent, above: chatAbove, meta: chatMeta,
-  placeholder: "Ask a question…", footer: "It reads only the document list and what you type. It can't open files or file anything.",
+  placeholder: "Ask a question…",
+  footer: "It reads the document list, the entry sheet's labels and pages, and what you type. It can't open files or file anything.",
   request: ({ messages, extra, signal }) => fetch("/api/chat", { method: "POST", signal,
     headers: { "X-Taxtrace-Token": TOKEN, "Content-Type": "application/json" }, body: chatBody(messages, extra) }),
 });

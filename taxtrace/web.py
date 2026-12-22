@@ -30,6 +30,7 @@ from . import (
     budget_sheet,
     cash,
     chat,
+    cite,
     cli,
     entry,
     f8843_web,
@@ -399,6 +400,9 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
                     except ValueError as e:  # the line changed since the page loaded
                         return self._json(HTTPStatus.CONFLICT, {"error": str(e)})
                     return self._json(HTTPStatus.OK, {"ok": True})
+                if method == "GET" and url.path == "/api/document":  # the page a chat answer cites, opened here only
+                    data, kind = cite.document((parse_qs(url.query).get("path") or [""])[0])
+                    return self._send(HTTPStatus.OK, data, kind)
                 if method == "POST" and url.path == "/api/chat":
                     messages = chat.clean(body.get("messages"), settings.max_turns)
                     return self._stream(chat.answer(messages, settings, masked=body.get("masked") is True))

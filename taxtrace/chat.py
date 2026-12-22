@@ -20,7 +20,9 @@ or a word from redact-terms.txt) isn't sent to them at all: the local model answ
 routing and policy numbers, birth dates, names, places and redact-terms.txt words. A question that still holds
 one (a number that isn't money, or a listed name) goes only to the local model, as before.
 
-The chat reads only what it's given and has no tools: it can't open a document, change a file or file anything.
+The chat reads only what it's given and has no tools: it can't open a document, change a file or file anything. A
+question about where a figure comes from is traced by taxtrace itself (cite.py): the model gets the field's label, form,
+box, document name (masked as the document list is) and page, never the value, and only phrases the answer.
 """
 
 from __future__ import annotations
@@ -41,7 +43,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import redact, review, text, workspace
+from . import cite, redact, review, text, workspace
 
 BACKENDS = ("local",)  # the default order: this Mac only; the cloud orders are a choice in the Settings tab
 # What a cloud model may see: "masked" (the default: every digit) or "amounts" (money kept, identifiers masked)
@@ -53,6 +55,7 @@ MAX_TODO = 60
 KNOWN = ("claude", "agy", "gemini", "local")
 LABELS = {"claude": "Claude", "agy": "Antigravity (agy)", "gemini": "Antigravity (Gemini)", "local": "On this Mac"}
 CLOUD = {"claude", "agy", "gemini"}
+TRACED = "taxtrace (no model)"  # who answers a where-question when no model can: the traced fields, as they are
 KEYCHAIN = "anthropic"  # the Keychain item (its service name) holding the Anthropic API key
 LOCAL_URL = "http://127.0.0.1:8010/v1"  # the local model server, unless LOCAL_LLM_URL names another
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}  # the local model gets unmasked data, so its server must be here
@@ -248,12 +251,18 @@ def answer(messages: list[dict], settings: Settings | None = None, masked: bool 
     # The amounts mode adds the saved figures, identifiers masked, for every model: the local one loses nothing by it.
     # The document list stays fully masked for a cloud model either way: a file name can carry an account number.
     saved = figures() if amounts else ""
+    # "Where does my mortgage interest come from?": taxtrace traces it itself (cite.py), the model only phrases it
+    traced = where_from(question)
+    if traced is not None:
+        yield {"cite": cite.for_page(traced)}
     skipped: list[str] = []
     for backend in order:
         cloud = backend in CLOUD
         sent = ([{"role": m["role"], "content": mask(m["content"], terms, amounts)} for m in messages] if cloud
                 else messages)
         context = inventory(terms, masked=cloud) + (f"\n\n{saved}" if saved else "")
+        if traced is not None:
+            context += "\n\n" + cite.context(traced, terms, masked=cloud)
         system = system_prompt(context, masked=cloud, amounts=amounts)
         try:
             pieces = RUNNERS[backend](system, sent, settings)
@@ -269,7 +278,20 @@ def answer(messages: list[dict], settings: Settings | None = None, masked: bool 
             yield first
         yield from pieces
         return
+    if traced is not None:  # no model, but taxtrace traced the answer itself
+        yield {"answering": {"backend": "taxtrace", "label": TRACED, "model": "the entry sheet", "local": True}}
+        yield cite.plain(traced)
+        return
     raise Unavailable("no model could answer. " + " ".join(skipped))
+
+
+def where_from(question: str) -> cite.Citation | None:
+    """The document and page a where-question points to (cite.py), None for any other question or when the saved
+    readings can't be read (another version's file): the chat then answers as before."""
+    try:
+        return cite.resolve(question)
+    except (ValueError, KeyError, TypeError, OSError, workspace.InsideGitRepo):
+        return None
 
 
 # -- the models

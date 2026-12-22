@@ -1,0 +1,23 @@
+/* a chat answer's "where it comes from" card (cite.js): the traced field, its document and page, and the button that
+   opens that page. One accent (the app's own), a calm panel and a glossy button, in both themes. */
+.cite { align-self: stretch; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; font-size: 12.5px;
+  background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-left-width: 1px;
+  box-shadow: var(--gloss-edge-panel); animation: rise .25s ease-out both; }
+.cite.none { flex-direction: row; align-items: flex-start; gap: 10px; border-style: dashed; border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.cite-head { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.cite-ico { font-size: 15px; line-height: 1; }
+.cite-year { margin-left: auto; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: var(--accent); background: var(--accent-soft);
+  font-variant-numeric: tabular-nums; }
+.cite ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cite li { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text); line-height: 1.45; }
+.cite-text { min-width: 0; overflow-wrap: anywhere; }
+.cite-why { color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.cite-open { flex: none; border: 0; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;
+  background-image: var(--gloss-fill), linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--gloss-edge);
+  transition: transform .15s, filter .15s; }
+.cite-open:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.cite-open:disabled { opacity: .6; cursor: progress; transform: none; }
+.cite-off { flex: none; font-size: 11.5px; color: var(--muted); }
+.cite-err { color: var(--warn); font-size: 12px; }
+.cite-err:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .cite { animation: none; } .cite-open { transition: none; } .cite-open:hover { transform: none; } }

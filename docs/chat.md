@@ -25,8 +25,33 @@ Claude and agy only ever see masked text. Every message, and the list of your do
 same masking as `taxtrace redact` first: digits become `#`, and words outside the IRS's own vocabulary
 become `*`s. A question with an amount in it, or a name from `redact-terms.txt`, isn't sent to them at all:
 the model on your Mac answers it, and the page says why. Under each question a cloud model answered, the
-page shows exactly what it was sent. The chat reads only the document list and what you type: it can't open
-a document, change a file or file anything.
+page shows exactly what it was sent. The chat reads only the document list, what you type and, for the questions
+below, the entry sheet's labels and pages: it can't open a document, change a file or file anything.
+
+### Where a figure comes from
+
+Ask where a number comes from, or which document or page shows it ("where does my mortgage interest come from?",
+"which page has my box 1 wages?", "which document shows my interest income?"), and taxtrace answers it itself, from
+what it already traced: each row of the year's entry sheet names the reading's document and page, and a student's 1042-S
+lines on the hand-off sheet do too. The question is matched to those rows by the form and box it names and by the rows'
+own words; no model reads a page. Under the answer, the page shows what it found, for example
+
+    Entry sheet: mortgage interest received from payer(s)/borrower(s) (Form 1098 box 1), from 2026/2026 1098 Globex Bank.pdf, page 1
+
+with a button that opens that document at that page in a new tab (a PDF at its page, a picture as it is; other files
+open from their folder).
+
+- It covers every entry-sheet row read off a document: the W-2s, 1099-INTs and 1099-DIVs, 1098s, 1098-Ts, K-1s and the
+  rest, plus a 1042-S's lines. A row worked out by a command (the AGI check, estimated payments, the moves) has no
+  document behind it, so it isn't cited; a row whose reading kept no page (a pay stub's projection) names the document
+  and says the page isn't recorded.
+- A question that matches no row gets no page: the answer says so plainly and never guesses one. So does a workspace
+  where nothing has been read yet (`taxtrace w2`, `1098`, `1099` and the other readers trace each value to its page).
+- The model only phrases the answer. It gets each matched field's label, its form and box, the document's name as the
+  document list gives it to that model (masked for Claude and agy) and the page, never the amount. If no model can
+  answer, taxtrace replies with the traced fields itself.
+- The year is the latest with readings, or the one the question names. The document is opened from the workspace, on
+  this computer, with the page's token; only a document in the workspace's list can be opened.
 
 ### Amounts mode (opt-in)
 

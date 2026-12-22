@@ -16,23 +16,23 @@ seconds = 8.0
 stickers = [{ text = "💬 Plain English", colour = "teal", at = 2.4 }]
 actions = [
   { hold = 0.8 },
-  { ask = "Which document shows my mortgage interest?" },
+  { ask = "Which document shows my interest income?" },
 ]
 
 [[beats]]
 key = "answer"
-headline = "It names the<br><b>document.</b>"
-say = "It names the document in your folder: your Globex Bank Form 1098, and where it goes."
+headline = "It names the<br><b>document and page.</b>"
+say = "It names the document and the page: box 1 of your interest form 1099, on page 3. One click opens that page."
 pose = "magnifier"
-seconds = 7.0
+seconds = 8.0
 stickers = [
-  { text = "📄 Your document", colour = "green", at = 1.0 },
-  { text = "🧾 Schedule A", colour = "violet", at = 4.4 },
+  { text = "📄 Document and page", colour = "green", at = 1.0 },
+  { text = "🔗 Opens that page", colour = "violet", at = 5.0 },
 ]
 actions = [
   { ring = ".cd-pop .cd-bot" },
   { hold = 1.8 },
-  { point = ".cd-pop .cd-bot strong" },
+  { point = ".cd-pop .cite-open" },
   { hold = 1.5 },
 ]
 
@@ -67,12 +67,12 @@ pose = "hello"
 under = ["Answered on", "your computer"]
 page = "home"
 crop = [290, 570]
-actions = [{ ask = "Which document shows my mortgage interest?" }, { hold = 1.5 }]
+actions = [{ ask = "Which document shows my interest income?" }, { hold = 1.5 }]
 
 [youtube]
 title = "Ask a tax question in plain English, answered on your computer #shorts"
 description = """
-Ask taxtrace's chat a tax question in plain English. It answers from your own documents folder and names the document it means. By default the answer is worked out on your own computer; a cloud model is used only if you choose it in Settings, and then it only sees masked text.
+Ask taxtrace's chat a tax question in plain English. Ask where a figure comes from, and it names the document and the page, with a button that opens that page. By default the answer is worked out on your own computer; a cloud model is used only if you choose it in Settings, and then it only sees masked text.
 
 taxtrace is free and open source. Every name and amount in this video is made up.
 

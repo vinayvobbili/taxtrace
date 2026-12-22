@@ -95,7 +95,8 @@ F1098_FACE = [
 ]
 # A broker's statement and a filed return, as plain pages: the importer files them, the videos list them by name.
 BROKER_PAGE = [f"Umbrella Brokerage    Consolidated Form 1099    {YEAR}",
-               "Form 1099-DIV    Dividends and Distributions", "1a Total ordinary dividends   1,500.00"]
+               "Form 1099-DIV    Dividends and Distributions", "1a Total ordinary dividends   1,500.00",
+               "Form 1099-INT    Interest Income", "1 Interest income   420.00"]
 
 def return_page(year: int) -> list[str]:
     return [f"Form 1040    U.S. Individual Income Tax Return    {year}", "Pat Rivera    Boulder, CO"]
@@ -114,6 +115,9 @@ RENTAL_2026 = ("rent=22800", "repairs=800", "fair_rental_days=365", "personal_us
 DIVIDENDS = {"form": "1099-DIV", "file": "2026 Umbrella Brokerage 1099.pdf", "page": 3, "year": YEAR,
              "payer_tin": "12-3456789", "account": "U100",
              "amounts": {"1a": {"amount": "1500.00", "label": "Ordinary dividends", "page": 3}}}
+INTEREST = {"form": "1099-INT", "file": "2026 Umbrella Brokerage 1099.pdf", "page": 3, "year": YEAR,
+            "payer_tin": "12-3456789", "account": "U100",
+            "amounts": {"1": {"amount": "420.00", "label": "Interest income", "page": 3}}}
 
 TODO = """\
 ## Taxes
@@ -274,7 +278,7 @@ def build(home: Path, scratch: Path, today: date | None = None) -> Run:
     command(run, "w2")
     command(run, "1098")
     save(home, "forms", "paystub.json", PAYSTUB)
-    save(home, "forms", "2026 Umbrella Brokerage 1099.json", [DIVIDENDS])
+    save(home, "forms", "2026 Umbrella Brokerage 1099.json", [DIVIDENDS, INTEREST])
     history.write(home, draw)  # the five filed years before this one and their W-2s, for the Insights screen
     # this year's return, built the way a person would: the sales and the duplex (its rent and repairs confirmed, the
     # rest still open), the filing status, then the income, the tax and an estimated payment made in September

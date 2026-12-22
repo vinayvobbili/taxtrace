@@ -16,6 +16,7 @@
 /* include: page/base.css */
 
 /* include: page/overview.css */
+/* include: page/cite.css */
 /* include: page/sales-card.css */
 
 /* include: page/screens.css */
@@ -196,7 +197,9 @@
       <ol class="models" id="models"></ol>
       <p class="how" id="how-masked">The first ready model answers; if it can't, the next one does. <b>Claude and agy</b> get your question and
         the document list masked, the way <code>taxtrace redact</code> masks a document. A question with <b>an amount</b> or a name
-        from <code>redact-terms.txt</code> goes only to <b>the model on this Mac</b>.</p>
+        from <code>redact-terms.txt</code> goes only to <b>the model on this Mac</b>. Ask where a figure comes from ("which page has
+        my box 1 wages?") and taxtrace traces it on the entry sheet itself: the model gets only the field's label, its form and box,
+        the document's name as the list shows it and the page, never the amount, and the answer has a button that opens that page.</p>
       <p class="how" id="how-amounts" hidden><b>Amounts mode is on.</b> The first ready model answers; if it can't, the next one does.
         <b>Claude and agy</b> see your <b>amounts, rates, tax years and ordinary dates</b>, and the figures taxtrace saved (to-dos,
         moves, job change, stock sales). <b>Identifiers stay masked</b>: SSNs, EINs, account, routing and policy numbers, birth dates,
@@ -257,6 +260,7 @@ const VIEW_ONLY = __TAXTRACE_VIEW__;  // the tabs of a view-only page (`taxtrace
 // include: page/insights-moves.js
 // include: page/insights.js
 
+// include: page/cite.js
 // include: page/chat.js
 
 // include: page/onboard-steps.js

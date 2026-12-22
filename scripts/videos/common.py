@@ -108,11 +108,15 @@ ASKED = {  # what the pretend models answer: the chat's routing, masking and "wh
               "(Schedule D, the capital loss carryover worksheet)\n- **Passive losses** a rental or partnership "
               "couldn't use (Form 8582)\n- **Foreign tax credit** you couldn't use (Form 1116)\n- **Depreciation** "
               "on a rental, which carries on each year (Form 4562)\n\nCheck last year's return for each."),
-    "mortgage interest": ("Your mortgage interest is on **Form 1098** from Globex Bank. It's in your 2026 folder: "
-                          "2026 1098 Globex Bank.pdf.\n\nBox 1 holds the interest you paid, and it goes on "
-                          "**Schedule A** if you itemize."),
-    "where does it go": ("If you itemize, it goes on **Schedule A**, in the home mortgage interest lines.\n\nThe "
-                         "Entry sheet shows the figure with its document and page, ready to type in."),
+    # a where-question: the chat's real resolver (taxtrace/cite.py) traces it, and the reply cites what it traced
+    "interest income": ("Your interest income is box 1 of the **Form 1099-INT** in 2026 Umbrella Brokerage "
+                        "1099.pdf, on **page 3**, in your 2026 folder.\n\nThe button below opens that page, and the "
+                        "Entry sheet has the figure."),
+    "mortgage interest": ("Your mortgage interest is box 1 of the **Form 1098** in 2026 1098 Globex Bank.pdf, on "
+                          "**page 1**, in your 2026 folder.\n\nIt goes on **Schedule A** if you itemize."),
+    "where does it go": ("Taxable interest goes on **Form 1040, line 2b**. If your taxable interest or your ordinary "
+                         "dividends come to more than $1,500 for the year, **Schedule B** lists each payer too.\n\n"
+                         "The Entry sheet shows the figure with its document and page, ready to type in."),
     "which form": ("Your wages are in **box 1** of your Form W-2. Box 1 is your taxable pay: it leaves out pre-tax "
                    "401(k) deferrals, so it can be lower than the box 3 and box 5 figures.\n\nIt goes on **Form "
                    "1040, line 1a**."),
