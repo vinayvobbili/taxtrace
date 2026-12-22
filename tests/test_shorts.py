@@ -53,6 +53,7 @@ def test_a_spec_that_asks_the_chat_keeps_the_chat_button():
     (lambda d: d["ending"].update(tagline="Sorted at last!"), "with taxtrace!"),
     (lambda d: d["beats"][0].update(actions=[{"drag": "#x"}]), "no action `drag`"),
     (lambda d: d["beats"][0].update(actions=[{"hold": "long"}]), "takes a number"),
+    (lambda d: d["beats"][0].update(actions=[{"fill": "#days"}]), "SELECTOR << value"),
     (lambda d: d["beats"][1].update(say="tt reads it"), "never \"tt\""),
     (lambda d: d["beats"][2].pop("headline"), "`headline` is missing"),
     (lambda d: d.update(workspace="mine"), "no workspace"),

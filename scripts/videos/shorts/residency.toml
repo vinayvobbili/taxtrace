@@ -1,0 +1,89 @@
+# YouTube Short: the residency check. The student is scripts/make-student-demo's (Initech University, Boulder, CO).
+slug = "residency"
+title = "Residency check: the 183-day test and the student rule counted line by line, and when it says see a professional"
+workspace = "student"
+start = "residency"
+music = "tide"
+
+[[beats]]
+key = "answer"
+headline = "Which return<br><b>fits you?</b>"
+say = "Which tax return fits a student visa? With taxtrace, answer a few questions on the Residency tab."
+pose = "hello"
+seconds = 8.0
+stickers = [{ text = "🛂 Visa and days", colour = "teal", at = 2.4 }]
+actions = [
+  { pick = "#rs-first-year << 2024" },
+  { press = ".rs-q:has-text('teacher, trainee') .chip:has-text('No')" },
+  { scroll = "#rs-days-2026" },
+  { fill = "#rs-days-2026 << 300" },
+  { fill = "#rs-days-2025 << 330" },
+  { fill = "#rs-days-2024 << 360" },
+]
+
+[[beats]]
+key = "count"
+headline = "Counted<br><b>line by line.</b>"
+say = "It counts your days line by line: this year, a third of last year, a sixth before that. The student rule skips the first five years."
+pose = "calculator"
+seconds = 8.0
+stickers = [
+  { text = "🧮 183-day test", colour = "amber", at = 1.4 },
+  { text = "🎓 Student rule", colour = "violet", at = 4.6 },
+]
+actions = [
+  { scroll = "#rs-result" },
+  { ring = "#rs-result .rs-steps" },
+  { point = "#rs-result .rs-steps li >> nth=0" },
+  { point = "#rs-result .rs-steps li >> nth=2" },
+  { point = "#rs-result .rs-steps li >> nth=6" },
+]
+
+[[beats]]
+key = "verdict"
+headline = "A verdict,<br><b>or an honest pass.</b>"
+say = "It shows which return fits, or says see a professional when it can't tell: taxtrace knows what it can't decide."
+pose = "magnifier"
+seconds = 8.0
+stickers = [
+  { text = "📄 Which return fits", colour = "teal", at = 1.0 },
+  { text = "🧭 See a professional", colour = "pink", at = 5.6 },
+]
+actions = [
+  { ring = "#rs-result .rs-verdict" },
+  { hold = 1.4 },
+  { scroll = "#view-residency .rs-q:has-text('teacher, trainee or researcher')" },
+  { press = ".chip:has-text('Not sure')" },
+  { scroll = "#rs-result" },
+  { hold = 1.0 },
+]
+
+[ending]
+say = ""
+tagline = "Count your days, know your return, with taxtrace!"
+headline = "General information.<br><b>It files nothing.</b>"
+
+[poster]
+beat = "count"
+at = 3.0
+
+[thumbnail]
+lines = ["Which return", "fits you?"]
+pose = "calculator"
+under = ["Your days,", "counted"]
+page = "residency"
+crop = [0, 700]
+actions = []
+
+[youtube]
+title = "Student visa tax residency check: which return fits you? taxtrace #shorts"
+description = """
+taxtrace's Residency tab asks a few questions about your visa and your entry, then shows line by line how the 183-day test and the student rule count your days, and which federal return the check points to: a 1040-NR, Form 8843 alone or a regular 1040. When it can't tell, it says see a professional. It is general information, not a determination: check it yourself. taxtrace files nothing, and everything runs on your own computer.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #internationalstudent #opensource
+"""

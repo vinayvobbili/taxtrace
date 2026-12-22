@@ -60,6 +60,10 @@ STYLES = {s.name: s for s in (
     Style("glow", 122, "warm groove: offbeat piano stabs, a walking bell line and a soft pad on C G Am F",
           (C, G, Am, F), stabs=(2, 6, 10, 14), stab_voice="keys", bass=(0, 3, 6, 8, 11, 14), bass_up=(6, 14),
           lead=((2, 2), (6, 0), (10, 1), (14, 2)), lead_voice="bell", pad=0.1, pump=0.25, seed=16),
+    Style("tide", 124, "rolling funk: organ stabs on the off-beats and a walking bass on C Em Am G",
+          (C, Em, Am, G), kicks=(0, 6, 8, 14), hats=tuple((s, 0.25 if s % 4 else 0.4) for s in range(16)),
+          bass=(0, 3, 6, 8, 11, 14), bass_up=(3, 11), stabs=(2, 5, 10, 13), stab_voice="organ",
+          lead=((2, 1), (6, 2), (9, 0), (13, 2)), lead_voice="keys", pad=0.1, pump=0.3, seed=16),
 )}
 
 

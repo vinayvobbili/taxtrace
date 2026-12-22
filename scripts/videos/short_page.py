@@ -113,6 +113,18 @@ def act(rec, served: Served, name: str, value, ringed: list) -> None:
         stories.press(rec, value)
     elif name == "point":
         rec.point_at(value)
+    elif name == "fill":  # "SELECTOR << text": click the box, type the text as a person would
+        selector, text = value.split(" << ", 1)
+        rec.click(selector, after=0.1)
+        rec.type(selector, text, delay=0.03, after=0.05)
+        rec.page.keyboard.press("Tab")  # leaving the box is when a page that redraws on `change` does it
+        rec.hold(0.2)
+    elif name == "pick":  # "SELECTOR << option": a drop-down, the cursor on it, then the option chosen
+        selector, option = value.split(" << ", 1)
+        rec.point_at(selector)
+        rec.hold(0.2)
+        rec.page.select_option(selector, option)
+        rec.hold(0.2)
     elif name == "scroll":
         rec.scroll_to(value, margin=16)
     elif name == "ring":
