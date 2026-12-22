@@ -110,6 +110,34 @@ def test_an_amended_1042s_replaces_its_original_when_only_one_had_its_form_id_re
     assert "An amended 1042-S replaces an earlier one" in [f.title for f in s.flags]
 
 
+def test_an_amended_1042s_without_a_form_id_replaces_nothing_when_two_originals_could_be_its_own(workspace_home: Path):
+    """The fall form's ID was read, the spring one's and the amendment's weren't: either could be the one amended."""
+    folder = workspace_home / "2026"
+    fixture(folder / "fall.pdf", "ufi=1000000031,2=4000.00,7a=560.00,10=560.00,3a=02")
+    fixture(folder / "spring.pdf", "ufi=-,2=5000.00,7a=700.00,10=700.00,3a=02")
+    fixture(folder / "amended.pdf", "ufi=-,2=4500.00,7a=630.00,10=630.00,3a=02,amended=1,amendment=1")
+    assert cli.main(["1042s", str(folder)]) == 0
+    s = sheet(workspace_home)
+    titles = [f.title for f in s.flags]
+    assert s.documents["1042-S"] == 3 and "An amended 1042-S couldn't be matched to its original" in titles
+    assert "An amended 1042-S replaces an earlier one" not in titles
+
+
+def test_the_same_form_with_no_payer_id_read_counts_once_with_a_flag():
+    s = nonres.build(2026, [bank(payer_tin=""), bank(payer_tin="", file="bank copy.pdf")])
+    assert [x.value for x in s.lines if x.group == nonres.TAX] == ["10.83"]
+    assert "The same 1099-INT may have been read from two files" in [f.title for f in s.flags]
+
+
+def test_a_w2c_beside_its_w2_is_named_as_one():
+    w2 = {"form": "W-2", "file": "w2.pdf", "page": 1, "year": 2026, "ein": "88-7654321", "employee": "4410",
+          "amounts": {"1": amount("24000.00"), "2": amount("2400.00")}}
+    w2c = {**w2, "file": "w2c.pdf", "w2c": True, "amounts": {"1": amount("25000.00")}}
+    titles = [f.title for f in nonres.build(2026, [w2, w2c]).flags]
+    assert "A W-2c is on this sheet beside the W-2 it corrects" in titles
+    assert "Two different W-2s look like one form" not in titles
+
+
 def test_an_amended_1042s_that_could_amend_two_forms_is_flagged_not_guessed(workspace_home: Path):
     folder = workspace_home / "2026"
     fixture(folder / "first.pdf", "ufi=1000000011,3a=02")

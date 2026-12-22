@@ -67,6 +67,7 @@ class W2:
     employer: str = ""
     employee: str = ""  # the last four digits of the employee's Social Security number
     state: str = ""  # box 15
+    w2c: bool = False  # a W-2c: it corrects only the boxes it shows, so it replaces no W-2 on the hand-off sheet
     amounts: dict[str, Value] = field(default_factory=dict)
     box_12: dict[str, Value] = field(default_factory=dict)  # by its code
     copy_of: int | None = None
@@ -274,6 +275,7 @@ def _checks(f: W2, words: list[dict], first: dict[str, Place]) -> None:
     if "W" in f.box_12:
         f.ask("box 12 code W: HSA contributions through your employer, which go on Form 8889", f.box_12["W"].quote)
     if any(w["text"].upper() in ("W-2C", "W-2CS") for w in words):
+        f.w2c = True
         f.ask("a corrected W-2 (W-2c): it replaces the original's boxes it shows, so check this against the original")
     if not f.employer:
         f.ask("the employer's name couldn't be read")

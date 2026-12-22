@@ -33,7 +33,8 @@ function f8843NotStudent(info) {
     el.value = (f8843A.not_student || {})[y] ?? "";
     el.addEventListener("input", () => { (f8843A.not_student ||= {})[y] = el.value; f8843Changed(); });
     // line 4b is this year's days less these: never taken as 0 in a first year or after a change this year
-    const needed = y === info.year && (y === first || f8843A.changed_status || (f8843A.status_note || "").trim());
+    const notStudentNow = !/^[FJMQ]/i.test((f8843A.visa || "F").trim());  // the 31 December status isn't a student one
+    const needed = y === info.year && (y === first || notStudentNow || f8843A.changed_status || (f8843A.status_note || "").trim());
     const hint = needed ? "Needed for line 4b: the days before your student status began (on B-2 or H-4, say) or after it ended. 0 if you arrived as a student and kept it all year."
       : y === info.year ? "Before your student status began (a B-2 visit, say) or after it ended (a change to H-1B, say). Usually 0."
       : y === first ? "Before your student status began: on H-4, B-2 or another visa. 0 if you arrived as a student." : "Usually 0.";
