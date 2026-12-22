@@ -1,0 +1,100 @@
+# YouTube Short: Form 8843 for international students. The workspace is scripts/make-student-demo's (an invented student at
+# Initech University in Boulder, CO); the answers typed are made up (a student on F-1 all year, no change this year).
+# The PDF shown is the one the page really makes from them, with no passport number or taxpayer ID typed.
+slug = "form_8843"
+title = "Form 8843: the IRS's own form, filled from your answers, to print, sign and mail yourself"
+workspace = "student"
+start = "home"
+music = "ember"
+
+[[beats]]
+key = "who"
+headline = "On a student visa?<br><b>File Form 8843.</b>"
+say = "International student? You file Form 8843 every year, even with no income."
+pose = "hello"
+seconds = 7.0
+stickers = [{ text = "🎓 Even with no income", colour = "teal", at = 3.4 }]
+actions = [
+  { hold = 0.4 },
+  { go = "form8843" },
+  { wait = "document.querySelector('.f8-gate')" },
+  { press = ".f8-gate .chip:has-text('student visa')" },
+]
+
+[[beats]]
+key = "answer"
+headline = "Answer a few<br><b>questions.</b>"
+say = "With taxtrace, answer a few questions: visa, school, days in the US. Your days add up as you go."
+pose = "calculator"
+seconds = 7.0
+stickers = [
+  { text = "🛂 Visa and school", colour = "sky", at = 1.5 },
+  { text = "🧮 Days worked out", colour = "green", at = 8.0 },
+]
+actions = [
+  { quickfill = "#f8843-first_name << Lucas" },
+  { quickfill = "#f8843-last_name << Almeida" },
+  { quickfill = "#f8843-citizenship << Brazil" },
+  { quickfill = "#f8843-visa << F-1" },
+  { quickfill = "#f8843-entry_date << 2024-08-20" },
+  { quickfill = "#f8843-days-2024 << 130" },
+  { quickfill = "#f8843-days-2025 << 365" },
+  { quickfill = "#f8843-days-2026 << 365" },
+  { quickfill = "#f8843-school << Initech University, 100 Campus Way, Boulder, CO 80000" },
+  { quickfill = "#f8843-first_exempt_year << 2024" },
+  { press = ".f8-field.wide .chip:text-is('No')" },
+  { scroll = ".f8-layout" },
+  { ring = "#f8843-result" },
+  { hold = 1.0 },
+]
+
+[[beats]]
+key = "make"
+headline = "Press once.<br><b>Get the form.</b>"
+say = "Press Make my Form 8843. It's filled from your answers. Check it before you sign."
+pose = "cheer"
+seconds = 7.0
+stickers = [
+  { text = "📄 IRS's own form", colour = "violet", at = 2.6 },
+  { text = "💻 Made on your computer", colour = "teal", at = 5.2 },
+]
+actions = [
+  { pdf = "#f8843-pdf" },
+  { hold = 2.0 },
+]
+
+[ending]
+say = "taxtrace files nothing."
+tagline = "Print it, sign it, mail it, with taxtrace!"
+headline = "You sign.<br><b>You mail it.</b>"
+
+[poster]
+beat = "make"
+at = 3.5
+
+[thumbnail]
+lines = ["Form 8843", "for students"]
+pose = "clipboard"
+under = ["Filled in,", "ready to", "sign"]
+page = "form8843"
+crop = [0, 600]
+actions = [
+  { wait = "document.querySelector('.f8-gate')" },
+  { press = ".f8-gate .chip:has-text('student visa')" },
+  { ring = ".f8-gate" },
+]
+
+[youtube]
+title = "Form 8843 for international students: filled from your answers, taxtrace #shorts"
+description = """
+International students on a student visa file Form 8843 every year, even with no income. In taxtrace, pick the student visa, answer a few questions (visa, school, days in the US) and see the days arithmetic, then press one button to get the IRS's own Form 8843 as a PDF made on your computer. taxtrace fills the form from your answers: check it before you sign, then print it, sign it and mail it yourself. taxtrace files nothing.
+
+Only for international students: US citizens and green card holders don't need this form.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #internationalstudents #opensource
+"""

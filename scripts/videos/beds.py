@@ -64,6 +64,9 @@ STYLES = {s.name: s for s in (
           (C, Em, Am, G), kicks=(0, 6, 8, 14), hats=tuple((s, 0.25 if s % 4 else 0.4) for s in range(16)),
           bass=(0, 3, 6, 8, 11, 14), bass_up=(3, 11), stabs=(2, 5, 10, 13), stab_voice="organ",
           lead=((2, 1), (6, 2), (9, 0), (13, 2)), lead_voice="keys", pad=0.1, pump=0.3, seed=16),
+    Style("ember", 122, "feel-good funk: syncopated kick, organ off-beats and a bell hook on C F Em G",
+          (C, F, Em, G), kicks=(0, 6, 8, 11), bass=(0, 3, 6, 8, 11, 14), bass_up=(3, 11), stabs=(2, 5, 10, 13),
+          stab_voice="organ", lead=((0, 2), (3, 1), (6, 2), (10, 0)), lead_voice="bell", pad=0.1, seed=16),
 )}
 
 

@@ -65,6 +65,15 @@ def test_a_spec_that_breaks_a_rule_is_refused_by_name(change, field):
         short_spec.parse(data, "import.toml")
 
 
+def test_a_quickfill_action_names_its_field_and_its_text():
+    data = raw()
+    data["beats"][0]["actions"] = [{"quickfill": "#first_name << Lucas"}]
+    assert short_spec.parse(data, "import.toml").beats[0].actions == [("quickfill", "#first_name << Lucas")]
+    data["beats"][0]["actions"] = [{"quickfill": "#first_name"}]
+    with pytest.raises(short_spec.SpecError, match="SELECTOR << value"):
+        short_spec.parse(data, "import.toml")
+
+
 def test_length_must_be_thirty_to_forty_seconds():
     assert checks.length_fault(35.0) == ""
     assert "29.0 s" in checks.length_fault(29.0)

@@ -29,7 +29,7 @@ PHRASE = 8  # bars from one build's landing to the next
 # voice once the mix was normalised (12/21), so the chimes measured louder than the voice; 0.3 keeps the beat heard
 LIMIT = 0.89  # the finished sound's peaks held under -1 dBFS
 VOLUME, DUCK_DB = 0.3, 9.0
-TRIM = {"sunrise": 1.3}  # a bed too soft under the voice (its piano is sparse), so the voice window measured low
+TRIM = {"sunrise": 1.3, "ember": 1.3}  # a bed too soft under the voice (sparse), so the voice window measured low
 FADE_IN = 0.5
 RING = 1.5  # seconds the fitted bed takes to fade out after it lands on the closing chord
 

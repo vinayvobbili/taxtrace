@@ -37,6 +37,8 @@ ACTIONS = {  # what an action may be, and the kind of value it takes
     "wait": str,  # a JavaScript expression: wait until it is true
     "fill": str,  # "SELECTOR << text": a box clicked and typed into
     "pick": str,  # "SELECTOR << option": a drop-down's option chosen
+    "quickfill": str,  # "SELECTOR << text": like fill without the cursor's glide (a date or drop-down gets its value)
+    "pdf": str,  # a selector: the PDF button is pressed, and the file's first page is laid over the page
     "choose": str,  # "folder" or "files": the Import screen's picker, given the demo's incoming documents
     "ask": str,  # a question for the chat: opens it (ringing Tuck's button) if closed, types it, sends it, waits
 }
@@ -127,7 +129,7 @@ def _actions(items: list, where: str) -> list[tuple[str, object]]:
             raise SpecError(f"{where} action {i + 1}: `{name}` takes a {'number' if name == 'hold' else 'string'}")
         if name == "choose" and value not in ("folder", "files"):
             raise SpecError(f"{where} action {i + 1}: `choose` is \"folder\" or \"files\"")
-        if name in ("fill", "pick") and " << " not in value:
+        if name in ("fill", "pick", "quickfill") and " << " not in value:
             raise SpecError(f"{where} action {i + 1}: `{name}` is \"SELECTOR << value\"")
         out.append((name, value))
     return out

@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import short_layout as layout
+import short_pdf
 import stories
 from common import SHOWN_HOME, demo_running
 
@@ -104,6 +105,23 @@ def choose(rec, served: Served, what: str) -> None:
     rec.hold(0.4)
 
 
+def quick_fill(rec, selector: str, text: str) -> None:
+    """Like `fill`, but quick, with no cursor glide, so a form of a dozen fields fits a few seconds: the field is
+    scrolled to, typed into, and a drop-down is given the option and a date input its value (typing a date key by key
+    depends on the browser's locale)."""
+    field = rec.page.locator(selector).first
+    kind = field.evaluate("el => el.tagName === 'SELECT' ? 'select' : el.type")
+    field.evaluate("el => el.scrollIntoView({ block: 'center', behavior: 'instant' })")
+    if kind == "select":
+        field.select_option(text)
+    elif kind == "date":
+        field.fill(text)
+    else:
+        field.click()
+        rec.page.keyboard.type(text, delay=6)
+    rec.hold(0.15)
+
+
 def act(rec, served: Served, name: str, value, ringed: list) -> None:
     """One spec action on the page (short_spec.ACTIONS says what each one is)."""
     if name == "go":
@@ -137,6 +155,10 @@ def act(rec, served: Served, name: str, value, ringed: list) -> None:
         rec.page.wait_for_function(value, timeout=30000)
     elif name == "choose":
         choose(rec, served, value)
+    elif name == "pdf":
+        short_pdf.open_download(rec, value)
+    elif name == "quickfill":
+        quick_fill(rec, *value.split(" << ", 1))
     elif name == "ask":
         if not rec.page.locator(".cd-pop").first.is_visible():
             stories.open_chat(rec)
