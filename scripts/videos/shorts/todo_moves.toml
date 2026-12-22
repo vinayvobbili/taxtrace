@@ -1,0 +1,89 @@
+# YouTube Short: the to-do list and the year's moves. The household is demo.py's, made up (Initech, Boulder, CO).
+slug = "todo_moves"
+title = "To-do and moves: what is due, and the ranked tax-saving moves with their deadlines"
+workspace = "household"
+start = "home"
+
+[[beats]]
+key = "todo"
+headline = "Deadlines<br><b>sneaking up?</b>"
+say = "Tax deadlines sneak up on you. With taxtrace, your to-do list is sorted by due date, so you see what is due first."
+pose = "clipboard"
+seconds = 7.5
+stickers = [{ text = "📅 By due date", colour = "teal", at = 2.4 }]
+actions = [
+  { hold = 1.4 },
+  { scroll = "#todo" },
+  { ring = "#todo-stats" },
+  { point = "#todo-stats .stat >> nth=0" },
+  { hold = 1.2 },
+  { point = "#todo .tcard .tag.due" },
+]
+
+[[beats]]
+key = "moves"
+headline = "Moves ranked<br><b>by what they save.</b>"
+say = "Below it, the year's tax-saving moves, ranked by how much each could save, each with its deadline."
+pose = "coin"
+seconds = 8.0
+stickers = [
+  { text = "💰 Biggest first", colour = "amber", at = 1.4 },
+  { text = "⏰ With deadlines", colour = "pink", at = 4.6 },
+]
+actions = [
+  { scroll = "#plan" },
+  { ring = "#plan-stats" },
+  { point = "#plan-stats .stat.lead" },
+  { hold = 1.2 },
+  { point = "#plan-moves .tcard .tag.save" },
+  { hold = 1.2 },
+  { point = "#plan-moves .tcard .tag.due" },
+  { hold = 0.8 },
+  { point = "#plan-moves .tcard:nth-child(2) .tag.save" },
+]
+
+[[beats]]
+key = "tick"
+headline = "Do it,<br><b>tick it off.</b>"
+say = "Each move says what to do and why. Do it, tick it off, and Tuck cheers."
+pose = "cheer"
+seconds = 8.0
+stickers = [
+  { text = "✅ Ticked off", colour = "green", at = 3.4 },
+  { text = "🔒 Files nothing", colour = "violet", at = 5.6 },
+]
+actions = [
+  { scroll = "#plan-moves .tcard .action" },
+  { point = "#plan-moves .tcard .action" },
+  { hold = 1.4 },
+  { scroll = "#todo" },
+  { press = "#todo .g-today .tcard .chk" },
+  { hold = 1.4 },
+]
+
+[ending]
+say = ""
+tagline = "Know what to do next, with taxtrace!"
+headline = "You do it.<br><b>It files nothing.</b>"
+
+[poster]
+beat = "moves"
+at = 2.0
+
+[thumbnail]
+lines = ["What to do", "next, ranked"]
+art = "moves"
+pose = "clipboard"
+
+[youtube]
+title = "Your tax to-do list and best money-saving moves, in taxtrace #shorts"
+description = """
+taxtrace sorts your tax to-do list by due date, then ranks the year's tax-saving moves by how much each could save, with each deadline, all worked out from your own documents on your own computer. It tells you what to do next; you do it. taxtrace files nothing.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #privacy #opensource
+"""
