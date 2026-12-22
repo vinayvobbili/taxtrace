@@ -35,6 +35,7 @@ from . import (
     entry,
     f8843_web,
     importer,
+    redact,
     residency,
     share,
     text,
@@ -300,7 +301,7 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
             except (BrokenPipeError, ConnectionResetError):
                 pass  # the page stopped the reply or went away
             except Exception as e:
-                print(f"taxtrace ui: chat: {type(e).__name__}: {e}", file=sys.stderr)
+                print(f"taxtrace ui: chat: {logged(e)}", file=sys.stderr)
                 try:
                     line({"error": str(e) if isinstance(e, chat.Unavailable) else f"{type(e).__name__}: {e}"})
                 except OSError:
@@ -409,6 +410,9 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
                 return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
             except (ValueError, workspace.InsideGitRepo) as e:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(e)})
+            except OSError as e:  # a file that went away or can't be read: its name can carry an account number
+                print(f"taxtrace ui: {url.path}: {type(e).__name__}", file=sys.stderr)
+                return self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "couldn't read a file in the workspace"})
 
         def do_GET(self):
             self._handle("GET")
@@ -419,8 +423,23 @@ def make_handler(settings: chat.Settings, token: str, port_ref: list[int], views
     return Handler
 
 
+def logged(e: BaseException) -> str:
+    """An error as the log may hold it: masked like the rest of the app, and an OS error by its kind only, since its
+    message names the file (a workspace file's name can carry a name or an account number)."""
+    if isinstance(e, OSError):
+        return type(e).__name__
+    try:
+        return f"{type(e).__name__}: {redact.redact(str(e), workspace.redact_terms(), bare_years=True).text}"
+    except Exception:  # the masking itself failed: the kind of error is all the log gets
+        return type(e).__name__
+
+
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        """What a request's unexpected error leaves in the log: its masked line, never a traceback with paths."""
+        print(f"taxtrace ui: request failed: {logged(sys.exc_info()[1] or RuntimeError('unknown'))}", file=sys.stderr)
 
     def server_bind(self):
         # HTTPServer looks up the host's full DNS name here, which can take seconds; it isn't needed.

@@ -126,24 +126,68 @@ def test_with_no_model_taxtrace_answers_with_what_it_traced(household, monkeypat
         list(chat.answer(chat.clean([{"role": "user", "content": "When is an FBAR due?"}])))
 
 
-def test_the_page_opens_only_a_listed_pdf_or_picture_with_its_token(household):
-    (household / "2026" / "notes.txt").write_text("made up")
+MORTGAGE = "2026/2026 1098 Globex Bank.pdf"
+
+
+@pytest.fixture(autouse=True)
+def nothing_cited():
+    """What the page may open is per server run: each test starts with nothing cited."""
+    cite.CITED.clear()
+    yield
+    cite.CITED.clear()
+
+
+def ask_where_mortgage() -> None:
+    list(chat.answer(chat.clean([{"role": "user", "content": "Where does my mortgage interest come from?"}])))
+
+
+@pytest.fixture
+def server(household):
     srv = web.serve(0, open_browser=False, token="t0ken")
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+
+    def get(path: str, token: str = "t0ken") -> tuple[int, bytes, str]:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        conn.request("GET", path, headers={"Host": f"{web.APP_HOST}:{port}", "X-Taxtrace-Token": token})
+        r = conn.getresponse()
+        return r.status, r.read(), r.getheader("Content-Type") or ""
+    yield get
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_the_page_opens_only_a_document_an_answer_cited_with_its_token(server, household):
+    (household / "2026" / "notes.txt").write_text("made up")
+    asked = "/api/document?path=2026/2026%201098%20Globex%20Bank.pdf"
+    assert server(asked)[0] == 400  # listed, but no answer cited it yet
+    ask_where_mortgage()
+    assert server(asked) == (200, b"%PDF-1.4 made up", "application/pdf")
+    assert server(asked, token="no")[0] == 403
+    for path in ("2026/2026%20W-2%20Initech.pdf", "2026/notes.txt", "../outside.pdf", "forms/0.json", "/etc/hosts"):
+        assert server(f"/api/document?path={path}")[0] == 400
+
+
+def test_a_symlink_or_a_hidden_file_never_opens(household, tmp_path):
+    outside = tmp_path / "outside.pdf"
+    outside.write_bytes(b"%PDF-1.4 made up, outside")
+    (household / "2026" / "link.pdf").symlink_to(outside)
+    (household / "2026" / ".hidden.pdf").write_bytes(b"%PDF-1.4 made up")
+    cite.CITED.update({"2026/link.pdf", "2026/.hidden.pdf"})  # as if an answer had named them
+    with pytest.raises(ValueError, match="linked"):
+        cite.document("2026/link.pdf")
+    with pytest.raises(ValueError, match="no such document"):
+        cite.document("2026/.hidden.pdf")
+
+
+def test_an_unreadable_document_gives_a_plain_error_and_logs_no_name(server, household, capfd):
+    ask_where_mortgage()
+    locked = household / MORTGAGE
+    locked.chmod(0)
     try:
-        port = srv.server_address[1]
-
-        def get(path: str, token: str = "t0ken") -> tuple[int, bytes, str]:
-            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
-            conn.request("GET", path, headers={"Host": f"{web.APP_HOST}:{port}", "X-Taxtrace-Token": token})
-            r = conn.getresponse()
-            return r.status, r.read(), r.getheader("Content-Type") or ""
-
-        status, body, kind = get("/api/document?path=2026/2026%201098%20Globex%20Bank.pdf")
-        assert (status, body, kind) == (200, b"%PDF-1.4 made up", "application/pdf")
-        assert get("/api/document?path=2026/2026%201098%20Globex%20Bank.pdf", token="no")[0] == 403
-        for path in ("2026/notes.txt", "../outside.pdf", "forms/0.json", "/etc/hosts"):
-            assert get(f"/api/document?path={path}")[0] == 400
+        status, body, _ = server("/api/document?path=2026/2026%201098%20Globex%20Bank.pdf")
     finally:
-        srv.shutdown()
-        srv.server_close()
+        locked.chmod(0o644)
+    assert status == 400 and json.loads(body) == {"error": "couldn't read that document"}
+    logged = capfd.readouterr().err
+    assert "Globex" not in logged and str(household) not in logged

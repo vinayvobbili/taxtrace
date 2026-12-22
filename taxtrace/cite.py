@@ -21,6 +21,8 @@ from . import entry, redact, text, workspace
 MAX_CITED = 4  # fields named at once: more than this and the question wasn't about one thing
 MAX_LISTED = 30  # fields listed for a model when nothing matched, so it can say what can be traced
 SHOWN = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}  # the page opens
+MAGIC = {"application/pdf": b"%PDF-", "image/png": b"\x89PNG", "image/jpeg": b"\xff\xd8\xff"}  # how each one starts
+CITED: set[str] = set()  # documents a chat answer cited while this server runs: the only ones the page may open
 
 # What a section of the entry sheet is, by the start of its title: the form or schedule its rows were read from.
 SECTIONS = (("Wages (Form W-2)", "Form W-2"), ("Interest (1099-INT)", "Form 1099-INT"),
@@ -109,7 +111,8 @@ def _form_key(name: str) -> str:
 def documents(home: Path | None = None) -> dict[str, Path]:
     """The workspace's documents by their place in it, as the chat's document list names them."""
     root = home or workspace.home()
-    return {_rel(d, root): d for d in text.documents(workspace.sources())}
+    found = {_rel(d, root): d for d in text.documents(workspace.sources())}
+    return {rel: d for rel, d in found.items() if not any(part.startswith(".") for part in Path(rel).parts)}
 
 
 def _rel(doc: Path, root: Path) -> str:
@@ -270,13 +273,34 @@ def plain(cite: Citation) -> str:
     return "From what taxtrace traced:\n\n" + "\n".join(f"- {describe(f, f.path or f.file)}" for f in cite.fields)
 
 
+def remember(cite: Citation) -> None:
+    """Let the page open the documents this answer cited, for as long as this server runs (`document`)."""
+    CITED.update(f.path for f in cite.fields if f.path)
+
+
 def document(path: str, home: Path | None = None) -> tuple[bytes, str]:
-    """A workspace document's bytes and type, for the page to open: only a document the chat's list names, and only
-    one the browser shows itself (a PDF or a picture)."""
-    doc = documents(home).get(path)
-    if doc is None:
+    """A cited document's bytes and type, for the page to open. Only a document a chat answer cited while this server
+    runs (`remember`), still in the chat's list, inside the workspace with no symlink on the way, and one the browser
+    shows itself (a PDF or a picture, by its name and its first bytes). Errors never name a path."""
+    if path not in CITED:
+        raise ValueError("only a document a chat answer cited opens on the page")
+    root = home or workspace.home()
+    if documents(root).get(path) is None:
         raise ValueError("no such document in the workspace")
-    kind = SHOWN.get(doc.suffix.lower())
+    parts = Path(path).parts
+    if any((root.joinpath(*parts[:i])).is_symlink() for i in range(1, len(parts) + 1)):
+        raise ValueError("a linked document doesn't open on the page")
+    try:
+        real = root.joinpath(*parts).resolve(strict=True)
+        inside = real.is_relative_to(root.resolve(strict=True))
+        kind = SHOWN.get(real.suffix.lower())
+        data = real.read_bytes() if inside and kind else b""
+    except OSError:
+        raise ValueError("couldn't read that document") from None
+    if not inside:
+        raise ValueError("no such document in the workspace")
     if kind is None:
         raise ValueError("only a PDF or a picture opens on the page")
-    return doc.read_bytes(), kind
+    if not data.startswith(MAGIC[kind]):
+        raise ValueError("that document isn't the PDF or picture its name says")
+    return data, kind

@@ -51,7 +51,12 @@ open from their folder).
   document list gives it to that model (masked for Claude and agy) and the page, never the amount. If no model can
   answer, taxtrace replies with the traced fields itself.
 - The year is the latest with readings, or the one the question names. The document is opened from the workspace, on
-  this computer, with the page's token; only a document in the workspace's list can be opened.
+  this computer, with the page's token. Only a document a chat answer cited while this `taxtrace ui` runs opens, and
+  only a PDF or a picture that really is one, inside the workspace: a symlink, a hidden file or anything else is
+  refused (after a restart, ask again to open it). An error names no file, on the page or in the log.
+- A question with a box number in it ("which page has my box 1 wages?") counts as one with your values in it, like any
+  question with a number the masking hides: it goes only to the model on this Mac, even with a cloud order on. That keeps the privacy default;
+  ask without the number ("which page has my wages?") to let the cloud order answer it masked.
 
 ### Amounts mode (opt-in)
 

@@ -4,15 +4,18 @@
 const CITE_TYPES = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
 async function openCited(path, page, button) {
   const tab = window.open("", "_blank");  // opened on the click itself, or the browser blocks it after the fetch
+  if (tab) tab.opener = null;  // not "noopener": the handle is needed to send the tab to the document
   button.disabled = true;
   try {
+    if (!tab) throw new Error("the browser blocked the new tab. Allow pop-ups for this page and click again");
     const r = await fetch(`/api/document?path=${encodeURIComponent(path)}`, { headers: { "X-Taxtrace-Token": TOKEN } });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
     const type = CITE_TYPES[path.split(".").pop().toLowerCase()];
     if (!type) throw new Error("only a PDF or a picture opens here");
     const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type }));  // its type set here, never sniffed
-    if (tab) tab.location = url + (type === "application/pdf" && page ? `#page=${page}` : "");
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    tab.location = url + (type === "application/pdf" && page ? `#page=${page}` : "");
+    // kept while this page is open, so the document's tab can be reloaded; each click fetches it afresh
+    addEventListener("pagehide", () => URL.revokeObjectURL(url), { once: true });
     button.closest(".cite").querySelector(".cite-err").textContent = "";
   } catch (e) {
     tab?.close();

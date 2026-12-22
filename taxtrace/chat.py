@@ -254,6 +254,7 @@ def answer(messages: list[dict], settings: Settings | None = None, masked: bool 
     # "Where does my mortgage interest come from?": taxtrace traces it itself (cite.py), the model only phrases it
     traced = where_from(question)
     if traced is not None:
+        cite.remember(traced)  # the page may open these documents, and no others
         yield {"cite": cite.for_page(traced)}
     skipped: list[str] = []
     for backend in order:
