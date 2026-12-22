@@ -97,7 +97,7 @@ def test_line_1b_keeps_the_current_status_after_a_change():
 def test_line_1a_has_the_visa_entered_on_and_1b_the_status_now():
     """Entered on H-4 on 5 January 2024, F-1 from 20 August 2026 without leaving (the form's own B-2 to F-1 example)."""
     a = answers(entry_visa="H-4", entry_date="2024-01-05", status_note="changed 08/20/2026 from H-4",
-                not_student={"2026": 231})
+                first_exempt_year=2026, not_student={"2026": 231})
     v = filled(f8843.make_pdf(a))
     assert (v["f1_9[0]"], v["f1_10[0]"]) == ("H-4, entered 01/05/2024", "F-1; changed 08/20/2026 from H-4")
 
@@ -107,6 +107,36 @@ def test_a_student_with_researcher_years_is_sent_to_a_professional():
     assert r.unsure and any("2 of the 6 years" in n for n in r.notes)
     with pytest.raises(f8843.Invalid, match="teacher, trainee or researcher"):
         f8843.build(answers(teacher_before=""))
+
+
+def test_an_entry_this_year_on_b2_or_h1b_is_a_change_whose_days_must_be_entered():
+    """Review U1: line 1a's B-2 (or H-1B) entry in 2026 beside F-1 on 31 December is a change this year, note or not."""
+    b2 = {"entry_visa": "B-2", "entry_date": "2026-01-15", "first_exempt_year": 2024, "gap_years": [2025],
+          "days_present": {"2026": 350, "2025": 0, "2024": 300}}
+    with pytest.raises(f8843.Invalid, match="line 1b needs the date"):
+        f8843.build(answers(**b2))
+    with pytest.raises(f8843.Invalid, match=r"line 4b needs the days of 2026.*entered on B-2 in 2026"):
+        f8843.build(answers(**b2, status_note="changed 05/01/2026 from B-2"))
+    h1b = {"entry_visa": "H-1B", "entry_date": "2026-02-01", "with_1040nr": True, "first_exempt_year": 2022,
+           "days_present": {"2026": 330, "2025": 365, "2024": 366}}
+    with pytest.raises(f8843.Invalid, match="line 4b needs the days of 2026"):
+        f8843.build(answers(**h1b))
+    with pytest.raises(f8843.Invalid, match="not 0"):
+        f8843.build(answers(**h1b, not_student={"2026": 0}))
+    assert f8843.build(answers(**h1b, not_student={"2026": 150})).excluded == 180
+    with pytest.raises(f8843.Invalid, match="dates the change before it"):
+        f8843.build(answers(**b2, status_note="changed 05/01/2025 from B-2", not_student={"2026": 100}))
+    last_year = {**h1b, "entry_date": "2025-02-01", "with_1040nr": False, "status_note": "changed 06/01/2025 from H-1B"}
+    with pytest.raises(f8843.Invalid, match="days of 2025 you were in the US not as a student are needed"):
+        f8843.build(answers(**last_year))  # last year's H-1B days count at a third: a blank isn't none
+
+
+def test_a_first_year_j1_is_asked_about_researcher_time():
+    """Review U3: a J-1 who arrived this year may be a researcher (Part II), not a student."""
+    j1 = {"visa": "J-1", "entry_date": "2026-01-10", "first_exempt_year": 2026, "not_student": {"2026": 0}}
+    with pytest.raises(f8843.Invalid, match="in 2026, you were in the US as a J or Q teacher"):
+        f8843.build(answers(**j1, teacher_before=""))
+    assert f8843.build(answers(**j1, teacher_before="yes")).unsure
 
 
 def test_addresses_only_when_filed_alone_and_a_q_visa_skips_line_9():

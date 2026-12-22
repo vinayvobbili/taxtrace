@@ -34,7 +34,7 @@ function f8843NotStudent(info) {
     el.addEventListener("input", () => { (f8843A.not_student ||= {})[y] = el.value; f8843Changed(); });
     // line 4b is this year's days less these: never taken as 0 in a first year or after a change this year
     const notStudentNow = !/^[FJMQ]/i.test((f8843A.visa || "F").trim());  // the 31 December status isn't a student one
-    const needed = y === info.year && (y === first || notStudentNow || f8843A.changed_status || (f8843A.status_note || "").trim());
+    const needed = y === info.year && (y === first || notStudentNow || f8843A.changed_status || (f8843A.status_note || "").trim() || f8843EnteredOnAnother(info));
     const hint = needed ? "Needed for line 4b: the days before your student status began (on B-2 or H-4, say) or after it ended. 0 if you arrived as a student and kept it all year."
       : y === info.year ? "Before your student status began (a B-2 visit, say) or after it ended (a change to H-1B, say). Usually 0."
       : y === first ? "Before your student status began: on H-4, B-2 or another visa. 0 if you arrived as a student." : "Usually 0.";
@@ -65,13 +65,21 @@ function f8843Gaps(info) {
       } }, y);
     })) : null;
 }
-// a student with earlier J or Q teacher, trainee or researcher years: the 2-of-6 rule, a professional's to count
+// line 1a's visa isn't a student one and the entry was this year or has no date: the student status began here later
+function f8843EnteredOnAnother(info) {
+  const entry = (f8843A.entry_visa || "").trim(), when = (f8843A.entry_date || "").slice(0, 4);
+  return !!entry && !/^[FJMQ]/i.test(entry) && (!when || Number(when) >= info.year);
+}
+// a student with J or Q teacher, trainee or researcher time: the 2-of-6 rule, a professional's to count. A J or Q visa
+// is asked in any year, the first too (a researcher's form is Part II, not Part III)
 function f8843Teacher(info) {
   const first = Number(f8843A.first_exempt_year) || 0;
-  if (!first || first >= info.year) return null;
+  const jq = [f8843A.student_visa, f8843A.visa, f8843A.entry_visa].some(v => /^[JQ]/i.test((v || "").trim()));
+  if (!first || (first >= info.year && !jq)) return null;
   const chip = (v, text) => h("button", { type: "button", class: "chip" + (f8843A.teacher_before === v ? " on" : ""), "aria-pressed": f8843A.teacher_before === v,
     onclick: () => { f8843A.teacher_before = v; f8843Draw(); f8843Changed(); } }, text);
-  return h("div", { class: "f8-field wide" }, h("span", {}, `Since ${first}, were you in the US as a J or Q teacher, trainee or researcher rather than a student, for any part of a year?`),
+  const since = first < info.year ? `Since ${first}` : `In ${info.year}`;
+  return h("div", { class: "f8-field wide" }, h("span", {}, `${since}, were you in the US as a J or Q teacher, trainee or researcher rather than a student, for any part of a year?`),
     h("div", { class: "f8-gaps" }, chip("no", "No"), chip("yes", "Yes"), chip("unsure", "Not sure")),
     h("small", {}, "Those years follow another rule (2 of the 6 years before): yes or not sure means a professional should check lines 4b and 12."));
 }
@@ -113,7 +121,8 @@ function f8843Draw() {
         f8843Input("entry_visa", "Visa you last entered the US on", { ph: "Same as your visa", hint: "Line 1a. Changed status without leaving (B-2 or H-4 to F-1, say)? The visa you entered on." }),
         f8843Input("student_visa", "Your student visa (F-1, J-1, M-1 or Q-1)", { ph: "Same as above", hint: "Only if neither visa above is one: your student visa before a change to H-1B, say, if you entered on another." }),
         f8843Input("entry_date", "Date you last entered the US", { type: "date", hint: "On your I-94 at i94.cbp.dhs.gov." }),
-        f8843Input("status_note", f8843A.changed_status ? "Your status change (needed: it changed this year)" : "Only if your status changed", { wide: true, hint: "The date of the change and your previous status, for example: changed 10/01/2026 from F-1. Line 1b shows your visa on December 31, then this." }),
+        f8843Input("status_note", f8843A.changed_status ? "Your status change (needed: it changed this year)"
+          : /^[FJMQ]/i.test((f8843A.entry_visa || "F").trim()) ? "Only if your status changed" : "Your status change (needed: you entered on another visa)", { wide: true, hint: "The date of the change and your previous status, for example: changed 10/01/2026 from F-1. Line 1b shows your visa on December 31, then this." }),
         h("label", { class: "f8-check wide" }, h("input", { type: "checkbox", id: "f8843-with_1040nr", checked: !!f8843A.with_1040nr,
           onchange: e => { f8843A.with_1040nr = e.target.checked; f8843Draw(); f8843Changed(); } }),
           h("span", {}, "I'm attaching it to my Form 1040-NR. ", h("small", {}, "Lines 1a to 4a then point to the 1040-NR, and the address boxes stay empty: the form fills them only when it is mailed by itself.")))),
