@@ -74,7 +74,7 @@ lines = ["Drop the", "whole folder"]
 pose = "folder"
 under = ["Each form", "read and filed"]
 page = "import"
-crop = [0, 600]
+crop = [215, 712]
 actions = [{ choose = "folder" }, { ring = "#import-stats" }, { scroll = "#import-stats" }]
 
 [youtube]

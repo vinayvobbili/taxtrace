@@ -76,7 +76,7 @@ lines = ["What to do", "next, ranked"]
 pose = "coin"
 under = ["Biggest", "saving first"]
 page = "home"
-crop = [0, 600]
+crop = [215, 762]
 actions = [{ scroll = "#plan" }, { ring = "#plan-stats" }]
 
 [youtube]

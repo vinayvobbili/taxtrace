@@ -136,6 +136,21 @@ def test_a_first_frame_that_is_not_the_thumbnail_or_a_missing_cover_is_a_fault()
     assert "needs exactly one" in checks.cover_fault(0)
 
 
+def test_the_thumbnail_keeps_its_window_and_mascot_out_of_the_bottom_fifth_and_its_titles_inside_the_frame():
+    thumb = _load("short_thumb")
+    at = thumb.positions(short_layout_max := thumb.layout.THUMB_PAGE_MAX_H)
+    assert at["mascot_bottom"] <= thumb.FREE_FROM
+    assert at["window_top"] < at["window_bottom"] < at["mascot_top"]
+    assert thumb.positions(short_layout_max - 100)["mascot_top"] < at["mascot_top"]
+    for name in short_spec.names():
+        spec = short_spec.load(name)
+        assert spec.thumb_crop[1] <= short_layout_max
+        for line in spec.thumb_lines:
+            assert len(line) * 0.53 * thumb.line_size(line) <= thumb.LINE_WIDTH + 1
+        promise = thumb.pill_text(spec.thumb_under)
+        assert len(promise) * 0.5 * thumb.pill_size(promise) <= thumb.PILL_WIDTH + 1
+
+
 def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():
     good = checks.Levels(peak=-1.2, opening=-20.0, closing=-22.0, voice=-17.0, ending=-60.0, apart=0.02)
     assert checks.level_faults(good) == []

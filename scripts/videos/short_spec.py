@@ -172,8 +172,9 @@ def parse(data: dict, where: str = "spec") -> Spec:
     page = _need(thumb, "page", str, f"{where} [thumbnail]")  # the page the Short is about, never a generic one
     crop = _need(thumb, "crop", list, f"{where} [thumbnail]")
     if len(crop) != 2 or not all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in crop) \
-            or crop[0] + crop[1] > layout.PAGE_PX[1]:
-        raise SpecError(f"{where} [thumbnail]: `crop` is [top, height] in the {layout.PAGE_PX[1]} px still")
+            or not 0 < crop[1] <= layout.THUMB_PAGE_MAX_H:
+        raise SpecError(f"{where} [thumbnail]: `crop` is [top, height] of the page, the height up to "
+                        f"{layout.THUMB_PAGE_MAX_H} px")
     under = thumb.get("under", [])
     if not isinstance(under, list) or len(under) > 3 or not all(isinstance(x, str) and x.strip() for x in under):
         raise SpecError(f"{where} [thumbnail]: `under` is up to three short lines of words")

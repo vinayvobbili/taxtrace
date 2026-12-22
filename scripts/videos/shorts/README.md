@@ -69,11 +69,13 @@ field. The fields:
 - `[poster]`: `beat` and `at` (seconds into it) for the still beside the video.
 - `music`: the bed (see above); give each Short its own.
 - `[thumbnail]`: built from a capture of THE page the Short is about, never a generic one, in jobwatch's layout
-  (the name, a huge two-line title, the page in a tilted card, Tuck under its corner with a few words beside him) on
-  taxtrace's teal. `page` (the tab to open: import, entry, home...) and `crop` (`[top, height]` of the 1008 x 880
-  capture the card shows) are required; `actions` are the same as a beat's (ring, scroll, choose, ask...) and set the
-  page up first; `lines` (two short lines, the second in the gradient), `under` (up to three short words beside
-  Tuck, the last in teal) and `pose`. The capture is kept as `NAME_thumbnail_page.png`: look at it to choose `crop`.
+  (the name small at the top left, a two-line left-aligned title, the page at its real size in a browser window
+  showing `taxtrace.localhost:8766`, Tuck bottom left with a green promise pill and an accent pill) on taxtrace's
+  teal; the bottom fifth stays empty. `page` (the tab to open: import, entry, home...) and `crop` (`[top, height]`
+  of the page the window shows, height up to 800; end it between two rows, never mid-row) are required; `actions`
+  are the same as a beat's (ring, scroll, choose, ask...) and set the page up first; `lines` (two short lines, the
+  second in the gradient), `under` (the words of the green pill) and `pose`. The capture is kept as
+  `NAME_thumbnail_page.png`: look at it to choose `crop`. Only the thumbnail again: `make-short thumbnail NAME`.
 - `[youtube]`: `title` (at most 100 letters) and `description` (Markdown; the link on its own line).
 
 Everything on screen is made up: invented people, employers (Initech, Globex, Umbrella), towns (Boulder, CO) and round

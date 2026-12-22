@@ -72,7 +72,7 @@ lines = ["Which return", "fits you?"]
 pose = "calculator"
 under = ["Your days,", "counted"]
 page = "residency"
-crop = [0, 700]
+crop = [215, 670]
 actions = []
 
 [youtube]

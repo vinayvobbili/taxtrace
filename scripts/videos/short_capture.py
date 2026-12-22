@@ -17,12 +17,12 @@ import stories
 HIDE_CURSOR = "#sl-cursor, #sl-trail, .sl-ripple { display: none !important; }"
 
 
-def capture(spec, out: Path) -> Path:
-    """The page `spec`'s thumbnail is about, as a PNG at `out`."""
+def capture(spec, out: Path, height: int | None = None) -> Path:
+    """The page `spec`'s thumbnail is about, as a PNG at `out` (`height` tall; the card's by default)."""
     from slidecast.recorder import Recorder
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    size = {"width": layout.PAGE_PX[0], "height": layout.PAGE_PX[1]}
+    size = {"width": layout.PAGE_PX[0], "height": height or layout.PAGE_PX[1]}
     with short_page.serving(spec.workspace) as served:
         context = served.browser.new_context(viewport=size, color_scheme="light")
         try:
