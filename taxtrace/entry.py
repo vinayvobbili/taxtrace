@@ -27,8 +27,9 @@ YOURSELF = ("Type these yourself, they aren't on this sheet: names, Social Secur
             "IP PINs and your bank's numbers.")
 SCHEDULE_B_1116 = ("A carryover needs Schedule B (Form 1116): check that the filing site takes it before relying on "
                    "e-filing. If it can't, the return can still be mailed.")
-COMING_NOTE = ("This list holds only what came last year and what you told taxtrace to expect, so anything new this year isn't on "
-               "it unless you add it. Before filing, check your forms against every account and investment you held.")
+COMING_NOTE = ("This list holds only what came last year and what you told taxtrace to expect, so anything new this "
+               "year isn't on it unless you add it. Before filing, check your forms against every account and "
+               "investment you held.")
 EXPECTS = {"1098": ("1098",), "1098-T": ("1098-T",), "1099": ("1099-INT", "1099-DIV", "1099-B"), "K-1": (),
            "W-2": ("W-2",)}
 IDENTIFIERS = ("lender", "lender_tin", "filer", "filer_tin", "payer_tin", "account", "partnership", "ein", "file")
