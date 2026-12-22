@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Render a YouTube Short from its spec, scripts/videos/shorts/NAME.toml (see scripts/videos/shorts/README.md).
+#
+#   scripts/videos/make-short build NAME     # through `serial heavy -- scripts/videos/make-short build NAME`
+#   scripts/videos/make-short dry NAME | thumbnail NAME | list
+#
+# Set PYTHON to use another interpreter.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+exec "${PYTHON:-.venv/bin/python}" scripts/videos/short_build.py "$@"

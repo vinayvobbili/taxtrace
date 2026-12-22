@@ -1,0 +1,87 @@
+# YouTube Short: importing tax documents. The household is demo.py's, made up (Initech, Globex Bank, Boulder, CO).
+slug = "import"
+title = "Import: drop a folder of tax documents, taxtrace reads and files them"
+workspace = "household"
+start = "home"
+
+[[beats]]
+key = "choose"
+headline = "Forms from<br><b>everywhere?</b>"
+say = "Tax forms show up from everywhere. With taxtrace, open Import and choose the whole folder."
+pose = "folder"
+seconds = 7.5
+stickers = [{ text = "📂 One folder", colour = "teal", at = 2.2 }]
+actions = [
+  { hold = 1.6 },
+  { go = "import" },
+  { choose = "folder" },
+  { scroll = "#import-stats" },
+]
+
+[[beats]]
+key = "read"
+headline = "Each one<br><b>read for you.</b>"
+say = "It reads every file right on your computer, and says what each one is: the form, the year, and what it skips."
+pose = "magnifier"
+seconds = 8.0
+stickers = [
+  { text = "✅ Recognised", colour = "green", at = 1.2 },
+  { text = "⏭️ Skipped", colour = "amber", at = 4.6 },
+]
+actions = [
+  { ring = "#import-stats" },
+  { point = "#import-stats .stat.lead" },
+  { hold = 1.4 },
+  { scroll = "#import-results .res:has-text('1099-INT')" },
+  { point = "#import-results .res:has-text('1099-INT') dl" },
+  { hold = 1.6 },
+  { scroll = "#import-results .res:has-text('W-2 Initech')" },
+  { point = "#import-results .res:has-text('W-2 Initech') .note" },
+]
+
+[[beats]]
+key = "file"
+headline = "Filed, and<br><b>masked by default.</b>"
+say = "Press File, and each one goes into its tax year. A cloud model only ever sees them masked."
+pose = "cheer"
+seconds = 8.0
+stickers = [
+  { text = "🗂️ Filed by year", colour = "violet", at = 1.4 },
+  { text = "🛡️ Masked", colour = "teal", at = 4.4 },
+]
+actions = [
+  { scroll = "#import-go" },
+  { press = "#import-go" },
+  { wait = "document.getElementById('import-go').textContent === 'Filed'" },
+  { go = "home" },
+  { scroll = "#folders" },
+  { ring = "#shield" },
+  { point = "#folders .folder:has-text('2026')" },
+]
+
+[ending]
+say = ""
+tagline = "Every form in its place, with taxtrace!"
+headline = "Free, private,<br><b>on your computer.</b>"
+
+[poster]
+beat = "read"
+at = 2.0
+
+[thumbnail]
+lines = ["Drop the", "whole folder"]
+art = "import"
+pose = "folder"
+
+[youtube]
+title = "Drop a folder of tax forms, taxtrace sorts them #shorts"
+description = """
+Choose a folder of tax documents and taxtrace reads each one on your own computer: the form, the tax year, and what it skips (copies, ID papers). One press files them by year. A cloud model only ever sees masked text.
+
+taxtrace is free and open source. Every name and amount in this video is made up.
+
+Get taxtrace:
+https://github.com/vinayvobbili/taxtrace
+
+#taxes #privacy #opensource
+"""

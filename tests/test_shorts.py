@@ -1,0 +1,89 @@
+"""The YouTube Shorts' specs and checks (scripts/videos/short_spec.py, short_checks.py): every spec under
+scripts/videos/shorts/ loads, a spec that breaks a rule is refused with its field named, and the rules a rendered
+Short is held to (its length, captions inside the safe area, its sound levels) say what is wrong. Nothing here opens a
+browser or renders a video."""
+
+import importlib.util
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+VIDEOS = Path(__file__).resolve().parents[1] / "scripts" / "videos"
+
+
+def _load(name: str):
+    sys.path.insert(0, str(VIDEOS))
+    try:
+        spec = importlib.util.spec_from_file_location(name, VIDEOS / f"{name}.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.remove(str(VIDEOS))
+
+
+short_spec = _load("short_spec")
+checks = _load("short_checks")
+layout = sys.modules["short_layout"]
+
+
+def raw(name: str = "import") -> dict:
+    return tomllib.loads(short_spec.path_of(name).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", short_spec.names())
+def test_every_spec_loads_with_three_beats_and_the_full_name(name):
+    spec = short_spec.load(name)
+    assert len(spec.beats) == 3
+    assert spec.tagline.endswith("with taxtrace!")
+    assert spec.narration["end"].endswith(spec.tagline)
+
+
+@pytest.mark.parametrize("change, field", [
+    (lambda d: d["beats"].pop(), "3 beats"),
+    (lambda d: d["ending"].update(tagline="Sorted at last!"), "with taxtrace!"),
+    (lambda d: d["beats"][0].update(actions=[{"drag": "#x"}]), "no action `drag`"),
+    (lambda d: d["beats"][0].update(actions=[{"hold": "long"}]), "takes a number"),
+    (lambda d: d["beats"][1].update(say="tt reads it"), "never \"tt\""),
+    (lambda d: d["beats"][2].pop("headline"), "`headline` is missing"),
+    (lambda d: d.update(workspace="mine"), "no workspace"),
+])
+def test_a_spec_that_breaks_a_rule_is_refused_by_name(change, field):
+    data = raw()
+    change(data)
+    with pytest.raises(short_spec.SpecError, match=field.replace("(", r"\(")):
+        short_spec.parse(data, "import.toml")
+
+
+def test_length_must_be_thirty_to_forty_seconds():
+    assert checks.length_fault(35.0) == ""
+    assert "29.0 s" in checks.length_fault(29.0)
+    assert "41.2 s" in checks.length_fault(41.2)
+
+
+def test_cues_fit_two_lines_and_share_the_spoken_time():
+    line = ("It reads every file right on your computer, and says what each one is: the form, the year, and "
+            "what it skips.")
+    cues = checks.cues(line, 6.0, lead=1.75)
+    assert cues[0][0] == 1.75 and cues[-1][1] == pytest.approx(7.75, abs=0.01)
+    assert all(len(checks.cue_lines(t)) <= layout.CAPTION_LINES for _, _, t in cues)
+    assert " ".join(t for _, _, t in cues) == line
+    assert checks.caption_faults(cues) == []
+
+
+def test_a_caption_running_past_the_safe_area_or_overlapping_is_a_fault():
+    long = "word " * 40
+    assert any("safe area" in w for w in checks.caption_faults([(0.0, 2.0, long.strip())]))
+    assert any("still up" in w for w in checks.caption_faults([(0.0, 2.0, "One."), (1.5, 3.0, "Two.")]))
+
+
+def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():
+    good = checks.Levels(peak=-1.2, opening=-20.0, closing=-22.0, voice=-17.0, ending=-60.0, apart=0.02)
+    assert checks.level_faults(good) == []
+    bad = checks.Levels(peak=0.0, opening=-12.0, closing=-22.0, voice=-17.0, ending=-30.0, apart=0.3)
+    wrong = " ".join(checks.level_faults(bad))
+    for said in ("clipping", "opening chime", "abruptly", "apart"):
+        assert said in wrong
