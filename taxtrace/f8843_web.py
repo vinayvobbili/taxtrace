@@ -25,7 +25,8 @@ def check(body: dict) -> dict:
     """The exclusion and the test's arithmetic for the answers, or the one answer that can't be right (a 400)."""
     r = f8843.build(f8843.Answers.from_json(body))
     return {"excluded": r.excluded, "exempt_years": r.exempt_years, "over_five": r.over_five, "resident": r.resident,
-            "counted": {str(y): _days(d) for y, d in r.counted.items()}, "total": _days(r.total), "notes": r.notes}
+            "counted": {str(y): _days(d) for y, d in r.counted.items()}, "total": _days(r.total), "notes": r.notes,
+            "unsure": r.unsure}
 
 
 def pdf(body: dict) -> bytes:

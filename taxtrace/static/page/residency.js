@@ -10,7 +10,24 @@ const RS_ICON = { "1040nr": "📄", "8843_only": "📨", none: "🌿", "1040": "
 function rsYear() { const d = new Date(); return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; }  // from October, this year's return is next
 function rsDefaults() {
   return { year: rsYear(), visa: "student", before: "", green_card: "no", days: {}, gap_years: [], us_income: true, last_year: "",
-    changed_status: false, both_student: false, away_jan1: false, left_for_good: false, days_not_exempt: "" };
+    changed_status: false, both_student: false, away_jan1: false, left_for_good: false, not_student: {} };
+}
+// the years of the three asked about with any part on a student visa: each one's days on another visa count
+function rsStudentYearsShown() {
+  const y = Number(rsA.year), first = Number(rsA.first_year), last = rsLastYear();
+  if (!rsWasStudent() || !first || !last) return [];
+  return [y, y - 1, y - 2].filter(yr => yr >= first && yr <= last && !rsA.gap_years.includes(yr));
+}
+function rsNotStudentHint(yr) {
+  const first = Number(rsA.first_year), last = rsLastYear();
+  if (rsA.visa === "other" && yr === last) return "From the day your status changed to the end of that year.";
+  if (yr === first) return `Before your student visa began: on H-4, B-2 or another visa${yr === last ? ", or after a change to another one" : ""}. 0 if you arrived on it.`;
+  return yr === last ? "After a change to another visa. Usually 0." : "Usually 0.";
+}
+function rsNotStudent() {
+  return rsStudentYearsShown().map(yr => h("label", { class: "rs-field" }, h("span", {}, `Days of ${yr} in the US not as a student`),
+    rsNumber("rs-not-exempt-" + yr, rsA.not_student[yr], v => { rsA.not_student[yr] = v; rsSave(); rsChanged(); }, `Days of ${yr} not as a student`),
+    h("small", {}, rsNotStudentHint(yr))));
 }
 function rsWasStudent() { return rsA.visa === "student" || (rsA.visa === "other" && rsA.before === "student"); }
 function rsLastYear() { return rsA.visa === "other" ? Number(rsA.last_year) || "" : Number(rsA.year); }  // the last year with student days
@@ -65,7 +82,7 @@ function rsStudentYears() {
 function rsDraw() {
   const root = $("residency-root"), y = Number(rsA.year);
   const yearSel = h("select", { id: "rs-year" }, ...[0, 1, 2, 3].map(k => rsYear() + 1 - k).map(v => h("option", { value: v, selected: v === y }, v)));
-  yearSel.addEventListener("change", () => { Object.assign(rsA, { days: {}, last_year: "", gap_years: [], days_not_exempt: "" }); rsSet("year", Number(yearSel.value)); });
+  yearSel.addEventListener("change", () => { Object.assign(rsA, { days: {}, last_year: "", gap_years: [], not_student: {} }); rsSet("year", Number(yearSel.value)); });
   const asks = rsA.green_card === "no" && rsA.visa !== "teacher" && !(rsA.visa === "other" && rsA.before === "teacher");  // the days decide
   const form = h("div", { class: "rs-form" },
     rsCard("📅", "The tax year", h("label", { class: "rs-field" }, h("span", {}, "The year you're filing for"), yearSel)),
@@ -78,10 +95,7 @@ function rsDraw() {
     rsA.green_card === "no" && rsWasStudent() ? rsStudentYears() : null,
     asks ? rsCard("🗓️", "Days in the United States",
       h("p", { class: "rs-note" }, "Count every day you were here at any time of the day. Your I-94 travel history at i94.cbp.dhs.gov lists your entries and exits."),
-      rsDays(), rsWasStudent() && rsLastYear() ? h("label", { class: "rs-field" }, h("span", {}, `Days of ${rsLastYear()} in the US not as a student`),
-        rsNumber("rs-not-exempt", rsA.days_not_exempt, v => { rsA.days_not_exempt = v; rsSave(); rsChanged(); }, "Days not as a student"),
-        h("small", {}, rsA.visa === "other" ? "From the day your status changed to the end of that year."
-          : "Before your student visa began (a visit on a B-2, say), or after a change to another visa. Usually 0.")) : null) : null,
+      rsDays(), ...rsNotStudent()) : null,
     asks ? rsCard("✈️", `During ${y}`,
       rsYesNo("changed_status", "Did your visa status change (F-1 to H-1B, say)?"),
       rsA.visa === "student" && rsA.changed_status ? rsYesNo("both_student", "Were both visas student visas (F-1 to J-1, say)?",
@@ -93,9 +107,10 @@ function rsDraw() {
     h("aside", { class: "rs-side" }, h("div", { class: "card rs-result", id: "rs-result", "aria-live": "polite" }, h("p", { class: "rs-note" }, "Answer the questions to see which return fits.")))));
 }
 function rsBody() {
-  const days = {}, y = Number(rsA.year);
+  const days = {}, notStudent = {}, y = Number(rsA.year), asked = rsStudentYearsShown();
   for (const yr of [y, y - 1, y - 2]) if (rsA.days[yr] !== "" && rsA.days[yr] != null) days[yr] = rsA.days[yr];
-  return { ...rsA, days };
+  for (const yr of asked) if (rsA.not_student[yr] !== "" && rsA.not_student[yr] != null) notStudent[yr] = rsA.not_student[yr];
+  return { ...rsA, days, not_student: notStudent };
 }
 function rsChanged() { clearTimeout(rsTimer); rsTimer = setTimeout(rsCheck, 250); }
 function rsShow(d) {
@@ -105,10 +120,10 @@ function rsShow(d) {
   out.replaceChildren(
     h("div", { class: "rs-verdict" }, h("span", { class: "rs-badge" }, RS_ICON[d.outcome] || "🧭"), h("b", {}, d.headline)),
     h("h4", {}, "How it was counted"), h("ol", { class: "rs-steps" }, d.steps.map(s => h("li", {}, s))),
-    d.notes.length ? h("ul", { class: "rs-flags" }, d.notes.map(n => h("li", {}, n))) : null,
-    to8843 ? h("a", { class: "btn go rs-go", href: "#form8843" }, "Fill in Form 8843 →") : null,
+    d.notes.length ? h("ul", { class: "rs-flags" }, d.notes.map(n => h("li", {}, n))) : "",  // replaceChildren would show a null as text
+    to8843 ? h("a", { class: "btn go rs-go", href: "#form8843" }, "Fill in Form 8843 →") : "",
     d.outcome === "1040nr" ? h("p", { class: "rs-note" }, "A 1040-NR needs your W-2, 1042-S and 1099-INT amounts: the ",
-      h("a", { href: "#entry" }, "hand-off card on the Entry sheet"), " maps them to its lines. taxtrace does not prepare the return.") : null,
+      h("a", { href: "#entry" }, "hand-off card on the Entry sheet"), " maps them to its lines. taxtrace does not prepare the return.") : "",
     h("details", { class: "rs-wont" }, h("summary", {}, "What this check never decides"), h("ul", {}, d.wont.map(w => h("li", {}, w)))),
     h("p", { class: "rs-disclaimer" }, d.disclaimer, " ", h("a", { href: d.source, target: "_blank", rel: "noopener" }, "IRS Publication 519")));
 }
@@ -127,5 +142,9 @@ async function rsCheck() {
 function loadResidency() {
   if (rsA) return;
   try { rsA = { ...rsDefaults(), ...JSON.parse(browserGet(RS_KEEP, "{}")) }; } catch { rsA = rsDefaults(); }
+  if ("days_not_exempt" in rsA) {  // an earlier version's one answer, for the last student year
+    if (rsA.days_not_exempt !== "" && rsLastYear()) rsA.not_student = { [rsLastYear()]: rsA.days_not_exempt, ...rsA.not_student };
+    delete rsA.days_not_exempt;
+  }
   rsDraw(); rsChanged();
 }

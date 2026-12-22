@@ -85,12 +85,15 @@ fits, fill the one form that is only paperwork, and hand your numbers to the too
   return fits: a 1040-NR with Form 8843, Form 8843 alone, a regular 1040, or see a professional, with the counting
   shown line by line. It refuses dual-status years, treaty choices, Form 8840 and resident elections. On another visa
   now, an H-1B say, answer for the student time too:
-  `--visa other --before student --first-year 2023 --last-year 2026 --not-exempt 92`.
+  `--visa other --before student --first-year 2023 --last-year 2026 --not-exempt 92`. Days in a student year on
+  another visa count (H-4 or B-2 before the student visa began): give them by year, `--not-exempt 2025=243`. When the
+  first student year's are missing and could decide the test, the answer is "see a professional".
 - **Form 8843** (the Form 8843 tab, or `taxtrace 8843 fill answers.json out.pdf`): a short questionnaire that fills the
   IRS's own Form 8843 to print, sign and mail yourself. Only for international students on a student visa; US
   citizens and green card holders don't file it. Past the fifth calendar year a student's days count unless they
   show no intent to stay: the tab then offers that tick and reminds you to attach the signed statement. The passport
-  number and taxpayer ID go on the PDF only and are kept nowhere.
+  number and taxpayer ID go on the PDF only and are kept nowhere; the other answers stay in this browser. It fills
+  only the 2026 form, and attached to a 1040-NR it leaves the address boxes empty, as the form says.
 - **Form 1042-S reader** (`taxtrace 1042s`): reads each box by where its label sits: income code, gross income,
   exemption code and tax rate, tax withheld, the payer and the country. Recipient name, address, taxpayer ID and
   account number are never read. The values go to the workspace's `forms` folder; `get_form_checks` takes
@@ -99,8 +102,10 @@ fits, fill the one form that is only paperwork, and hand your numbers to the too
 - **Nonresident hand-off sheet** (a card on the Entry sheet tab, or `taxtrace handoff 2026`): maps the W-2, 1042-S
   and 1099-INT amounts read to Form 1040-NR lines and Schedule OI items, lists the treaty articles to check as
   pointers only, and flags the common mistakes (a 1040 instead of a 1040-NR, education credits, Social Security tax
-  withheld, bank interest, a missing Form 8843, a state return), income it can't place and forms with no year read. Take it into Sprintax, GLACIER Tax Prep, a campus
-  VITA site or TaxAct. The MCP tool `get_handoff` returns the lines and flags with every value masked.
+  withheld, bank interest, a missing Form 8843, a state return, a 1098-T with more scholarship than tuition, a 1042-S
+  box 10 that isn't box 7a), income it can't place and forms with no year read. Take it into Sprintax, GLACIER Tax
+  Prep, a campus VITA site or TaxAct. The MCP tool `get_handoff` returns the lines and flags with every value masked;
+  `taxtrace handoff --masked` prints that same view.
 
 North Carolina's Form D-400 is for full-year residents only, so a nonresident student's state return isn't prepared.
 

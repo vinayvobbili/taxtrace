@@ -24,8 +24,13 @@ def cmd_8843(args: argparse.Namespace) -> int:
     from . import f8843
 
     answers = f8843.Answers.from_json(json.loads(Path(args.answers).read_text()))
+    try:
+        pdf = f8843.make_pdf(answers)
+    except f8843.Invalid as e:
+        print(f"taxtrace 8843: {e}", file=sys.stderr)
+        return 2
     out = Path(args.out)
-    out.write_bytes(f8843.make_pdf(answers))
+    out.write_bytes(pdf)
     print(f"wrote {out}: Form 8843 for {answers.year}. Print it, sign it and mail it yourself; taxtrace files nothing.",
           file=sys.stderr)
     return 0

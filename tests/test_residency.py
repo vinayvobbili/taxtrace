@@ -90,6 +90,22 @@ def test_a_change_in_an_earlier_year_counts_that_years_days_after_it():
     assert got.total == 160 and got.outcome == r.NR and "8843" not in got.headline
 
 
+H4_F1_H1B = ["residency", "--year", "2026", "--visa", "other", "--before", "student", "--first-year", "2025",
+             "--last-year", "2026", "--days", "365,365,366", "--not-exempt", "92"]
+
+
+def test_days_on_another_visa_before_the_first_student_year_count(capsys):
+    """H-4 until 31 August 2025, F-1 from 1 September, H-1B from 1 October 2026. 2025's 243 H-4 days count at a
+    third: 92 + 81 + 61 = 234 meets the test. Unasked, the check can't call it a nonresident year."""
+    assert cli.main(H4_F1_H1B) == 0
+    out = capsys.readouterr().out
+    assert out.startswith(r.HEADLINES[r.PRO]) and "turns on them" in out
+    assert cli.main([*H4_F1_H1B, "--not-exempt", "2025=243"]) == 0
+    out = capsys.readouterr().out
+    assert "2025: 243 of your 365 days were not as a student: 1/3 of 243 = 81." in out and "Total 234" in out
+    assert not out.startswith(r.NR_8843) and not out.startswith(r.HEADLINES[r.NR])
+
+
 @pytest.mark.parametrize("more", [
     {"visa": "other", "first_year": None, "days": FULL, "changed_status": True},  # says nothing of student time
     {**WORK_VISA, "last_year": None}, WORK_VISA, {**WORK_VISA, "days_not_exempt": 0},

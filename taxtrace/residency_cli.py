@@ -24,9 +24,15 @@ def cmd_residency(args: argparse.Namespace) -> int:
                           last_year=args.last_year, gap_years=args.away,
                           days=dict(zip([args.year, args.year - 1, args.year - 2], days, strict=True)),
                           changed_status=args.changed_status, both_student=args.both_student,
-                          days_not_exempt=args.not_exempt,
                           away_jan1=args.away_jan1, left_for_good=args.left_for_good, green_card=args.green_card,
                           us_income=not args.no_income)
+    try:
+        for given in args.not_exempt:  # 92 is the last student year's; 2025=243 names the year
+            year, _, n = given.rpartition("=")
+            a.not_student[int(year) if year else residency.last_student_year(a)] = int(n)
+    except ValueError:
+        print("--not-exempt takes days (92) or a year and its days (2025=243)", file=sys.stderr)
+        return 2
     try:
         r = residency.decide(a)
     except residency.Invalid as e:
@@ -65,9 +71,10 @@ def register(sub) -> None:
     p.add_argument("--changed-status", action="store_true", help="your visa status changed this year")
     p.add_argument("--both-student", action="store_true",
                    help="with --changed-status: from one student visa to another (F-1 to J-1)")
-    p.add_argument("--not-exempt", type=int, metavar="DAYS",
-                   help="days this year (or in --last-year) in the US not as a student: before the student visa, or "
-                        "after a change")
+    p.add_argument("--not-exempt", action="append", default=[], metavar="[YEAR=]DAYS",
+                   help="days in the US not as a student (on H-4 or B-2 before the student visa, or after a change): "
+                        "DAYS for this year (or --last-year), YEAR=DAYS for another student year in the three "
+                        "(repeatable: --not-exempt 92 --not-exempt 2025=243)")
     p.add_argument("--away-jan1", action="store_true", help="you were outside the US on 1 January")
     p.add_argument("--left-for-good", action="store_true", help="you left the US for good this year")
     p.add_argument("--green-card", choices=residency.GREEN_CARDS, default=residency.GREEN_NO,

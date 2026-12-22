@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from . import codes1042s, workspace
+from . import codes1042s, saved_forms, workspace
 
 INCOME, TAX, TREATY, LEAVE_OFF = "income", "withheld", "treaty", "leave off"
 GROUPS = {INCOME: "Income", TAX: "Tax already withheld", TREATY: "Schedule OI, item L (treaty income)",
@@ -34,7 +34,7 @@ SPRINTAX_CONSENT = "https://www.sprintax.com/information-disclosure"
 # the IRS's country codes (box 13b) of the two countries with a pointer here, and the articles to check
 COUNTRIES = {
     "IN": ("India", ["Article 21(2): students and business apprentices from India may take the standard deduction "
-                     "(1040-NR line 12a); read who qualifies in the instructions before using it"]),
+                     "(1040-NR line 12); read who qualifies in the instructions before using it"]),
     "CH": ("China", ["Article 20(c): up to 5,000 a year of pay while training or gaining experience",
                      "Article 20(b): scholarship or fellowship grants"]),
 }
@@ -74,7 +74,9 @@ class Line:
 
 @dataclass
 class Flag:
-    kind: str  # "wrong form", "credit", "FICA", "interest", "8843", "state", "treaty", "not placed", "no year"
+    # "wrong form", "credit", "FICA", "interest", "8843", "state", "treaty", "not placed", "no year", "withholding",
+    # "scholarship"
+    kind: str
     title: str
     text: str
     url: str = ""
@@ -98,7 +100,8 @@ def load_all(home: Path) -> list[dict]:
     folder = home / workspace.FORMS
     rows = [row for p in sorted(folder.glob("*.json")) for rows in [json.loads(p.read_text())]
             for row in (rows if isinstance(rows, list) else [rows])] if folder.exists() else []
-    return [r for r in rows if r.get("copy_of") is None and r.get("form") in ("W-2", "1042-S", "1099-INT", "1098-T")]
+    rows = [{**r, "form": saved_forms.kind(r)} for r in rows if isinstance(r, dict)]  # an early W-2 names no form
+    return [r for r in rows if r.get("copy_of") is None and r["form"] in ("W-2", "1042-S", "1099-INT", "1098-T")]
 
 
 def load(home: Path, year: int) -> list[dict]:
@@ -167,11 +170,21 @@ def _1042s(sheet: Sheet, row: dict) -> None:
     code, exemption, country = _code(row, "1"), _code(row, "3a"), _code(row, "13b")
     if code == codes1042s.SCHOLARSHIP:
         _scholarship(sheet, row, treaty=exemption == codes1042s.TREATY)
-    elif code in codes1042s.PAY and exemption in ("", codes1042s.TREATY):
+    elif code in codes1042s.PAY and exemption == codes1042s.TREATY:
         _add(sheet, row, "2", TREATY, "Form 1040-NR, line 1k, only if you claim a treaty exemption for it",
              f"Pay on a 1042-S (income code {code})",
              "Not line 1a. If a treaty exempts it, it is the exempt amount for Schedule OI item L, column (d): "
              "your decision, not taxtrace's.")
+    elif code in codes1042s.PAY and not exemption:
+        _add(sheet, row, "2", INCOME, "Not placed: ask the payer or the tool you file with",
+             f"Pay on a 1042-S (income code {code}, exemption code not read)",
+             "Box 3a couldn't be read, so the sheet can't tell whether the payer treated this pay as exempt under a "
+             "treaty (code 04) or not. Read box 3a off the form.")
+        _flag_once(sheet, Flag("not placed", "A 1042-S for pay has a box 3a taxtrace couldn't read",
+                               "Read box 3a (the exemption code) off the form. Only code 04 is a treaty exemption, "
+                               "which goes on line 1k with Schedule OI item L if a treaty does exempt the pay; any "
+                               "other code means the payer didn't treat it as exempt, so ask why it isn't on a W-2.",
+                               INSTRUCTIONS))
     elif code in codes1042s.PAY:
         _add(sheet, row, "2", INCOME, "Not placed: ask the payer or the tool you file with",
              f"Pay on a 1042-S (income code {code}, exemption code {codes1042s.exemption(exemption)})",
@@ -189,6 +202,7 @@ def _1042s(sheet: Sheet, row: dict) -> None:
     credit = "10" if printed.get("amount") is not None else "7a"  # a printed 0.00 is the credit: box 7a was repaid
     _add(sheet, row, credit, TAX, "Form 1040-NR, line 25g", "Tax withheld on the 1042-S "
          f"(box {credit})", "Attach the 1042-S to the front of the return.", "1042-S")
+    _check_credit(sheet, row, credit)
     if country:
         name, pointers = COUNTRIES.get(country, (country, []))
         sheet.lines.append(Line(TREATY, "Schedule OI, item L, column (a): country", "Country code on the 1042-S "
@@ -200,10 +214,47 @@ def _1042s(sheet: Sheet, row: dict) -> None:
             if text not in sheet.treaty:
                 sheet.treaty.append(text)
     if exemption == codes1042s.TREATY:
-        sheet.flags.append(Flag("treaty", "The payer used the tax treaty exemption code (box 3a, code 04)",
-                                "It withheld less or nothing because of a treaty. Whether the treaty applies to you is "
-                                "your call with the filing tool: item L asks for the article, the months claimed in "
-                                "earlier years and the amount.", INSTRUCTIONS))
+        _flag_once(sheet, Flag("treaty", "The payer used the tax treaty exemption code (box 3a, code 04)",
+                               "It withheld less or nothing because of a treaty. Whether the treaty applies to you is "
+                               "your call with the filing tool: item L asks for the article, the months claimed in "
+                               "earlier years and the amount.", INSTRUCTIONS))
+
+
+def _flag_once(sheet: Sheet, flag: Flag) -> None:
+    """A flag several forms raise, shown once."""
+    if not any((f.kind, f.title) == (flag.kind, flag.title) for f in sheet.flags):
+        sheet.flags.append(flag)
+
+
+def _check_credit(sheet: Sheet, row: dict, credit: str) -> None:
+    """Line 25g takes box 10, the total credit. One that isn't box 7a, or isn't read, is worth a look at the form: a
+    misread 0.00 would cost the whole credit without a word."""
+    if credit == "7a" and _amount(row, "7a"):
+        _flag_once(sheet, Flag("withholding", "A 1042-S's box 10 couldn't be read",
+                               "Line 25g shows box 7a instead. The withholding credit is box 10 (box 7a with boxes 8 "
+                               "and 9): check it on the form.", INSTRUCTIONS))
+    elif credit == "10" and "7a" in row.get("amounts", {}) and _amount(row, "10") != _amount(row, "7a"):
+        _flag_once(sheet, Flag("withholding", "A 1042-S's box 10 isn't its box 7a",
+                               "Line 25g takes box 10, the withholding credit. It differs from box 7a, the tax "
+                               "withheld: check boxes 8, 9 and 11 on the form, and that box 10 was read right.",
+                               INSTRUCTIONS))
+
+
+def _tuition(sheet: Sheet, row: dict) -> None:
+    """A 1098-T whose scholarships (box 5) are more than the tuition paid (box 1): the rest may be taxable."""
+    over = _amount(row, "5") - _amount(row, "1")
+    if over <= 0:
+        return
+    sheet.lines.append(Line(INCOME, "Schedule 1 (Form 1040), line 8r, carried to Form 1040-NR line 8, if taxable",
+                            "Scholarships above the tuition paid (1098-T box 5 less box 1)", _text(over),
+                            row.get("file", ""), row.get("page", 0), "1098-T boxes 5 and 1",
+                            "For a degree candidate, what paid for more than tuition, fees and required course costs "
+                            "is taxable unless a treaty exempts it or it comes from outside the US. If a 1042-S "
+                            "(income code 16) reports the same scholarship, it is the same money: enter it once."))
+    _flag_once(sheet, Flag("scholarship", "A 1098-T shows more scholarship than tuition",
+                           "The part above tuition and required costs may be taxable income: Schedule 1 line 8r, "
+                           "then 1040-NR line 8, unless a treaty exempts it. Schools often send no 1042-S for it.",
+                           INSTRUCTIONS))
 
 
 def _scholarship(sheet: Sheet, row: dict, treaty: bool) -> None:
@@ -247,18 +298,24 @@ def build(year: int, rows: list[dict]) -> Sheet:
         sheet.documents[kind] = len(found)
         for row in found:
             fn(sheet, row)
-    sheet.documents["1098-T"] = sum(r.get("form") == "1098-T" for r in rows)
-    sheet.flags.insert(0, Flag("wrong form", "File a 1040-NR, not a 1040",
-                               "A nonresident files Form 1040-NR. A regular 1040 can't be used: it claims the "
-                               "standard deduction and credits you can't take. After five calendar years on an F, J, "
-                               "M or Q visa you may be a resident for tax: run the residency check first.", FORM))
+    tuition = [r for r in rows if r.get("form") == "1098-T"]
+    sheet.documents["1098-T"] = len(tuition)
+    for row in tuition:
+        _tuition(sheet, row)
+    sheet.flags.insert(0, Flag("wrong form", "Check you are a nonresident before you file a 1040-NR",
+                               "This sheet is for a nonresident's Form 1040-NR. Run the residency check first: after "
+                               "5 calendar years on an F, J, M or Q visa, or with days on another visa, you may be a "
+                               "resident for tax who files a regular 1040 instead. A nonresident can't use a 1040: "
+                               "it claims the standard deduction and credits a nonresident can't take.", FORM))
     if sheet.documents["1098-T"]:
         sheet.flags.append(Flag("credit", "A 1098-T can't be used for an education credit",
                                 "A 1040-NR filer can't claim the American opportunity or lifetime learning credit. "
                                 "Keep the 1098-T for your records.", INSTRUCTIONS))
     sheet.flags.append(Flag("8843", "Form 8843 is separate and easy to miss",
-                            "Every F-1 or J-1 student files Form 8843, even with no income, and so does an F-2 or J-2 "
-                            "spouse or child. With a return it goes with it; with none it's mailed alone."))
+                            "A student on an F, J, M or Q visa who leaves their days out of the residency count (the "
+                            "first 5 calendar years, or later with a statement) files Form 8843, even with no income, "
+                            "and so does a spouse or child with them (F-2, J-2, M-2). With a return it goes with it; "
+                            "with none it's mailed alone."))
     return sheet
 
 

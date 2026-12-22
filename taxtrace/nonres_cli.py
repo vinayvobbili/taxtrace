@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 
 from . import nonres, redact, saved_forms, text, workspace
 
@@ -46,11 +47,11 @@ def cmd_1042s(args: argparse.Namespace) -> int:
                   f"{len(f.checks)} checks pass, {len(f.questions)} questions"
                   + (f"; a second copy of p{f.copy_of}'s, counted once" if f.copy_of else ""))
             for c in f.failed:
-                print(f"  failed: {c.what}" + (f" ({masked(c.quote)})" if c.quote else ""))
+                print(f"  failed: {c.what}" + (f" ({masked(f.hide_country(c.quote))})" if c.quote else ""))
             for p in problems:
-                print(f"  failed: {masked(p)}")
+                print(f"  failed: {masked(f.hide_country(p))}")
             for q in f.questions:
-                print(f"  question: {q.text}" + (f" ({masked(q.quote)})" if q.quote else ""))
+                print(f"  question: {q.text}" + (f" ({masked(f.hide_country(q.quote))})" if q.quote else ""))
             if args.layout:
                 for box, v in {**f.codes, **f.amounts}.items():
                     # a country code can be a word the masking keeps (IN), and it is the person's own
@@ -75,10 +76,16 @@ def cmd_handoff(args: argparse.Namespace) -> int:
 
     Run `taxtrace w2` and `taxtrace 1042s` first. taxtrace works out no tax and files nothing. What's printed is
     masked: the lines and flags, never a value or a name; the real values are in the file and on the page's Entry
-    sheet tab.
+    sheet tab. With --masked it prints, as JSON, exactly what the MCP tool get_handoff gives an assistant, and writes
+    nothing.
     """
     from . import review
 
+    if args.masked:
+        from . import nonres_web
+
+        print(json.dumps(nonres_web.masked_view(args.year), indent=2))
+        return 0
     home = workspace.outside_git(workspace.home())
     year = args.year or latest_year(home)
     if year is None:
@@ -110,4 +117,6 @@ def register(sub) -> None:
     p = sub.add_parser("handoff", help="where a nonresident student's W-2, 1042-S and 1099-INT amounts go on the "
                                        "1040-NR, for the tool they file with", description=cmd_handoff.__doc__)
     p.add_argument("year", nargs="?", type=int, help="tax year (default: the latest with a W-2 or 1042-S)")
+    p.add_argument("--masked", action="store_true",
+                   help="print the masked sheet the MCP tool get_handoff returns, as JSON, and write nothing")
     p.set_defaults(func=cmd_handoff)

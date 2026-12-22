@@ -72,6 +72,12 @@ class F1042S:
         value = self.codes.get(box)
         return value.quote if value is not None else ""
 
+    def hide_country(self, line: str) -> str:
+        """A check's or a question's text with the country code (box 13b) as **: it is the person's own, and the
+        masking keeps a code that is also a word (IN)."""
+        country = self.code("13b")
+        return re.sub(rf"\b{re.escape(country)}\b", "**", line) if country else line
+
     def values(self) -> list[Value]:
         """Every value read off the form, for `k1.verify`."""
         return [*self.amounts.values(), *self.codes.values()]

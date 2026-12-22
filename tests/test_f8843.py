@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import io
+import json
 from datetime import date
 from fractions import Fraction
 
 import pytest
 from pypdf import PdfReader
 
-from taxtrace import f8843, f8843_form
+from taxtrace import cli, f8843, f8843_form
 
 P1 = f8843.P1
 STUDENT = {
@@ -46,7 +47,7 @@ def test_a_student_inside_five_years_excludes_every_day_and_is_not_a_resident():
 
 
 def test_days_before_the_student_status_still_count():
-    r = f8843.build(answers(days_not_exempt=20))
+    r = f8843.build(answers(not_student={"2026": 20}))
     assert r.excluded == 280 and r.counted[2026] == 20
 
 
@@ -78,6 +79,38 @@ def test_the_substantial_presence_test_weights_the_prior_years():
     assert r.counted == {2026: 40, 2025: Fraction(40), 2024: Fraction(10)} and r.total == 90 and not r.resident
 
 
+def test_days_on_another_visa_in_an_earlier_student_year_count():
+    """H-4 until 31 August 2025, F-1 from 1 September, H-1B from 1 October 2026: 2025's H-4 days count at a third."""
+    days = {"2026": 365, "2025": 365, "2024": 366}
+    unknown = f8843.build(answers(first_exempt_year=2025, days_present=days, not_student={"2026": 92}))
+    assert unknown.excluded == 273 and not unknown.resident and unknown.unsure
+    assert any("2025 before your student status began" in n for n in unknown.notes)
+    known = f8843.build(answers(first_exempt_year=2025, days_present=days, not_student={"2026": 92, "2025": 243}))
+    assert known.counted == {2026: 92, 2025: 81, 2024: 61} and known.resident and not known.unsure
+
+
+def test_line_1b_keeps_the_current_status_after_a_change():
+    v = filled(f8843.make_pdf(answers(status_note="changed 08/20/2025 from B-2")))
+    assert v["f1_10[0]"] == "F-1; changed 08/20/2025 from B-2"
+
+
+def test_addresses_only_when_filed_alone_and_a_q_visa_skips_line_9():
+    alone = filled(f8843.make_pdf(answers(us_address="2 Sample Street, Boulder, CO 80000")))
+    assert alone["f1_7[0]"].startswith("1 Demo Road") and alone["f1_8[0]"].startswith("2 Sample")
+    attached = filled(f8843.make_pdf(answers(with_1040nr=True, entry_date="", us_address="2 Sample Street")))
+    assert not {"f1_7[0]", "f1_8[0]"} & set(attached)
+    q = filled(f8843.make_pdf(answers(visa="Q-1", school="")))
+    assert "f1_26[0]" not in q and q["f1_27[0]"].startswith("Pat Sample")
+
+
+def test_the_command_fills_only_the_forms_own_year(tmp_path, capsys):
+    path = tmp_path / "answers.json"
+    path.write_text(json.dumps({**STUDENT, "year": 2025, "days_present": {"2025": 140, "2024": 0, "2023": 0},
+                                "first_exempt_year": 2025}))
+    assert cli.main(["8843", "fill", str(path), str(tmp_path / "out.pdf")]) == 2
+    assert "only the 2026 Form 8843" in capsys.readouterr().err and not (tmp_path / "out.pdf").exists()
+
+
 def test_passport_and_tin_reach_the_pdf_but_never_the_saved_answers():
     a = answers(passport_number="TESTPASS1", tin="TEST-TIN-01")
     v = filled(f8843.make_pdf(a))
@@ -94,7 +127,7 @@ def test_with_a_1040nr_the_first_lines_point_to_it():
     ({"days_present": {"2026": 400, "2025": 1, "2024": 1}}, "2026 can't be more"),
     ({"days_present": {"2026": 10, "2025": 1}}, "2024 are needed"),
     ({"visa": "B-2"}, "F, J, M or Q"),
-    ({"days_not_exempt": 301}, "before student status"),
+    ({"not_student": {"2026": 301}}, "not as a student in 2026"),
     ({"first_exempt_year": 2030}, "first year"),
     ({"entry_date": ""}, "last entered"),
     ({"entry_date": "15/08/2025"}, "real date"),

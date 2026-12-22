@@ -98,11 +98,40 @@ def form_1042s(codes: dict[str, str], amounts: dict[str, str], year: int | None 
             "amounts": {box: amount(value) for box, value in amounts.items()}}
 
 
-def test_a_printed_zero_in_box_10_is_the_credit():
-    withheld = lambda amounts: [(x.source, x.value) for x in nonres.build(  # noqa: E731
-        2026, [form_1042s({"1": "16"}, amounts)]).lines if x.group == nonres.TAX]
-    assert withheld({"7a": "140.00", "10": "0.00"}) == [("1042-S box 10", "0.00")]
-    assert withheld({"7a": "140.00"}) == [("1042-S box 7a", "140.00")]
+def test_a_printed_zero_in_box_10_is_the_credit_and_is_flagged():
+    def withheld(amounts):
+        sheet = nonres.build(2026, [form_1042s({"1": "16", "3a": "04"}, amounts)])
+        flags = [f.title for f in sheet.flags if f.kind == "withholding"]
+        return [(x.source, x.value) for x in sheet.lines if x.group == nonres.TAX], flags
+    zero = withheld({"7a": "1120.00", "10": "0.00"})
+    assert zero == ([("1042-S box 10", "0.00")], ["A 1042-S's box 10 isn't its box 7a"])
+    assert withheld({"7a": "140.00"}) == ([("1042-S box 7a", "140.00")], ["A 1042-S's box 10 couldn't be read"])
+    assert withheld({"7a": "140.00", "10": "140.00"})[1] == []
+
+
+def test_pay_with_an_unread_exemption_code_is_not_placed_as_treaty_income():
+    sheet = nonres.build(2026, [form_1042s({"1": "19", "3b": "30.00"}, {"2": "4000.00", "7a": "1200.00"})])
+    (pay,) = [x for x in sheet.lines if x.source == "1042-S box 2"]
+    assert (pay.group, pay.where) == (nonres.INCOME, "Not placed: ask the payer or the tool you file with")
+    assert "line 1k" not in pay.where and "not placed" in [f.kind for f in sheet.flags]
+
+
+def test_a_1098t_with_more_scholarship_than_tuition_shows_the_rest():
+    tuition = {"form": "1098-T", "file": "2026 1098-T.pdf", "page": 1, "year": 2026,
+               "amounts": {"1": amount("20000.00"), "5": amount("30000.00")}}
+    sheet = nonres.build(2026, [tuition])
+    assert [(x.value, x.source) for x in sheet.lines] == [("10,000.00", "1098-T boxes 5 and 1")]
+    assert "line 8r" in sheet.lines[0].where and "scholarship" in [f.kind for f in sheet.flags]
+
+
+def test_two_treaty_forms_flag_the_treaty_once_and_an_early_w2_is_kept(workspace_home: Path):
+    sheet = nonres.build(2026, [form_1042s({"1": "16", "3a": "04"}, {"2": "100.00"})] * 2)
+    assert [f.kind for f in sheet.flags].count("treaty") == 1
+    forms = workspace_home / "forms"
+    forms.mkdir(parents=True)
+    early = {"file": "w2.pdf", "page": 1, "year": 2026, "employer": "Initech", "amounts": {"1": amount("500.00")}}
+    (forms / "w2.json").write_text(json.dumps([early]))
+    assert [x.value for x in nonres.build(2026, nonres.load(workspace_home, 2026)).lines] == ["500.00"]
 
 
 def test_income_the_sheet_cannot_place_and_forms_with_no_year_are_flagged(workspace_home: Path):
@@ -204,6 +233,28 @@ def test_the_mcp_tool_returns_lines_and_flags_but_no_values(workspace_home: Path
     assert any(x["where"] == "Form 1040-NR, line 1a" for x in data["lines"])
     assert [x["value"] for x in data["lines"] if not re.fullmatch(r"[#*,.]*", x["value"])] == []
     assert "North Carolina" not in body
+
+
+def test_the_masked_sheet_has_no_name_id_amount_or_country(workspace_home: Path, capsys):
+    forms = workspace_home / "forms"
+    forms.mkdir(parents=True)
+    (forms / "student.json").write_text(json.dumps(rows()))
+    assert cli.main(["handoff", "2026", "--masked"]) == 0
+    out = printed(capsys)
+    data = json.loads(out)
+    for secret in [*SECRETS, "Initech", "India", "North Carolina", "600.00", "24,000.00"]:
+        assert secret not in out
+    assert not re.search(r"\bIN\b", out) and not (workspace_home / "handoff").exists()
+    assert all(re.fullmatch(r"[#*,.]*", x["value"]) for x in data["lines"])
+    assert any(x["where"] == "Form 1040-NR, line 1a" for x in data["lines"])
+
+
+def test_a_failed_check_never_quotes_the_country(tmp_path: Path):
+    path = draw(tmp_path / "2026 1042-S.pdf", [FORM_1042S])
+    (f,) = f1042s.read(path.name, {1: text.words(path, 1)})
+    problems = k1.verify(f, [])  # nothing where it was read: every value is quoted
+    assert any("'IN'" in p for p in problems)
+    assert not any(re.search(r"\bIN\b", f.hide_country(p)) for p in problems)
 
 
 def test_1042s_checks_report_passes_without_a_value(workspace_home: Path):

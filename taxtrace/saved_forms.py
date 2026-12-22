@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 
-def _kind(row: dict) -> str:
+def kind(row: dict) -> str:
     """A saved row's form; a W-2 saved by an early version doesn't name it."""
     return row.get("form") or ("W-2" if "employer" in row and "amounts" in row else "")
 
@@ -22,7 +22,7 @@ def _others(path: Path, kinds: set[str]) -> list[dict]:
     except (FileNotFoundError, ValueError):
         return []
     rows = saved if isinstance(saved, list) else [saved]
-    return [r for r in rows if isinstance(r, dict) and _kind(r) and _kind(r) not in kinds]
+    return [r for r in rows if isinstance(r, dict) and kind(r) and kind(r) not in kinds]
 
 
 def save(folder: Path, stem: str, rows: list[dict], kinds: set[str]) -> None:
@@ -36,5 +36,5 @@ def save_one(folder: Path, stem: str, row: dict) -> None:
     """The same for a reader with one form a document (a pay stub): alone in its file, it isn't in a list."""
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{stem}.json"
-    others = _others(path, {_kind(row)})
+    others = _others(path, {kind(row)})
     path.write_text(json.dumps([*others, row] if others else row, indent=2) + "\n")

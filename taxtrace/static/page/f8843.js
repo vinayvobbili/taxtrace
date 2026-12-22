@@ -23,6 +23,33 @@ function f8843Days(info) {
     return h("label", { class: "f8-year" }, h("b", {}, y), el, h("small", {}, "days"));
   }));
 }
+// each year's days on another visa in a year with any part as a student: before the student status began (H-4, B-2)
+// or after it ended (a change to H-1B). They count towards the test, and line 4b leaves this year's out.
+function f8843NotStudent(info) {
+  const first = Number(f8843A.first_exempt_year) || info.year;
+  const years = info.prior_years.slice().reverse().filter(y => y >= first && !(f8843A.gap_years || []).includes(y) || y === info.year);
+  return years.map(y => {
+    const el = h("input", { type: "number", min: 0, max: 366, id: "f8843-not-student-" + y, inputmode: "numeric", placeholder: "0" });
+    el.value = (f8843A.not_student || {})[y] ?? "";
+    el.addEventListener("input", () => { (f8843A.not_student ||= {})[y] = el.value; f8843Changed(); });
+    const hint = y === info.year ? "Before your student status began (a B-2 visit, say) or after it ended (a change to H-1B, say). Usually 0."
+      : y === first ? "Before your student status began: on H-4, B-2 or another visa. 0 if you arrived as a student." : "Usually 0.";
+    return h("label", { class: "f8-field" }, h("span", {}, `Days of ${y} in the US not as a student`), el, h("small", {}, hint));
+  });
+}
+// line 11: the student visa's letter in each year before this one, where it wasn't the visa's own (J-1, then F-1)
+function f8843Letters(info) {
+  const first = Number(f8843A.first_exempt_year) || 0, years = [];
+  for (let y = Math.max(first, info.year - 6); first && y < info.year; y++) if (!(f8843A.gap_years || []).includes(y)) years.push(y);
+  if (!years.length) return null;
+  const own = (f8843A.visa || "F").trim().slice(0, 1).toUpperCase() || "F";
+  return h("div", { class: "f8-field wide" }, h("span", {}, "Visa held each year (line 11)"),
+    h("div", { class: "f8-years" }, ...years.map(y => {
+      const sel = h("select", { id: "f8843-visa-" + y }, ...["F", "J", "M", "Q"].map(l => h("option", { value: l, selected: ((f8843A.prior_visas || {})[y] || own) === l }, l)));
+      sel.addEventListener("change", () => { (f8843A.prior_visas ||= {})[y] = sel.value; f8843Changed(); });
+      return h("label", { class: "f8-year" }, h("b", {}, y), sel);
+    })), h("small", {}, "If the visa changed during a year, attach a statement with the new visa and the date, as the form says."));
+}
 function f8843Gaps(info) {
   const first = Number(f8843A.first_exempt_year) || 0, years = [];
   for (let y = first + 1; y < info.year && first; y++) years.push(y);
@@ -42,10 +69,10 @@ function f8843Intro(i) {
   return h("section", { class: "card f8-intro" },
     h("h3", {}, "Do I need this, and when?"),
     h("ul", {},
-      row("🎓", "Who files it.", `International students (non-resident aliens on an F-1, J-1, M-1 or Q-1 visa) who were in the United States during ${i.year} file Form 8843, even with no income at all. It tells the IRS that your days here don't count towards becoming a US tax resident.`),
+      row("🎓", "Who files it.", `International students (non-resident aliens on an F-1, J-1, M-1 or Q-1 visa) who were in the United States during ${i.year} and leave their days as a student out of the residency count (usually the first 5 calendar years) file Form 8843, even with no income at all. It tells the IRS that those days don't count towards becoming a US tax resident.`),
       row("📅", "When.", `With a Form 1040-NR: April 15 if you had wages with US tax withheld, otherwise June 15. With no income, Form 8843 is due the same day as a 1040-NR would be, June 15. For ${i.year} that is ${i.due_no_wages} (${i.due_with_wages} if you had wages with tax withheld). When the day is a weekend or a holiday, it moves to the next business day. The ${i.year} form covers the calendar year, so you can fill it in after December 31, ${i.year}.`),
       row("📮", "Where.", `With a 1040-NR, attach it and mail them together to the address in the 1040-NR instructions. Alone, mail it to: ${i.mail_to}.`),
-      row("⚠️", "What it is not.", "It does not replace a Form 1040-NR. If you earned money in the United States (a campus job, taxable scholarship or stipend, interest), you may need a 1040-NR too, and taxtrace does not prepare one. This is a helper: check every line against the form's instructions; you sign it and you mail it. taxtrace files nothing.")),
+      row("⚠️", "What it is not.", "It does not replace a Form 1040-NR. If you earned money in the United States (a campus job, a taxable scholarship or stipend), you may need a 1040-NR too, and taxtrace does not prepare one. This is a helper: check every line against the form's instructions; you sign it and you mail it. taxtrace files nothing.")),
     h("p", { class: "f8-src" }, "Sources: the 2026 Form 8843 and its instructions (",
       h("a", { href: i.source, target: "_blank", rel: "noopener" }, "irs.gov/pub/irs-pdf/f8843.pdf"), ") and the 2025 ",
       h("a", { href: "https://www.irs.gov/pub/irs-pdf/i1040nr.pdf", target: "_blank", rel: "noopener" }, "Instructions for Form 1040-NR"),
@@ -69,19 +96,23 @@ function f8843Draw() {
         f8843Input("passport_number", "Passport number (optional)", { secret: true, hint: "Goes on the PDF only. Never saved here." }),
         f8843Input("tin", "US taxpayer ID, if you have one (optional)", { secret: true, hint: "Goes on the PDF only. Never saved here." })),
       f8843Card("🛂", "Your visa", f8843Input("visa", "Visa type", { ph: "F-1" }), f8843Input("entry_date", "Date you last entered the US", { type: "date", hint: "On your I-94 at i94.cbp.dhs.gov." }),
-        f8843Input("status_note", "Only if your status changed", { wide: true, hint: "The date of the change and your previous status, for example: changed 08/20/2026 from B-2." })),
+        f8843Input("status_note", "Only if your status changed", { wide: true, hint: "The date of the change and your previous status, for example: changed 08/20/2026 from B-2. Line 1b shows your visa, then this." }),
+        h("label", { class: "f8-check wide" }, h("input", { type: "checkbox", id: "f8843-with_1040nr", checked: !!f8843A.with_1040nr,
+          onchange: e => { f8843A.with_1040nr = e.target.checked; f8843Draw(); f8843Changed(); } }),
+          h("span", {}, "I'm attaching it to my Form 1040-NR. ", h("small", {}, "Lines 1a to 4a then point to the 1040-NR, and the address boxes stay empty: the form fills them only when it is mailed by itself.")))),
       f8843Card("📆", `Days in the United States`, h("p", { class: "f8-note" }, "Count every day you were here at any time of the day, in each calendar year."), f8843Days(i),
-        f8843Input("days_not_exempt", `Days of ${i.year} before your student status began`, { type: "number", min: 0, max: 366, hint: "For example, a visit on a visitor visa before you changed to F-1. Usually 0." })),
+        ...f8843NotStudent(i)),
       f8843Card("🏫", "Your school", f8843Input("school", "School: name, address and telephone", { wide: true, ph: "Initech University, 100 Campus Way, Boulder, CO 80000, then its phone" }),
         f8843Input("director", "Program director: name, address and telephone", { wide: true, hint: "Usually the contact in your school's international student office." })),
       f8843Card("🧮", "Years as a student", h("label", { class: "f8-field" }, h("span", {}, "First calendar year in F, J, M or Q status"), sel,
-        h("small", {}, "A student can exclude days for 5 calendar years; any part of a year counts as a year.")), f8843Gaps(i) || ""),
+        h("small", {}, "A student can exclude days for 5 calendar years; any part of a year counts as a year.")), f8843Gaps(i) || "", f8843Letters(i) || ""),
       f8843Card("📝", "Permanent residence", h("label", { class: "f8-check wide" }, h("input", { type: "checkbox", id: "f8843-applied_green_card", checked: !!f8843A.applied_green_card,
         onchange: e => { f8843A.applied_green_card = e.target.checked; f8843Draw(); f8843Changed(); } }),
         h("span", {}, `In ${i.year} I applied, or took steps to apply, to become a permanent resident, or have a change of status pending`)),
         f8843A.applied_green_card ? f8843Input("green_card_note", "Explain (line 14)", { wide: true }) : "")),
     h("aside", { class: "f8-side" }, h("div", { class: "card f8-result", id: "f8843-result", "aria-live": "polite" }), pdfBtn,
-      h("p", { class: "f8-note" }, "The PDF is made on this computer. Print it, sign it and date it by hand, and mail it yourself.")))];
+      h("p", { class: "f8-note" }, f8843A.with_1040nr ? "The PDF is made on this computer. Print it and attach it to your 1040-NR: the form is signed only when it is mailed by itself."
+        : "The PDF is made on this computer. Print it, sign it and date it by hand, and mail it yourself.")))];
   const who = f8843A.who;
   root.replaceChildren(h("p", { class: "f8-only" }, h("b", {}, ONLY8843), " ", h("a", { href: "#residency" }, "Not sure you need this? Check which return fits you first")), f8843Gate(who),
     ...(who === "visa" ? body : []));
@@ -114,12 +145,14 @@ async function f8843Check() {
       h("p", { class: "f8-big" }, h("b", {}, d.excluded), ` of your ${(f8843A.days_present || {})[yr] || 0} days in ${yr} you can exclude (line 4b)`),
       h("ul", {}, ...Object.entries(d.counted).sort().reverse().map(([y, n]) => h("li", {}, `${y}: ${n} counted`)),
         h("li", {}, h("b", {}, `Total ${d.total}`), " of the 183 the substantial presence test needs")),
-      h("p", { class: "f8-verdict" }, d.resident ? "After the exclusion you would still count as a US tax resident this year." : "After the exclusion you are not a US tax resident for these days."),
+      h("p", { class: "f8-verdict" }, d.resident ? "After the exclusion the test would still count you as a US tax resident this year."
+        : d.unsure ? "Your days before your student status began decide this: see the note below."
+        : "After the exclusion the test says you would not be a US tax resident this year."),
       ...d.notes.map(n => h("p", { class: "f8-warn" }, n)),
       d.over_five ? h("label", { class: "f8-check f8-intent" }, h("input", { type: "checkbox", id: "f8843-no_intent", checked: !!f8843A.no_intent,
         onchange: e => { f8843A.no_intent = e.target.checked; f8843Changed(); } }),
         h("span", {}, h("b", {}, "I don't intend to live in the US permanently. "), "Past 5 calendar years you can still leave your days out if you can show this. ",
-          h("b", { class: "f8-attach" }, "Attach a signed statement of the facts to the form (a closer connection to your home country, no step to become a permanent resident)."))) : null);
+          h("b", { class: "f8-attach" }, "Attach a signed statement of the facts to the form (a closer connection to your home country, no step to become a permanent resident)."))) : "");
     $("f8843-pdf").disabled = false;
   } catch (e) {
     if (run !== f8843Run) return;
@@ -140,12 +173,27 @@ async function f8843Pdf() {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { $("f8843-result").append(h("p", { class: "f8-need" }, e.message)); } finally { btn.disabled = false; }
 }
+// Arriving from the Residency check with nothing filled in here yet: its days, first year and days not as a student
+// for the same year carry over, so the two can't disagree.
+function f8843FromResidency() {
+  if (Object.keys(f8843A.days_present || {}).length || f8843A.first_exempt_year) return;
+  let rs;
+  try { rs = JSON.parse(browserGet("residency-answers", "{}")) || {}; } catch { return; }
+  if (Number(rs.year) !== f8843Info.year || !rs.first_year) return;
+  Object.assign(f8843A, { days_present: { ...rs.days }, first_exempt_year: rs.first_year, gap_years: [...(rs.gap_years || [])],
+    not_student: { ...(rs.not_student || {}) } });
+}
 async function loadForm8843() {
   if (f8843Ready) return;
   f8843Ready = true;
   try {
     f8843Info = await api("/api/8843/info");
     try { f8843A = JSON.parse(browserGet(F8843_KEEP, "{}")) || {}; } catch { f8843A = {}; }
+    if ("days_not_exempt" in f8843A) {  // an earlier version's one answer, for this year
+      if (f8843A.days_not_exempt !== "") f8843A.not_student = { [f8843Info.year]: f8843A.days_not_exempt, ...f8843A.not_student };
+      delete f8843A.days_not_exempt;
+    }
+    f8843FromResidency();
     f8843Draw();
   } catch (e) { f8843Ready = false; $("f8843-root").replaceChildren(oops(`Couldn't load Form 8843: ${e.message}`)); }
 }

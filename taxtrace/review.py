@@ -161,10 +161,12 @@ def _forms(form: str, doc: Path, pages: list[str], password: str | None, mask: C
                  for f in k1.read(doc.name, words, pages)]
     rows = []
     for name, page, year, f, problems in found:
-        failed = [mask(c.what + (f" ({c.quote})" if c.quote else "")) for c in f.failed] + [mask(p) for p in problems]
+        own = f.hide_country if name == "1042-S" else str  # a country code can be a word the masking keeps (IN)
+        failed = [mask(own(c.what + (f" ({c.quote})" if c.quote else ""))) for c in f.failed] + [
+            mask(own(p)) for p in problems]
         rows.append({"form": name, "page": page, "year": year, "checks": len(f.checks),
                      "passed": len(f.checks) - len(f.failed), "failed": failed,
-                     "questions": [mask(q.text + (f" ({q.quote})" if q.quote else "")) for q in f.questions],
+                     "questions": [mask(own(q.text + (f" ({q.quote})" if q.quote else ""))) for q in f.questions],
                      "copy_of_page": f.copy_of, "ok": not failed})
     return rows
 
