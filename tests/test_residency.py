@@ -176,6 +176,20 @@ def test_earlier_years_as_a_researcher_go_to_a_professional():
         assert decide(**more, teacher_before=answer).outcome == r.PRO
 
 
+def test_an_entry_on_another_visa_asks_for_its_days_as_form_8843_does(capsys):
+    """Review U1's facts on the check: entered on B-2 on 15 January 2026, F-1 by December, no change box ticked. The
+    check asks for the B-2 days, as the form does, instead of counting none of them."""
+    args = ["residency", "--year", "2026", "--first-year", "2024", "--away", "2025", "--days", "350,0,300",
+            "--teacher-before", "no", "--entry-visa", "B-2", "--entry-date", "2026-01-15"]
+    assert cli.main(args) == 2
+    assert "days of 2026 you were in the US not as a student are needed" in capsys.readouterr().err
+    assert cli.main([*args, "--not-exempt", "200"]) == 0
+    assert capsys.readouterr().out.startswith(r.HEADLINES[r.PRO])  # part student, part not, and met: dual-status
+    with pytest.raises(r.Invalid, match="in 2026, you were in the US as a J or Q"):  # a first-year J-1 researcher?
+        decide(first_year=2026, days={"2026": 200, "2025": 0, "2024": 0}, entry_visa="J-1", entry_date="2026-01-10",
+               teacher_before="")
+
+
 def test_resident_last_year_away_on_jan1_stays_a_resident():
     got = decide(first_year=2019, away_jan1=True, left_for_good=False)
     assert got.outcome == r.RESIDENT

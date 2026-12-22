@@ -15,6 +15,8 @@ too (f8843.exempt_years, presence.counted), so the check and the form never disa
 - An exempt year still counts its days on another visa (H-4 or B-2 before the student status began, a work visa after a
   change), asked year by year. When the first student year's such days, or this year's after a change, aren't given
   and counting them all would decide the test, the answer is a professional's (presence.assess, as Form 8843 counts).
+  The last entry's visa and date are asked as Form 8843 asks them (arrival.check): an entry on B-2 or H-4 in an
+  exempt year of the test makes that year's days not as a student a required answer, on both.
 - Residency under the test starts on the first day present in the year (a resident the year before is one from
   1 January); a resident who leaves, or someone who arrives mid-year and meets the test, is dual-status. Being away
   on 1 January and leaving for good are asked, never assumed No; no day here last year means arriving this year.
@@ -34,7 +36,7 @@ from calendar import isleap
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
-from . import f8843, presence
+from . import arrival, f8843, presence
 
 SOURCE = "https://www.irs.gov/publications/p519"
 
@@ -98,6 +100,10 @@ class Answers:
     # a student: since the first year, any part of a year as a J or Q teacher, trainee or researcher rather than a
     # student ("yes", "no" or "unsure", as on Form 8843); those years follow the 2-of-6 rule
     teacher_before: str = ""
+    # the last entry to the US, as Form 8843's line 1a asks it: an entry on B-2 or H-4 means the student status began
+    # later, so that year's days not as a student are asked (arrival.check); blank: not given
+    entry_visa: str = ""
+    entry_date: str = ""  # YYYY-MM-DD
     green_card: str = GREEN_NO
     us_income: bool = True  # wages, a taxable scholarship or a 1042-S; bank interest alone doesn't count
 
@@ -119,6 +125,7 @@ class Answers:
                     both_student=data.get("both_student") is True, not_student=by_year(data.get("not_student")),
                     away_jan1=yes_no("away_jan1"), left_for_good=yes_no("left_for_good"),
                     teacher_before=str(data.get("teacher_before") or ""),
+                    entry_visa=str(data.get("entry_visa") or ""), entry_date=str(data.get("entry_date") or ""),
                     green_card=str(data.get("green_card") or GREEN_NO), us_income=data.get("us_income") is not False)
             legacy = number("days_not_exempt")  # an earlier page's one answer, for the last student year
         except (KeyError, TypeError, ValueError) as e:
@@ -167,6 +174,10 @@ def check(a: Answers) -> None:
         raise Invalid("pick a visa: a student visa, a J or Q teacher or trainee, or another one")
     if a.green_card not in GREEN_CARDS:
         raise Invalid("pick a green card answer")
+    try:
+        arrival.year_of(a.entry_date)
+    except arrival.Problem as e:
+        raise Invalid(str(e)) from None
     if a.green_card != GREEN_NO or was_teacher(a):  # decided without the days, which the page doesn't ask for then
         return
     for y in years_of(a):
@@ -199,9 +210,15 @@ def check(a: Answers) -> None:
             raise Invalid(f"days in the US not as a student can't be more than the days in the US in {y}")
     if a.teacher_before not in ("", *TEACHER_ANSWERS):
         raise Invalid("the teacher, trainee or researcher answer is yes, no or not sure")
-    if a.first_year < last and not a.teacher_before:
-        raise Invalid(f"say whether, since {a.first_year}, you were in the US as a J or Q teacher, trainee or "
-                      "researcher rather than a student (or not sure)")
+    try:  # the entry's rules are Form 8843's own, so the two ask for the same days
+        arrival.check(a.entry_visa, a.entry_date, a.year, exempt_years(a), a.not_student, a.visa == STUDENT)
+    except arrival.Problem as e:
+        raise Invalid(str(e)) from None
+    # a J or Q visa may be a teacher's, trainee's or researcher's in any year, the first too (as Form 8843 asks)
+    if (a.first_year < last or arrival.is_jq(a.entry_visa)) and not a.teacher_before:
+        since = f"since {a.first_year}" if a.first_year < last else f"in {a.first_year}"
+        raise Invalid(f"say whether, {since}, you were in the US as a J or Q teacher, trainee or researcher rather "
+                      "than a student (or not sure)")
     if last in exempt_years(a) and a.days[last]:
         _check_change(a, last)
 
@@ -218,6 +235,13 @@ def _check_change(a: Answers, last: int) -> None:
     elif a.changed_status and n == 0 and not a.both_student:
         raise Invalid(f"your status changed: the days you were in the US in {last} not as a student are needed, or "
                       "confirm that both visas were student visas (F-1 to J-1, say)")
+
+
+def changed_this_year(a: Answers) -> bool:
+    """The status changed this year, between a student visa and another: the answer given, or an entry this year on
+    B-2 or H-4 (whose days before the change aren't a student's), as Form 8843 reads line 1a."""
+    entered = arrival.this_year_on_another(a.entry_visa, a.entry_date, a.year)
+    return (a.changed_status and not a.both_student) or entered
 
 
 def was_student(a: Answers) -> bool:
@@ -264,7 +288,7 @@ def days_counted(a: Answers) -> dict[int, Fraction]:
 def assess(a: Answers) -> presence.Assessment:
     """The test on the answers, counted the way Form 8843 counts it (presence.assess): the first student year's and,
     after a change, this year's unanswered days not as a student are unsure."""
-    changed = a.visa == STUDENT and a.changed_status and not a.both_student
+    changed = a.visa == STUDENT and changed_this_year(a)
     return presence.assess(a.year, a.days, exempt_years(a), a.not_student, a.first_year or 0, changed=changed,
                            asked=(last_student_year(a),) if a.visa == OTHER else ())
 
@@ -406,7 +430,7 @@ def decide(a: Answers) -> Result:
         " Being a resident last year doesn't carry over: that residency ended by 31 December."
         if last_resident_sure else ""))
     this_not_student = a.not_student.get(a.year) or 0
-    if a.year in exempt and this_not_student and (a.changed_status or a.visa == OTHER):
+    if a.year in exempt and this_not_student and (changed_this_year(a) or a.changed_status or a.visa == OTHER):
         notes.append("Your status changed this year: days not on a student visa count, so you may be a resident next "
                      "year.")
     claims = a.year in exempt and a.days[a.year] > this_not_student

@@ -135,18 +135,33 @@ def entry_cases(year: int, visa: str):
                    income)
 
 
-def residency_answer(c: Case):
+def residency_answers(c: Case) -> r.Answers:
+    """The same facts as the residency check asks them: the change box ticked when line 1b dates the change this year,
+    and line 1a's entry given as it is (the check reads it by the form's rules)."""
     last = {"this": c.year, "before": c.year - 1, "none": c.year if c.entry == "in" else None}[c.change]
-    a = r.Answers(year=c.year, visa=r.STUDENT if c.student_now else r.OTHER,
-                  before=None if c.student_now else r.STUDENT, first_year=c.first,
-                  last_year=None if c.student_now else last, days=dict(c.days),
-                  changed_status=c.student_now and c.changed_this_year,
-                  both_student=c.change == "this" and previous(c) in STUDENT_VISAS, not_student=dict(c.not_student),
-                  away_jan1=c.away, left_for_good=c.left, teacher_before=c.teacher, us_income=c.us_income)
+    return r.Answers(year=c.year, visa=r.STUDENT if c.student_now else r.OTHER,
+                     before=None if c.student_now else r.STUDENT, first_year=c.first,
+                     last_year=None if c.student_now else last, days=dict(c.days),
+                     changed_status=c.student_now and c.change == "this",
+                     both_student=c.change == "this" and previous(c) in STUDENT_VISAS, not_student=dict(c.not_student),
+                     away_jan1=c.away, left_for_good=c.left, teacher_before=c.teacher, us_income=c.us_income,
+                     entry_visa=c.entry_visa, entry_date=entry_date(c))
+
+
+def residency_answer(c: Case):
     try:
-        return r.decide(a)
+        return r.decide(residency_answers(c))
     except r.Invalid:
         return None
+
+
+def entry_count_missing(c: Case) -> bool:
+    """Line 1a's entry on another visa fell in an exempt year of the test (this year's when the date is blank), for a
+    student on 31 December, and that year's days not as a student weren't given: both tools must ask for them."""
+    if not (c.student_now and c.entered_on_another) or c.entry == "before" or len(c.days) < 3:
+        return False
+    when = c.year - 1 if c.entry == "last" else c.year
+    return when not in c.not_student and when in r.exempt_years(residency_answers(c))
 
 
 def form_answer(c: Case):
@@ -179,6 +194,8 @@ def completed(c: Case) -> Case:
 def verify(c: Case, seen: dict) -> None:
     check, form = residency_answer(c), form_answer(c)
     seen[(check is not None, form is not None)] += 1
+    if entry_count_missing(c):  # the entry's days are asked by both, never taken as none by either
+        assert check is None and form is None, c
     if form is None:
         if sends_to_8843(check) and not c.contradictory:
             # told to file Form 8843, which refuses: only for an answer still to give, never for good

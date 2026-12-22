@@ -32,12 +32,12 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from fractions import Fraction
 
-from . import f8843_form, presence
+from . import arrival, f8843_form, presence
 
 FORM_YEAR = 2026  # the latest Form 8843 on irs.gov: "Created 5/11/26"
 SOURCE = "https://www.irs.gov/pub/irs-pdf/f8843.pdf"
 MAIL_TO = "Department of the Treasury, Internal Revenue Service Center, Austin, TX 73301-0215"
-LETTERS = ("F", "J", "M", "Q")
+LETTERS = arrival.LETTERS
 TEACHER_ANSWERS = ("yes", "no", "unsure")
 WITH_1040NR = "Information provided on Form 1040-NR"  # line 1a's words, as the instructions give them
 PRIOR_YEARS = range(2020, 2026)  # lines 11 asks for the six years before the form's year
@@ -160,14 +160,14 @@ def note_years(a: Answers) -> set[int]:
 def entry_year(a: Answers) -> int | None:
     """The year of line 1a's entry date (None when blank, as it may be with a 1040-NR)."""
     try:
-        return date.fromisoformat(a.entry_date).year if a.entry_date else None
-    except ValueError:
-        raise Invalid("the date of entry needs a real date") from None
+        return arrival.year_of(a.entry_date)
+    except arrival.Problem as e:
+        raise Invalid(str(e)) from None
 
 
 def entered_on_another_visa(a: Answers) -> bool:
     """Line 1a's visa isn't a student one: the student status began later, by a change of status in the US."""
-    return bool(a.entry_visa.strip()) and not is_student(a.entry_visa)
+    return arrival.on_another_visa(a.entry_visa)
 
 
 def entered_this_year_on_another_visa(a: Answers) -> bool:
@@ -216,8 +216,7 @@ def days_not_student(a: Answers) -> int:
                   "your student visa and kept it all year")
 
 
-def is_student(visa: str) -> bool:
-    return visa.strip()[:1].upper() in LETTERS
+is_student = arrival.is_student
 
 
 def student_letter(a: Answers) -> str:
@@ -269,8 +268,6 @@ def check(a: Answers) -> None:
             raise Invalid(f"days not as a student in {year} can't be more than the days present in {year}")
     if not a.with_1040nr and not a.entry_date:
         raise Invalid("the date you last entered the United States is needed")
-    if a.entry_visa.strip() and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 /-]{0,9}", a.entry_visa.strip()):
-        raise Invalid("the visa you entered on is a visa type, such as B-2, H-4 or F-1")
     _check_entry(a)
     days_not_student(a)  # refuses when line 4b would need a count that wasn't entered
     # a J or Q visa may be a teacher's, trainee's or researcher's (Part II, not Part III) in any year, the first too
@@ -282,27 +279,17 @@ def check(a: Answers) -> None:
 
 
 def _check_entry(a: Answers) -> None:
-    """Line 1a's entry against line 1b and line 4b: an entry is before the form's year ends, and one this year on B-2
-    or H-1B means the change to a student status was this year, with at least the day of entry not as a student."""
-    year = entry_year(a)
-    if year is not None and year > a.year:
-        raise Invalid(f"the date you last entered is after {a.year}: line 1a gives the last entry up to December 31 "
-                      f"{a.year}")
-    entry = a.entry_visa.strip().upper()
-    # an entry on B-2 or H-4 in an earlier exempt year of the test: that year's days before the change count, and a
-    # blank there would be taken as none
-    if (entered_on_another_visa(a) and year is not None and a.year - 2 <= year < a.year
-            and year in exempt_years(a)[:5] and a.not_student.get(year) is None):
-        raise Invalid(f"you entered on {entry} in {year}, so some of {year} wasn't as a student: the days of {year} "
-                      "you were in the US not as a student are needed (they count towards the test)")
-    if not entered_this_year_on_another_visa(a):
-        return
-    if note_years(a) and a.year not in note_years(a) and not a.changed_status:
-        raise Invalid(f"you entered on {entry} in {a.year}, so your status changed in {a.year}, but line 1b's note "
-                      "dates the change before it: correct one of them")
-    if a.not_student.get(a.year) == 0:
-        raise Invalid(f"you entered on {entry} in {a.year}, so at least the days from that entry to your change of "
-                      f"status weren't as a student: line 4b needs that count, not 0")
+    """Line 1a's entry against line 1b and line 4b, by the rules the residency check shares (arrival.check), and an
+    entry this year on B-2 or H-1B against a note dating the change before the year."""
+    exempt = [y for y in exempt_years(a)[:5] if y >= a.year - 2]
+    try:
+        arrival.check(a.entry_visa, a.entry_date, a.year, exempt, a.not_student, is_student(a.visa))
+    except arrival.Problem as e:
+        raise Invalid(str(e)) from None
+    if entered_this_year_on_another_visa(a) and note_years(a) and a.year not in note_years(a) \
+            and not a.changed_status:
+        raise Invalid(f"you entered on {a.entry_visa.strip().upper()} in {a.year}, so your status changed in "
+                      f"{a.year}, but line 1b's note dates the change before it: correct one of them")
 
 
 def build(a: Answers) -> Result:

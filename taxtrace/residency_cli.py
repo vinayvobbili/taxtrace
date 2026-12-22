@@ -25,7 +25,8 @@ def cmd_residency(args: argparse.Namespace) -> int:
                           days=dict(zip([args.year, args.year - 1, args.year - 2], days, strict=True)),
                           changed_status=args.changed_status, both_student=args.both_student,
                           away_jan1=args.away_jan1, left_for_good=args.left_for_good, green_card=args.green_card,
-                          teacher_before=args.teacher_before or "", us_income=not args.no_income)
+                          teacher_before=args.teacher_before or "", entry_visa=args.entry_visa or "",
+                          entry_date=args.entry_date or "", us_income=not args.no_income)
     counted = (args.year, args.year - 1, args.year - 2)
     try:
         for given in args.not_exempt:  # 92 is the last student year's; 2025=243 names the year
@@ -89,6 +90,10 @@ def register(sub) -> None:
     p.add_argument("--teacher-before", choices=residency.TEACHER_ANSWERS,
                    help="students: since --first-year, any part of a year in the US as a J or Q teacher, trainee or "
                         "researcher rather than a student (asked when the first year is before the last student year)")
+    p.add_argument("--entry-visa", metavar="VISA",
+                   help="students: the visa you last entered the US on (Form 8843 line 1a), B-2 or H-4 say, if not "
+                        "your student visa: that year's days not as a student are then asked")
+    p.add_argument("--entry-date", metavar="YYYY-MM-DD", help="students: the date you last entered the US")
     p.add_argument("--green-card", choices=residency.GREEN_CARDS, default=residency.GREEN_NO,
                    help="no, all_year, or in_year (got or gave it up during the year)")
     p.add_argument("--no-income", action="store_true", help="no US income (bank interest alone doesn't count)")

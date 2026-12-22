@@ -11,7 +11,8 @@ function rsYear() { const d = new Date(); return d.getMonth() >= 9 ? d.getFullYe
 // v2: "away on 1 January" and "left for good" start unanswered (null), never a pressed No
 function rsDefaults() {
   return { v: 2, year: rsYear(), visa: "student", before: "", green_card: "no", days: {}, gap_years: [], us_income: true, last_year: "",
-    changed_status: false, both_student: false, away_jan1: null, left_for_good: null, teacher_before: "", not_student: {} };
+    changed_status: false, both_student: false, away_jan1: null, left_for_good: null, teacher_before: "", not_student: {},
+    entry_visa: "", entry_date: "" };
 }
 // the years the picker offers: up to this calendar year (none with no days yet), four of them
 function rsYears() { const top = Math.min(rsYear() + 1, new Date().getFullYear()); return [0, 1, 2, 3].map(k => top - k); }
@@ -21,8 +22,13 @@ function rsStudentYearsShown() {
   if (!rsWasStudent() || !first || !last) return [];
   return [y, y - 1, y - 2].filter(yr => yr >= first && yr <= last && !rsA.gap_years.includes(yr));
 }
+// the last entry as Form 8843's line 1a asks it: on B-2 or H-4 (not a student visa), that year's other-visa days count
+function rsEntryOnAnother() { const v = (rsA.entry_visa || "").trim(); return !!v && !/^[FJMQ]/i.test(v); }
+function rsEntryYear() { return Number((rsA.entry_date || "").slice(0, 4)) || 0; }
 function rsNotStudentHint(yr) {
-  const first = Number(rsA.first_year), last = rsLastYear();
+  const first = Number(rsA.first_year), last = rsLastYear(), entered = rsEntryYear();
+  if (rsEntryOnAnother() && (yr === entered || (!entered && yr === Number(rsA.year) && rsA.visa === "student")))
+    return `You entered on ${rsA.entry_visa.trim().toUpperCase()}${entered ? ` in ${yr}` : ""}: the days from that entry to your change of status. Needed.`;
   if (rsA.visa === "other" && yr === last) return yr === first
     ? "Before your student visa began (a B-2 visit, say) and from the day your status changed to the end of that year: both count."
     : "From the day your status changed to the end of that year.";
@@ -54,6 +60,12 @@ function rsNumber(id, value, onInput, label) {
   el.addEventListener("input", () => onInput(el.value));
   return el;
 }
+function rsText(id, key, label, opts = {}) {
+  const el = h("input", { type: opts.type || "text", id, value: rsA[key] || "", placeholder: opts.ph || "", "aria-label": label });
+  el.addEventListener("input", () => { rsA[key] = el.value; rsSave(); rsChanged(); });
+  el.addEventListener("change", () => rsDraw());  // the hints and questions that follow from it
+  return h("label", { class: "rs-field" }, h("span", {}, label), el, opts.hint ? h("small", {}, opts.hint) : null);
+}
 function rsCard(icon, title, ...kids) {
   return h("section", { class: "card rs-card" }, h("h3", {}, h("span", { class: "rs-ico" }, icon), title), ...kids);
 }
@@ -84,7 +96,10 @@ function rsStudentYears() {
           const s = new Set(rsA.gap_years); s.has(g) ? s.delete(g) : s.add(g); rsA.gap_years = [...s].sort(); rsSave(); rsDraw(); rsChanged();
         } }, g);
       })), h("small", {}, "Usually none.")) : null,
-    first && first < last ? h("div", { class: "rs-q" }, h("span", {}, `Since ${first}, were you in the US as a J or Q teacher, trainee or researcher rather than a student, for any part of a year?`),
+    rsText("rs-entry-visa", "entry_visa", "Visa you last entered the US on", { ph: "Same as your student visa",
+      hint: "As on Form 8843 line 1a. Changed status without leaving (B-2 or H-4 to F-1, say)? The visa you entered on." }),
+    rsText("rs-entry-date", "entry_date", "Date you last entered the US", { type: "date", hint: "On your I-94 at i94.cbp.dhs.gov." }),
+    first && (first < last || /^[JQ]/i.test((rsA.entry_visa || "").trim())) ? h("div", { class: "rs-q" }, h("span", {}, `${first < last ? "Since" : "In"} ${first}, were you in the US as a J or Q teacher, trainee or researcher rather than a student, for any part of a year?`),
       rsChips("teacher_before", [["no", "No"], ["yes", "Yes"], ["unsure", "Not sure"]]),
       h("small", {}, "Those years follow another rule (2 of the 6 years before), so yes or not sure means a professional should count them.")) : null);
 }

@@ -115,11 +115,11 @@ def test_an_entry_this_year_on_b2_or_h1b_is_a_change_whose_days_must_be_entered(
           "days_present": {"2026": 350, "2025": 0, "2024": 300}}
     with pytest.raises(f8843.Invalid, match="line 1b needs the date"):
         f8843.build(answers(**b2))
-    with pytest.raises(f8843.Invalid, match=r"line 4b needs the days of 2026.*entered on B-2 in 2026"):
+    with pytest.raises(f8843.Invalid, match=r"days of 2026 you were .* needed.*B-2 in 2026"):
         f8843.build(answers(**b2, status_note="changed 05/01/2026 from B-2"))
     h1b = {"entry_visa": "H-1B", "entry_date": "2026-02-01", "with_1040nr": True, "first_exempt_year": 2022,
            "days_present": {"2026": 330, "2025": 365, "2024": 366}}
-    with pytest.raises(f8843.Invalid, match="line 4b needs the days of 2026"):
+    with pytest.raises(f8843.Invalid, match="days of 2026 you were in the US not as a student are needed"):
         f8843.build(answers(**h1b))
     with pytest.raises(f8843.Invalid, match="not 0"):
         f8843.build(answers(**h1b, not_student={"2026": 0}))

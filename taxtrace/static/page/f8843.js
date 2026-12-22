@@ -207,7 +207,8 @@ function f8843FromResidency() {
   try { rs = JSON.parse(browserGet("residency-answers", "{}")) || {}; } catch { return; }
   if (Number(rs.year) !== f8843Info.year || !rs.first_year) return;
   Object.assign(f8843A, { days_present: { ...rs.days }, first_exempt_year: rs.first_year, gap_years: [...(rs.gap_years || [])],
-    not_student: { ...(rs.not_student || {}) }, teacher_before: rs.teacher_before || "", changed_status: !!rs.changed_status });
+    not_student: { ...(rs.not_student || {}) }, teacher_before: rs.teacher_before || "", changed_status: !!rs.changed_status,
+    ...(rs.entry_visa ? { entry_visa: rs.entry_visa } : {}), ...(rs.entry_date ? { entry_date: rs.entry_date } : {}) });
 }
 async function loadForm8843() {
   if (f8843Ready) return;
