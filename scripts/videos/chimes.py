@@ -66,7 +66,7 @@ def write(folder: Path) -> tuple[Path, Path]:
     return up, down
 
 
-def stings(folder: Path, volume: tuple[float, float] = (0.6, 0.45)):
+def stings(folder: Path, volume: tuple[float, float] = (0.45, 0.45)):
     """The pair as slidecast Stings (opening, closing), written to `folder`: a little under jobwatch's 0.75 and 0.7,
     so with the bed they stay under taxtrace's voice."""
     from slidecast import Sting

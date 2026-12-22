@@ -65,6 +65,13 @@ def test_a_spec_that_breaks_a_rule_is_refused_by_name(change, field):
         short_spec.parse(data, "import.toml")
 
 
+def test_open_and_jump_actions_take_a_selector():
+    data = raw()
+    data["beats"][0]["actions"] = [{"open": "#handoff-toggle"}, {"jump": "#handoff-body"}]
+    assert short_spec.parse(data, "import.toml").beats[0].actions == [("open", "#handoff-toggle"),
+                                                                       ("jump", "#handoff-body")]
+
+
 def test_a_quickfill_action_names_its_field_and_its_text():
     data = raw()
     data["beats"][0]["actions"] = [{"quickfill": "#first_name << Lucas"}]

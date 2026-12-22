@@ -129,6 +129,14 @@ def act(rec, served: Served, name: str, value, ringed: list) -> None:
         rec.page.wait_for_load_state("networkidle")
     elif name == "press":
         stories.press(rec, value)
+    elif name == "open":
+        rec.page.locator(value).first.evaluate("el => el.click()")
+    elif name == "jump":
+        from slidecast.recorder import SCROLL_TARGET_JS
+
+        loc = rec.page.locator(value).first
+        loc.wait_for(state="attached", timeout=8000)
+        rec.page.evaluate("(y) => window.scrollTo(0, y)", loc.evaluate(SCROLL_TARGET_JS, 16)["y"])
     elif name == "point":
         rec.point_at(value)
     elif name == "fill":  # "SELECTOR << text": click the box, type the text as a person would

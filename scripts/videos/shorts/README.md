@@ -56,6 +56,8 @@ field. The fields:
   amber, pink, violet or sky; `at` seconds into the beat) and `actions`, done in order while the line is said:
   - `{ go = "import" }`: ring the tab, then click it
   - `{ press = "#import-go" }`: ring a control, then click it
+  - `{ open = "SELECTOR" }`: click it at once, no ring or cursor; `{ jump = "SELECTOR" }`: scroll it under the header
+    at once. Together they open a card and move it out of the picture before the first frame shows it
   - `{ point = "SELECTOR" }`, `{ scroll = "SELECTOR" }`: glide the cursor onto it, scroll it under the header
   - `{ ring = "SELECTOR" }`: ring it in teal until the beat ends
   - `{ hold = 1.2 }`: rest; `{ wait = "JS expression" }`: wait until it is true

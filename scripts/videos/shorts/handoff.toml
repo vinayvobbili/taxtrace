@@ -14,10 +14,9 @@ pose = "clipboard"
 seconds = 7.5
 stickers = [{ text = "🎓 Line by line", colour = "teal", at = 3.0 }]
 actions = [
-  { hold = 0.6 },
-  { press = "#handoff-toggle" },
+  { open = "#handoff-toggle" },
   { wait = "document.querySelector('#handoff-body .ho-group tbody tr')" },
-  { scroll = "#handoff-body .ho-group:first-of-type" },
+  { jump = "#handoff-body .ho-group:first-of-type" },
   { point = "#handoff-body .ho-group:first-of-type tbody tr .what" },
   { hold = 1.0 },
   { ring = "#handoff-body .ho-group:first-of-type tbody tr .src" },
@@ -86,7 +85,7 @@ actions = [
 [youtube]
 title = "Which line of Form 1040-NR each amount goes on, with its document and page, taxtrace #shorts"
 description = """
-For an international student filing a Form 1040-NR in a free tool the school provides: the hand-off sheet in taxtrace reads your W-2 and 1042-S and lists each amount with the line it belongs on, the document and page it came from, and the common mistakes to avoid. It prints on one page. Check the lines with your school's tax tool or campus tax help.
+For an international student filing a Form 1040-NR in a free tool the school provides: the hand-off sheet in taxtrace reads your W-2 and 1042-S and lists each amount with the line it belongs on, the document and page it came from, and the common mistakes to avoid. There is a button to print it. Check the lines with your school's tax tool or campus tax help.
 
 taxtrace hands you the numbers and you file them: it prepares no nonresident return and files nothing.
 

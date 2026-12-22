@@ -30,6 +30,8 @@ WORKSPACES = ("household", "student")  # demo.py's made-up household, or scripts
 ACTIONS = {  # what an action may be, and the kind of value it takes
     "go": str,  # a tab (import, entry, home...): ringed, then clicked
     "press": str,  # a selector: ringed, then clicked
+    "open": str,  # a selector: clicked at once, with no ring or cursor (a card opened before the picture shows it)
+    "jump": str,  # a selector: scrolled under the header at once, not eased
     "point": str,  # a selector: the cursor glides onto it
     "scroll": str,  # a selector: scrolled into view
     "ring": str,  # a selector: ringed in teal until the beat ends
