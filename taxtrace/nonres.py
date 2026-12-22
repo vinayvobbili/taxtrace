@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from . import codes1042s, saved_forms, workspace
+from . import codes1042s, nonres_dupes, saved_forms, workspace
 
 INCOME, TAX, TREATY, LEAVE_OFF = "income", "withheld", "treaty", "leave off"
 GROUPS = {INCOME: "Income", TAX: "Tax already withheld", TREATY: "Schedule OI, item L (treaty income)",
@@ -35,7 +35,7 @@ SPRINTAX_CONSENT = "https://www.sprintax.com/information-disclosure"
 COUNTRIES = {
     "IN": ("India", ["Article 21(2): students and business apprentices from India may take the standard deduction "
                      "(1040-NR line 12); read who qualifies in the instructions before using it"]),
-    "CH": ("China", ["Article 20(c): up to 5,000 a year of pay while training or gaining experience",
+    "CH": ("China", ["Article 20(c): up to 5,000 a year of pay for personal services (students and trainees)",
                      "Article 20(b): scholarship or fellowship grants"]),
 }
 COUNTRY_BOX = "1042-S box 13b"
@@ -89,9 +89,12 @@ class Sheet:
     treaty: list[str] = field(default_factory=list)  # pointers, one per article
     flags: list[Flag] = field(default_factory=list)
     documents: dict[str, int] = field(default_factory=dict)  # a form's kind and how many were read
+    countries: list = field(default_factory=list, repr=False)  # (row, code, name) of each 1042-S with a country
 
     def to_json(self) -> dict:
-        return {**asdict(self), "groups": GROUPS, "where_to_file": WHERE_TO_FILE, "sprintax_note": SPRINTAX_NOTE,
+        data = asdict(self)
+        data.pop("countries")
+        return {**data, "groups": GROUPS, "where_to_file": WHERE_TO_FILE, "sprintax_note": SPRINTAX_NOTE,
                 "wont": WONT, "links": {"form": FORM, "instructions": INSTRUCTIONS}}
 
 
@@ -205,10 +208,7 @@ def _1042s(sheet: Sheet, row: dict) -> None:
     _check_credit(sheet, row, credit)
     if country:
         name, pointers = COUNTRIES.get(country, (country, []))
-        sheet.lines.append(Line(TREATY, "Schedule OI, item L, column (a): country", "Country code on the 1042-S "
-                                f"(box 13b): {name}", country, row.get("file", ""), row.get("page", 0),
-                                COUNTRY_BOX, "The treaty country is the one you lived in before coming: "
-                                "check it."))
+        sheet.countries.append((row, country, name))  # item L's country line: once, when a line is a treaty candidate
         for p in pointers or [OTHER_COUNTRY]:
             text = f"{name}, {p}" if pointers else p
             if text not in sheet.treaty:
@@ -218,6 +218,24 @@ def _1042s(sheet: Sheet, row: dict) -> None:
                                "It withheld less or nothing because of a treaty. Whether the treaty applies to you is "
                                "your call with the filing tool: item L asks for the article, the months claimed in "
                                "earlier years and the amount.", INSTRUCTIONS))
+
+
+def _digits(value: str) -> str:
+    return "".join(c for c in value or "" if c.isdigit())
+
+
+def _country_lines(sheet: Sheet) -> None:
+    """Schedule OI item L's country, once per country, and only when a line is a treaty candidate."""
+    if not any(x.group == TREATY for x in sheet.lines):
+        return
+    shown = set()
+    for row, country, name in sheet.countries:
+        if country not in shown:
+            shown.add(country)
+            sheet.lines.append(Line(TREATY, "Schedule OI, item L, column (a): country", "Country code on the 1042-S "
+                                    f"(box 13b): {name}", country, row.get("file", ""), row.get("page", 0),
+                                    COUNTRY_BOX, "The treaty country is the one you lived in before coming: "
+                                    "check it."))
 
 
 def _flag_once(sheet: Sheet, flag: Flag) -> None:
@@ -276,6 +294,15 @@ def _scholarship(sheet: Sheet, row: dict, treaty: bool) -> None:
 def _interest(sheet: Sheet, row: dict) -> None:
     _add(sheet, row, "1", LEAVE_OFF, "Not on the 1040-NR", "Bank interest (1099-INT box 1)",
          "Interest from a US bank or credit union isn't taxed for a nonresident (section 871(i)).")
+    if _amount(row, "4"):  # the interest is left off, but tax withheld from it is still a credit
+        _add(sheet, row, "4", TAX, "Form 1040-NR, line 25b", "Backup withholding on bank interest (1099-INT box 4)",
+             "Tax withheld on Forms 1099 is a credit on line 25b even though the interest isn't on the return.")
+        _flag_once(sheet, Flag("withholding", "A bank withheld tax from interest (1099-INT box 4)",
+                               "Claim it on Form 1040-NR line 25b. A 1099-INT to a nonresident usually means the bank "
+                               "treats you as a US person (a W-9 on file) or has no form from you, and with no valid "
+                               "taxpayer ID it withholds 24%. Give it a Form W-8BEN so it treats you as a "
+                               "nonresident.",
+                               INSTRUCTIONS))
     if not any(f.kind == "interest" for f in sheet.flags):
         sheet.flags.append(Flag("interest", "Don't pay tax on bank interest",
                                 "Interest from a US bank, savings and loan or credit union isn't taxable for a "
@@ -293,14 +320,25 @@ def build(year: int, rows: list[dict]) -> Sheet:
         sheet.flags.append(Flag("no year", f"Read with no tax year, so not on this sheet: {kinds}",
                                 "taxtrace couldn't find the year printed on the form. Look at it: if it is for "
                                 f"{year}, add its amounts yourself."))
+    rows, dropped = nonres_dupes.pick(rows)
+    sheet.flags += [Flag(*f) for f in dropped]
     for kind, fn in (("W-2", _w2), ("1042-S", _1042s), ("1099-INT", _interest)):
         found = [r for r in rows if r.get("form") == kind]
         sheet.documents[kind] = len(found)
         for row in found:
             fn(sheet, row)
+    _country_lines(sheet)
     tuition = [r for r in rows if r.get("form") == "1098-T"]
     sheet.documents["1098-T"] = len(tuition)
+    schools = {_digits(_code(r, "12a")) for r in rows if r.get("form") == "1042-S"
+               and _code(r, "1") == codes1042s.SCHOLARSHIP} - {""}
     for row in tuition:
+        if _digits(row.get("filer_tin", "")) in schools:  # the school's own 1042-S reports the taxable part
+            _flag_once(sheet, Flag("scholarship", "A 1098-T and a scholarship 1042-S come from the same school",
+                                   "The sheet shows the scholarship once, from the 1042-S (income code 16): the "
+                                   "1098-T's scholarship above tuition is the same money. Check the 1042-S's box 2 "
+                                   "against the 1098-T.", INSTRUCTIONS))
+            continue
         _tuition(sheet, row)
     sheet.flags.insert(0, Flag("wrong form", "Check you are a nonresident before you file a 1040-NR",
                                "This sheet is for a nonresident's Form 1040-NR. Run the residency check first: after "

@@ -57,7 +57,7 @@ def cmd_1042s(args: argparse.Namespace) -> int:
                     # a country code can be a word the masking keeps (IN), and it is the person's own
                     print(f"  box {box}: {'**' if box == '13b' else masked(v.quote)} at {v.top}, {v.x0}")
         if found:
-            saved_forms.save(out, doc.stem, [f.to_json() for f in found], {"1042-S"})
+            saved_forms.save(out, doc, [f.to_json() for f in found], {"1042-S"})
             written += 1
     print(f"wrote to {out}" if written else "no 1042-Ss found")
     return 1 if failed else 0

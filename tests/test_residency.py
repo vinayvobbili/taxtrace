@@ -13,7 +13,9 @@ import pytest
 from taxtrace import cli, web
 from taxtrace import residency as r
 
-BASE = {"year": 2026, "visa": "student", "first_year": 2024, "days": {"2026": 300, "2025": 300, "2024": 120}}
+BASE = {"year": 2026, "visa": "student", "first_year": 2024, "days": {"2026": 300, "2025": 300, "2024": 120},
+        "teacher_before": "no"}
+STAYED = {"away_jan1": False, "left_for_good": False}  # here on 1 January and still here: asked when the test is met
 
 
 def decide(**more) -> r.Result:
@@ -34,7 +36,7 @@ def test_no_income_inside_five_years_is_8843_only():
 def test_first_fifth_and_sixth_student_years(first, outcome):
     """2026 as student year 1 and year 5 stay exempt; year 6 counts every day."""
     days = {"2026": 140, "2025": 0, "2024": 0} if first == 2026 else BASE["days"]  # arrived in August 2026
-    got = decide(first_year=first, days=days)
+    got = decide(first_year=first, days=days, **STAYED)
     assert got.outcome == outcome
     if outcome == r.RESIDENT:
         assert got.counted == {2026: 300, 2025: 0, 2024: 0} and got.meets_test  # 2025 and 2024 were years 5 and 4
@@ -44,7 +46,7 @@ def test_first_fifth_and_sixth_student_years(first, outcome):
 def test_the_weighted_sum_counts_prior_years_past_the_fifth():
     got = decide(first_year=2019, days={"2026": 120, "2025": 120, "2024": 120})
     assert got.counted == {2026: 120, 2025: 40, 2024: 20} and got.total == 180 and not got.meets_test
-    got = decide(first_year=2019, days={"2026": 123, "2025": 120, "2024": 120})
+    got = decide(first_year=2019, days={"2026": 123, "2025": 120, "2024": 120}, **STAYED)
     assert got.total == 183 and got.meets_test and got.outcome == r.RESIDENT
 
 
@@ -84,14 +86,14 @@ def test_a_student_who_changed_to_a_work_visa_is_not_a_full_year_resident():
 def test_a_change_in_an_earlier_year_counts_that_years_days_after_it():
     """F-1 to H-1B on 1 October 2025: 2025's 92 days on the work visa count at a third, 2024's not at all."""
     days = {"2026": 160, "2025": 365, "2024": 366}
-    got = decide(**{**WORK_VISA, "last_year": 2025, "days": days}, days_not_exempt=92)
+    got = decide(**{**WORK_VISA, "last_year": 2025, "days": days}, days_not_exempt=92, **STAYED)
     assert got.counted == {2026: 160, 2025: Fraction(92, 3), 2024: 0} and got.meets_test
     got = decide(**{**WORK_VISA, "last_year": 2025, "days": days}, days_not_exempt=0)
     assert got.total == 160 and got.outcome == r.NR and "8843" not in got.headline
 
 
 H4_F1_H1B = ["residency", "--year", "2026", "--visa", "other", "--before", "student", "--first-year", "2025",
-             "--last-year", "2026", "--days", "365,365,366", "--not-exempt", "92"]
+             "--last-year", "2026", "--days", "365,365,366", "--not-exempt", "92", "--teacher-before", "no"]
 
 
 def test_days_on_another_visa_before_the_first_student_year_count(capsys):
@@ -109,11 +111,13 @@ def test_days_on_another_visa_before_the_first_student_year_count(capsys):
 @pytest.mark.parametrize("more", [
     {"visa": "other", "first_year": None, "days": FULL, "changed_status": True},  # says nothing of student time
     {**WORK_VISA, "last_year": None}, WORK_VISA, {**WORK_VISA, "days_not_exempt": 0},
-    {"changed_status": True}, {"changed_status": True, "days_not_exempt": 0},  # a change, and no day counted
+    {"changed_status": True, "days_not_exempt": 0},  # a change, and no day counted
 ])
 def test_a_status_change_is_asked_about_never_assumed(more):
     with pytest.raises(r.Invalid):
         decide(**more)
+    blank = decide(changed_status=True)  # unanswered after a change, and the days could decide it
+    assert blank.outcome == r.PRO and "turns on them" in blank.steps[-1]
 
 
 def test_one_student_visa_to_another_has_no_days_to_count():
@@ -142,8 +146,31 @@ def test_dual_status_and_out_of_scope_cases_are_refused(more):
     assert got.outcome == r.PRO and got.headline == r.HEADLINES[r.PRO]
 
 
+def test_someone_who_arrived_this_year_is_never_a_whole_year_resident(capsys):
+    """An H-1B who first arrived in March 2026 (300, 0, 0): residency starts on the arrival day, so dual-status, even
+    with "away on 1 January" left blank. Blank where it decides, the answer is asked for, never taken as No."""
+    assert cli.main(["residency", "--year", "2026", "--visa", "other", "--before", "neither", "--days", "300,0,0"]) == 0
+    assert capsys.readouterr().out.startswith(r.HEADLINES[r.PRO])
+    here = {"visa": "other", "before": "neither", "first_year": None, "days": {"2026": 300, "2025": 100, "2024": 0}}
+    with pytest.raises(r.Invalid, match="left the US for good"):
+        decide(**here)
+    with pytest.raises(r.Invalid, match="January 1"):
+        decide(**here, left_for_good=False)
+    assert decide(**here, **STAYED).outcome == r.RESIDENT
+
+
+def test_earlier_years_as_a_researcher_go_to_a_professional():
+    """F-1 2019 to 2022, away 2023, J-1 researcher 2024 and 2025, F-1 again in 2026: the researcher years follow the
+    2-of-6 rule (2024 counts 366/6 = 61, so 100 + 22 + 61 = 183), which this check doesn't count."""
+    more = {"first_year": 2019, "gap_years": [2023], "days": {"2026": 100, "2025": 66, "2024": 366}}
+    with pytest.raises(r.Invalid, match="teacher, trainee or"):
+        decide(**{**more, "teacher_before": ""})
+    for answer in ("yes", "unsure"):
+        assert decide(**more, teacher_before=answer).outcome == r.PRO
+
+
 def test_resident_last_year_away_on_jan1_stays_a_resident():
-    got = decide(first_year=2019, away_jan1=True)
+    got = decide(first_year=2019, away_jan1=True, left_for_good=False)
     assert got.outcome == r.RESIDENT
 
 
@@ -168,7 +195,8 @@ def test_the_page_api_wants_its_token_and_names_a_missing_answer(server):
 
 
 def test_the_command_prints_the_reasoning(capsys):
-    assert cli.main(["residency", "--year", "2026", "--first-year", "2021", "--days", "300,300,120"]) == 0
+    assert cli.main(["residency", "--year", "2026", "--first-year", "2021", "--days", "300,300,120",
+                     "--teacher-before", "no", "--no-away-jan1", "--no-left-for-good"]) == 0
     out = capsys.readouterr().out
     assert out.startswith(r.STUDENT_RESIDENT) and "2026: all 300 days = 300." in out and "never decides" in out
 

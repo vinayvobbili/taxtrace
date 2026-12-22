@@ -32,7 +32,10 @@ function f8843NotStudent(info) {
     const el = h("input", { type: "number", min: 0, max: 366, id: "f8843-not-student-" + y, inputmode: "numeric", placeholder: "0" });
     el.value = (f8843A.not_student || {})[y] ?? "";
     el.addEventListener("input", () => { (f8843A.not_student ||= {})[y] = el.value; f8843Changed(); });
-    const hint = y === info.year ? "Before your student status began (a B-2 visit, say) or after it ended (a change to H-1B, say). Usually 0."
+    // line 4b is this year's days less these: never taken as 0 in a first year or after a change this year
+    const needed = y === info.year && (y === first || (f8843A.status_note || "").trim());
+    const hint = needed ? "Needed for line 4b: the days before your student status began (on B-2 or H-4, say) or after it ended. 0 if you arrived as a student and kept it all year."
+      : y === info.year ? "Before your student status began (a B-2 visit, say) or after it ended (a change to H-1B, say). Usually 0."
       : y === first ? "Before your student status began: on H-4, B-2 or another visa. 0 if you arrived as a student." : "Usually 0.";
     return h("label", { class: "f8-field" }, h("span", {}, `Days of ${y} in the US not as a student`), el, h("small", {}, hint));
   });
@@ -60,6 +63,16 @@ function f8843Gaps(info) {
         const g = new Set(f8843A.gap_years || []); g.has(y) ? g.delete(y) : g.add(y); f8843A.gap_years = [...g]; f8843Draw(); f8843Changed();
       } }, y);
     })) : null;
+}
+// a student with earlier J or Q teacher, trainee or researcher years: the 2-of-6 rule, a professional's to count
+function f8843Teacher(info) {
+  const first = Number(f8843A.first_exempt_year) || 0;
+  if (!first || first >= info.year) return null;
+  const chip = (v, text) => h("button", { type: "button", class: "chip" + (f8843A.teacher_before === v ? " on" : ""), "aria-pressed": f8843A.teacher_before === v,
+    onclick: () => { f8843A.teacher_before = v; f8843Draw(); f8843Changed(); } }, text);
+  return h("div", { class: "f8-field wide" }, h("span", {}, `Since ${first}, were you in the US as a J or Q teacher, trainee or researcher rather than a student, for any part of a year?`),
+    h("div", { class: "f8-gaps" }, chip("no", "No"), chip("yes", "Yes"), chip("unsure", "Not sure")),
+    h("small", {}, "Those years follow another rule (2 of the 6 years before): yes or not sure means a professional should check lines 4b and 12."));
 }
 function f8843Card(icon, title, ...kids) {
   return h("section", { class: "card f8-card" }, h("h3", {}, h("span", { class: "f8-ico" }, icon), title), h("div", { class: "f8-grid" }, ...kids));
@@ -95,7 +108,9 @@ function f8843Draw() {
         f8843Input("us_address", "Address in the United States", { wide: true }),
         f8843Input("passport_number", "Passport number (optional)", { secret: true, hint: "Goes on the PDF only. Never saved here." }),
         f8843Input("tin", "US taxpayer ID, if you have one (optional)", { secret: true, hint: "Goes on the PDF only. Never saved here." })),
-      f8843Card("🛂", "Your visa", f8843Input("visa", "Visa type", { ph: "F-1" }), f8843Input("entry_date", "Date you last entered the US", { type: "date", hint: "On your I-94 at i94.cbp.dhs.gov." }),
+      f8843Card("🛂", "Your visa", f8843Input("visa", "Visa type on December 31", { ph: "F-1" }),
+        f8843Input("entry_visa", "Visa you last entered the US on", { ph: "Same as your visa", hint: "Line 1a. Changed status without leaving (B-2 or H-4 to F-1, say)? The visa you entered on." }),
+        f8843Input("entry_date", "Date you last entered the US", { type: "date", hint: "On your I-94 at i94.cbp.dhs.gov." }),
         f8843Input("status_note", "Only if your status changed", { wide: true, hint: "The date of the change and your previous status, for example: changed 08/20/2026 from B-2. Line 1b shows your visa, then this." }),
         h("label", { class: "f8-check wide" }, h("input", { type: "checkbox", id: "f8843-with_1040nr", checked: !!f8843A.with_1040nr,
           onchange: e => { f8843A.with_1040nr = e.target.checked; f8843Draw(); f8843Changed(); } }),
@@ -105,7 +120,7 @@ function f8843Draw() {
       f8843Card("🏫", "Your school", f8843Input("school", "School: name, address and telephone", { wide: true, ph: "Initech University, 100 Campus Way, Boulder, CO 80000, then its phone" }),
         f8843Input("director", "Program director: name, address and telephone", { wide: true, hint: "Usually the contact in your school's international student office." })),
       f8843Card("🧮", "Years as a student", h("label", { class: "f8-field" }, h("span", {}, "First calendar year in F, J, M or Q status"), sel,
-        h("small", {}, "A student can exclude days for 5 calendar years; any part of a year counts as a year.")), f8843Gaps(i) || "", f8843Letters(i) || ""),
+        h("small", {}, "A student can exclude days for 5 calendar years; any part of a year counts as a year.")), f8843Gaps(i) || "", f8843Letters(i) || "", f8843Teacher(i) || ""),
       f8843Card("📝", "Permanent residence", h("label", { class: "f8-check wide" }, h("input", { type: "checkbox", id: "f8843-applied_green_card", checked: !!f8843A.applied_green_card,
         onchange: e => { f8843A.applied_green_card = e.target.checked; f8843Draw(); f8843Changed(); } }),
         h("span", {}, `In ${i.year} I applied, or took steps to apply, to become a permanent resident, or have a change of status pending`)),
@@ -181,7 +196,7 @@ function f8843FromResidency() {
   try { rs = JSON.parse(browserGet("residency-answers", "{}")) || {}; } catch { return; }
   if (Number(rs.year) !== f8843Info.year || !rs.first_year) return;
   Object.assign(f8843A, { days_present: { ...rs.days }, first_exempt_year: rs.first_year, gap_years: [...(rs.gap_years || [])],
-    not_student: { ...(rs.not_student || {}) } });
+    not_student: { ...(rs.not_student || {}) }, teacher_before: rs.teacher_before || "" });
 }
 async function loadForm8843() {
   if (f8843Ready) return;

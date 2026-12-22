@@ -25,7 +25,7 @@ def cmd_residency(args: argparse.Namespace) -> int:
                           days=dict(zip([args.year, args.year - 1, args.year - 2], days, strict=True)),
                           changed_status=args.changed_status, both_student=args.both_student,
                           away_jan1=args.away_jan1, left_for_good=args.left_for_good, green_card=args.green_card,
-                          us_income=not args.no_income)
+                          teacher_before=args.teacher_before or "", us_income=not args.no_income)
     try:
         for given in args.not_exempt:  # 92 is the last student year's; 2025=243 names the year
             year, _, n = given.rpartition("=")
@@ -75,8 +75,15 @@ def register(sub) -> None:
                    help="days in the US not as a student (on H-4 or B-2 before the student visa, or after a change): "
                         "DAYS for this year (or --last-year), YEAR=DAYS for another student year in the three "
                         "(repeatable: --not-exempt 92 --not-exempt 2025=243)")
-    p.add_argument("--away-jan1", action="store_true", help="you were outside the US on 1 January")
-    p.add_argument("--left-for-good", action="store_true", help="you left the US for good this year")
+    p.add_argument("--away-jan1", action=argparse.BooleanOptionalAction,
+                   help="you were (or, with --no-away-jan1, weren't) outside the US on 1 January; asked when you meet "
+                        "the test")
+    p.add_argument("--left-for-good", action=argparse.BooleanOptionalAction,
+                   help="you left (or, with --no-left-for-good, didn't leave) the US for good this year; asked when "
+                        "you meet the test")
+    p.add_argument("--teacher-before", choices=residency.TEACHER_ANSWERS,
+                   help="students: since --first-year, any part of a year in the US as a J or Q teacher, trainee or "
+                        "researcher rather than a student (asked when the first year is before the last student year)")
     p.add_argument("--green-card", choices=residency.GREEN_CARDS, default=residency.GREEN_NO,
                    help="no, all_year, or in_year (got or gave it up during the year)")
     p.add_argument("--no-income", action="store_true", help="no US income (bank interest alone doesn't count)")

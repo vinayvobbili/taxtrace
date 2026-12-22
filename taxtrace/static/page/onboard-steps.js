@@ -8,7 +8,7 @@ const WELCOME_STEPS = [
     facts: ["Reads", "Traces", "Files nothing"] },
   { id: "who", icon: "🧭", pose: "thinking", title: "Who it is for",
     lines: ["It is for people who file a resident return (Form 1040): a W-2, bank interest on a 1099-INT, a 1098-T, a mortgage 1098, brokerage forms and the like.",
-      "taxtrace doesn't prepare nonresident returns (Form 1040-NR). Many international students are nonresident for tax purposes in their first years. For them it helps with Form 8843 (a tab here fills the form; you sign and mail it; US citizens and green card holders don't need it), a which-return-fits check on the Residency tab and a hand-off sheet for the free filing tool you use.",
+      "taxtrace doesn't prepare nonresident returns (Form 1040-NR). Many international students are nonresident for tax purposes in their first years. For them it helps with Form 8843 (a tab here fills the form; you sign and mail it; US citizens and green card holders don't need it), a which-return-fits check on the Residency tab and a hand-off sheet for the filing tool you use.",
       "State returns: only North Carolina's D-400, for full-year residents. Other states, and part-year or nonresident state returns, are not covered. Anything it cannot read is flagged as a question for you."],
     facts: ["1040: yes", "1040-NR: no"] },
   { id: "folder", icon: "🗂️", pose: "folder", title: "Your tax folder",

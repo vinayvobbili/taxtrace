@@ -8,10 +8,13 @@ const RS_TONE = { "1040nr": "nr", "8843_only": "nr", none: "nr", "1040": "res", 
 const RS_ICON = { "1040nr": "📄", "8843_only": "📨", none: "🌿", "1040": "🏠", professional: "🧭" };
 
 function rsYear() { const d = new Date(); return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; }  // from October, this year's return is next
+// v2: "away on 1 January" and "left for good" start unanswered (null), never a pressed No
 function rsDefaults() {
-  return { year: rsYear(), visa: "student", before: "", green_card: "no", days: {}, gap_years: [], us_income: true, last_year: "",
-    changed_status: false, both_student: false, away_jan1: false, left_for_good: false, not_student: {} };
+  return { v: 2, year: rsYear(), visa: "student", before: "", green_card: "no", days: {}, gap_years: [], us_income: true, last_year: "",
+    changed_status: false, both_student: false, away_jan1: null, left_for_good: null, teacher_before: "", not_student: {} };
 }
+// the years the picker offers: up to this calendar year (none with no days yet), four of them
+function rsYears() { const top = Math.min(rsYear() + 1, new Date().getFullYear()); return [0, 1, 2, 3].map(k => top - k); }
 // the years of the three asked about with any part on a student visa: each one's days on another visa count
 function rsStudentYearsShown() {
   const y = Number(rsA.year), first = Number(rsA.first_year), last = rsLastYear();
@@ -20,8 +23,11 @@ function rsStudentYearsShown() {
 }
 function rsNotStudentHint(yr) {
   const first = Number(rsA.first_year), last = rsLastYear();
-  if (rsA.visa === "other" && yr === last) return "From the day your status changed to the end of that year.";
-  if (yr === first) return `Before your student visa began: on H-4, B-2 or another visa${yr === last ? ", or after a change to another one" : ""}. 0 if you arrived on it.`;
+  if (rsA.visa === "other" && yr === last) return yr === first
+    ? "Before your student visa began (a B-2 visit, say) and from the day your status changed to the end of that year: both count."
+    : "From the day your status changed to the end of that year.";
+  if (yr === first) return `Before your student visa began: on H-4, B-2 or another visa${yr === last ? ", or after a change to another one" : ""}. Needed: 0 if you arrived on it.`;
+  if (yr === Number(rsA.year) && rsA.changed_status && !rsA.both_student) return "Your status changed this year: the days on the other visa. Needed.";
   return yr === last ? "After a change to another visa. Usually 0." : "Usually 0.";
 }
 function rsNotStudent() {
@@ -77,11 +83,14 @@ function rsStudentYears() {
         return h("button", { type: "button", class: "chip" + (on ? " on" : ""), "aria-pressed": on, onclick: () => {
           const s = new Set(rsA.gap_years); s.has(g) ? s.delete(g) : s.add(g); rsA.gap_years = [...s].sort(); rsSave(); rsDraw(); rsChanged();
         } }, g);
-      })), h("small", {}, "Usually none.")) : null);
+      })), h("small", {}, "Usually none.")) : null,
+    first && first < last ? h("div", { class: "rs-q" }, h("span", {}, `Since ${first}, were you in the US as a J or Q teacher, trainee or researcher rather than a student, for any part of a year?`),
+      rsChips("teacher_before", [["no", "No"], ["yes", "Yes"], ["unsure", "Not sure"]]),
+      h("small", {}, "Those years follow another rule (2 of the 6 years before), so yes or not sure means a professional should count them.")) : null);
 }
 function rsDraw() {
   const root = $("residency-root"), y = Number(rsA.year);
-  const yearSel = h("select", { id: "rs-year" }, ...[0, 1, 2, 3].map(k => rsYear() + 1 - k).map(v => h("option", { value: v, selected: v === y }, v)));
+  const yearSel = h("select", { id: "rs-year" }, ...rsYears().map(v => h("option", { value: v, selected: v === y }, v)));
   yearSel.addEventListener("change", () => { Object.assign(rsA, { days: {}, last_year: "", gap_years: [], not_student: {} }); rsSet("year", Number(yearSel.value)); });
   const asks = rsA.green_card === "no" && rsA.visa !== "teacher" && !(rsA.visa === "other" && rsA.before === "teacher");  // the days decide
   const form = h("div", { class: "rs-form" },
@@ -146,5 +155,7 @@ function loadResidency() {
     if (rsA.days_not_exempt !== "" && rsLastYear()) rsA.not_student = { [rsLastYear()]: rsA.days_not_exempt, ...rsA.not_student };
     delete rsA.days_not_exempt;
   }
+  if (!rsA.v) Object.assign(rsA, { v: 2, away_jan1: null, left_for_good: null });  // an earlier version saved its default No as an answer
+  if (!rsYears().includes(Number(rsA.year))) Object.assign(rsA, { year: rsYear(), days: {}, last_year: "", gap_years: [], not_student: {} });
   rsDraw(); rsChanged();
 }

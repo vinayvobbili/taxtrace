@@ -10,7 +10,12 @@ and a medical condition (V) are not asked for; the form's own instructions say w
 The days-present reasoning follows the form's instructions: the substantial presence test counts every day of this year,
 a third of last year's and a sixth of the year before's, and a student does not count the days present as an exempt
 individual, for at most 5 calendar years. Days in a student year on another visa (H-4 or B-2 before the student status
-began, H-1B after a change) count: they are asked year by year, with the residency check's own counting (presence.py).
+began, H-1B after a change) count: they are asked year by year, with the residency check's own counting
+(presence.assess). This year's are required when it is the first student year or the status changed in it, since line
+4b is the days present less them: a blank there is never read as none.
+
+Line 1a is the visa of the most recent entry (a B-2 or H-4 before a change in the country), line 1b the status on
+31 December with the date of any change and the status before it, as the form's instructions ask.
 
 Only the form's own year is filled: its lines name the years (4a's three, line 11's six), so another year's answers
 would land in the wrong boxes. The answers are not written by this module; the page keeps them, but for the passport
@@ -19,6 +24,7 @@ number and taxpayer ID, in the browser's own storage.
 
 from __future__ import annotations
 
+import re
 from calendar import isleap
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -30,6 +36,8 @@ FORM_YEAR = 2026  # the latest Form 8843 on irs.gov: "Created 5/11/26"
 SOURCE = "https://www.irs.gov/pub/irs-pdf/f8843.pdf"
 MAIL_TO = "Department of the Treasury, Internal Revenue Service Center, Austin, TX 73301-0215"
 LETTERS = ("F", "J", "M", "Q")
+TEACHER_ANSWERS = ("yes", "no", "unsure")
+WITH_1040NR = "Information provided on Form 1040-NR"  # line 1a's words, as the instructions give them
 PRIOR_YEARS = range(2020, 2026)  # lines 11 asks for the six years before the form's year
 P1 = "topmostSubform[0].Page1[0]."
 
@@ -52,7 +60,8 @@ class Invalid(ValueError):
 class Answers:
     first_name: str = ""
     last_name: str = ""
-    visa: str = "F-1"  # the visa type, as on the I-94
+    visa: str = "F-1"  # the status on the last day of the year (line 1b), as on the I-94
+    entry_visa: str = ""  # the visa type of the most recent entry (line 1a); blank: the same as `visa`
     entry_date: str = ""  # the most recent entry to the United States, YYYY-MM-DD
     status_note: str = ""  # only if the status changed: "date of change and previous status"
     citizenship: str = ""
@@ -63,10 +72,14 @@ class Answers:
     director: str = ""  # name, address and telephone of the program director (the school's international office)
     days_present: dict[int, int] = field(default_factory=dict)  # this year and the two before
     # each year's days in the United States not as a student: before the student status began (a B-2 or H-4 stay) or
-    # after it ended (a change to H-1B); a year left out is not answered, and none this year when not answered
+    # after it ended (a change to H-1B); a year left out is not answered. This year's is required (0 if none) when it
+    # is the first student year or the status changed in it: line 4b is the days present less these.
     not_student: dict[int, int] = field(default_factory=dict)
     first_exempt_year: int = 0  # the first calendar year of any part spent in F, J, M or Q status
     gap_years: list[int] = field(default_factory=list)  # years since then with no part of the year in that status
+    # since the first year, any part of a year as a J or Q teacher, trainee or researcher rather than a student:
+    # "yes", "no" or "unsure"; those years follow the 2-of-6 rule, which is a professional's call
+    teacher_before: str = ""
     prior_visas: dict[int, str] = field(default_factory=dict)  # a year's letter, where it wasn't the current visa's
     no_intent: bool = False  # past 5 years: claims the exclusion by showing no intent to stay permanently
     applied_green_card: bool = False
@@ -81,14 +94,17 @@ class Answers:
     @classmethod
     def from_json(cls, data: dict) -> Answers:
         clean = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
-        clean["prior_visas"] = {int(y): v for y, v in (clean.get("prior_visas") or {}).items() if v}
-        for k in ("days_present", "not_student"):
-            clean[k] = {int(y): int(v) for y, v in (clean.get(k) or {}).items() if v not in ("", None)}
-        for k in ("year", "first_exempt_year"):
-            clean[k] = int(clean.get(k) or (FORM_YEAR if k == "year" else 0))
-        clean["gap_years"] = [int(y) for y in clean.get("gap_years") or []]
-        if data.get("days_not_exempt") not in ("", None):  # an earlier page's one answer, for this year
-            clean["not_student"].setdefault(clean["year"], int(data["days_not_exempt"]))
+        try:
+            clean["prior_visas"] = {int(y): v for y, v in (clean.get("prior_visas") or {}).items() if v}
+            for k in ("days_present", "not_student"):
+                clean[k] = {int(y): int(v) for y, v in (clean.get(k) or {}).items() if v not in ("", None)}
+            for k in ("year", "first_exempt_year"):
+                clean[k] = int(clean.get(k) or (FORM_YEAR if k == "year" else 0))
+            clean["gap_years"] = [int(y) for y in clean.get("gap_years") or []]
+            if data.get("days_not_exempt") not in ("", None):  # an earlier page's one answer, for this year
+                clean["not_student"].setdefault(clean["year"], int(data["days_not_exempt"]))
+        except (TypeError, ValueError, AttributeError):  # Python's own message would repeat what was typed
+            raise Invalid("each day count and year is a whole number") from None
         return cls(**clean)
 
     def to_saved(self) -> dict:
@@ -109,6 +125,11 @@ class Result:
     unsure: bool = False  # the first student year's days not as a student weren't given, and they decide the test
 
 
+def show(x: Fraction) -> str:
+    """A day count as people write it: 120, or 33.3 for a third of 100."""
+    return str(int(x)) if x.denominator == 1 else f"{float(x):.1f}"
+
+
 def mmddyyyy(iso: str) -> str:
     try:
         d = date.fromisoformat(iso)
@@ -123,6 +144,16 @@ def exempt_years(a: Answers) -> list[int]:
         raise Invalid("the first year in F, J, M or Q status must be a year up to the tax year")
     gone = set(a.gap_years)
     return [y for y in range(a.first_exempt_year, a.year + 1) if y not in gone or y == a.year]
+
+
+def changed_this_year(a: Answers) -> bool:
+    """Line 1b's note names a change of status in the form's year: one dated in an earlier year doesn't, and one with
+    no date it can read is taken to be this year's (a fixed date format, so a pattern reads it)."""
+    if not a.status_note.strip():
+        return False
+    dates = re.findall(r"\b\d{1,2}/\d{1,2}/(\d{4})\b|\b(\d{4})-\d{2}-\d{2}\b", a.status_note)
+    years = {int(us or iso) for us, iso in dates}
+    return not years or a.year in years
 
 
 def is_q(a: Answers) -> bool:
@@ -150,6 +181,16 @@ def check(a: Answers) -> None:
             raise Invalid(f"days not as a student in {year} can't be more than the days present in {year}")
     if not a.with_1040nr and not a.entry_date:
         raise Invalid("the date you last entered the United States is needed")
+    if a.entry_visa.strip() and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 /-]{0,9}", a.entry_visa.strip()):
+        raise Invalid("the visa you entered on is a visa type, such as B-2, H-4 or F-1")
+    if a.not_student.get(a.year) is None and (changed_this_year(a) or a.first_exempt_year == a.year):
+        why = "your status changed this year" if changed_this_year(a) else f"{a.year} is your first student year"
+        raise Invalid(f"line 4b needs the days of {a.year} you were in the US not as a student, because {why}: the "
+                      "days before your student status began (on B-2 or H-4, say) or after it ended. Enter 0 if you "
+                      "arrived on your student visa and kept it all year")
+    if a.first_exempt_year and a.first_exempt_year < a.year and a.teacher_before not in TEACHER_ANSWERS:
+        raise Invalid(f"say whether, since {a.first_exempt_year}, you were in the US as a J or Q teacher, trainee or "
+                      "researcher rather than a student (or not sure)")
 
 
 def build(a: Answers) -> Result:
@@ -170,18 +211,25 @@ def build(a: Answers) -> Result:
         notes.append("Line 13 is Yes: explain it on line 14.")
     # a year past the fifth was not exempt, so its days count; this year's are left out whenever line 4b claims them
     exempt = sorted({y for y in years[:5] if y >= a.year - 2} | ({a.year} if claims else set()))
-    unsure = presence.unsure_years(a.year, a.first_exempt_year, exempt, a.not_student)
-    low, high = presence.bounds(a.year, a.days_present, exempt, a.not_student, unsure)
-    doubt = presence.could_flip(a.year, low, high)
+    count = presence.assess(a.year, a.days_present, exempt, a.not_student, a.first_exempt_year,
+                            changed=changed_this_year(a))
+    doubt = count.doubt
     if doubt:
-        notes.append(f"Your days in {unsure[0]} before your student status began (on H-4 or B-2, say) weren't given, "
-                     "and they count towards the test: with them you could be a resident. Enter them, or see your "
-                     "school's tax office or a professional.")
-    counted = low
+        notes.append(f"Your days in {count.unsure[0]} before your student status began (on H-4 or B-2, say) weren't "
+                     "given, and they count towards the test: with them you could be a resident. Enter them, or see "
+                     "your school's tax office or a professional.")
+    if a.teacher_before in ("yes", "unsure"):
+        doubt = True
+        notes.append("Years as a J or Q teacher, trainee or researcher follow another rule: they are exempt only if "
+                     "you weren't exempt in 2 of the 6 years before, and they count towards the 5 student years. "
+                     "Whether your days count, and what line 4b and line 12 should say, is for your school's tax "
+                     "office or a professional.")
+    counted = count.counted
     total = sum(counted.values(), Fraction(0))
-    resident = presence.meets(a.year, counted)
+    resident = count.met
     visa = a.visa.strip().upper()
     letter = visa[0]
+    entry_visa = a.entry_visa.strip().upper() or visa
     v: dict[str, str | bool] = {}
 
     def put(key: str, value: str) -> None:
@@ -195,9 +243,9 @@ def build(a: Answers) -> Result:
         put("abroad", a.home_address)
         put("us_address", a.us_address)
     if a.with_1040nr:
-        put("1a", "Information provided on Form 1040-NR")
-    else:
-        put("1a", f"{visa}, entered {mmddyyyy(a.entry_date)}")
+        put("1a", WITH_1040NR)
+    else:  # the visa of the most recent entry; line 1b has the status after any change since
+        put("1a", f"{entry_visa}, entered {mmddyyyy(a.entry_date)}")
         # the status on 31 December, and after a change also its date and the status before it
         put("1b", f"{visa}; {a.status_note.strip()}" if a.status_note.strip() else visa)
         put("2", a.citizenship)
@@ -221,7 +269,9 @@ def build(a: Answers) -> Result:
 
 
 def make_pdf(a: Answers) -> bytes:
-    return f8843_form.fill(build(a).values)
+    values = build(a).values
+    line_1a = P1 + LINE["1a"]  # the 1040-NR phrase is wider than its box at the form's own font size
+    return f8843_form.fill(values, fit={line_1a} if values.get(line_1a) == WITH_1040NR else set())
 
 
 def due_dates(year: int = FORM_YEAR) -> dict[str, date]:

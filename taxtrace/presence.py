@@ -6,13 +6,16 @@ exempt individual (a student in one of their first 5 calendar years) doesn't cou
 another visa does: an H-4 or B-2 stay before the student status began, or H-1B days after a change. So each exempt year
 in the window counts only its days not as a student.
 
-Those days can be unknown for the first student year when it is earlier than the tax year: someone who arrived on F-1
-in August has none, someone on H-4 until then has months of them. `unsure_years` names such a year, and `bounds`
-counts it both ways (none, and every day) so a caller can tell whether the unanswered days could change the answer.
+Those days can be unknown, and a blank is never read as none where they may be many: in the first student year
+(someone who arrived on F-1 in August has none, someone on H-4 or B-2 until then has months of them), and in the tax
+year when the status changed in it. `unsure_years` names such years, `bounds` counts them both ways (none, and every
+day), and `assess` says whether the unanswered days could change the answer. A year wholly in student status has none,
+so a blank there is none.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 WEIGHTS = (Fraction(1), Fraction(1, 3), Fraction(1, 6))  # this year, last year, the year before
@@ -39,12 +42,12 @@ def meets(year: int, by_year: dict[int, Fraction]) -> bool:
 
 
 def unsure_years(year: int, first_year: int, exempt: list[int], not_student: dict[int, int | None],
-                 asked: tuple[int, ...] = ()) -> list[int]:
-    """The first student year, when it is an earlier exempt year in the window whose days not as a student weren't
-    given: its days before the student status began may count. `asked` are years whose answer is required elsewhere."""
-    y = first_year
-    return [y] if y < year and y in exempt and y not in asked and not_student.get(y) is None and y in window(year) \
-        else []
+                 changed: bool = False, asked: tuple[int, ...] = ()) -> list[int]:
+    """The exempt years in the window whose days not as a student weren't given and may be many: the first student
+    year (days before the student status began), and the tax year itself when the status changed in it. `asked` are
+    years whose answer is required elsewhere."""
+    return [y for y in window(year) if y in exempt and y not in asked and not_student.get(y) is None
+            and (y == first_year or (y == year and changed))]
 
 
 def bounds(year: int, days: dict[int, int], exempt: list[int], not_student: dict[int, int | None],
@@ -56,3 +59,19 @@ def bounds(year: int, days: dict[int, int], exempt: list[int], not_student: dict
 def could_flip(year: int, low: dict[int, Fraction], high: dict[int, Fraction]) -> bool:
     """Whether the unanswered days decide the test: met with them all counted, not met with none."""
     return meets(year, high) and not meets(year, low)
+
+
+@dataclass
+class Assessment:
+    counted: dict[int, Fraction]  # each year's weighted days, an unanswered year's days taken as none
+    met: bool  # the test is met on those counts
+    unsure: list[int]  # the years whose days not as a student weren't given and may be many
+    doubt: bool  # counting those years' days could meet the test: the answer turns on them
+
+
+def assess(year: int, days: dict[int, int], exempt: list[int], not_student: dict[int, int | None], first_year: int,
+           changed: bool = False, asked: tuple[int, ...] = ()) -> Assessment:
+    """The one place both the residency check and Form 8843 count the test, on the same facts."""
+    unsure = unsure_years(year, first_year, exempt, not_student, changed, asked)
+    low, high = bounds(year, days, exempt, not_student, unsure)
+    return Assessment(low, meets(year, low), unsure, bool(unsure) and could_flip(year, low, high))

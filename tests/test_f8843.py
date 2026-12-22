@@ -18,7 +18,7 @@ STUDENT = {
     "citizenship": "Freedonia", "passport_country": "Freedonia", "home_address": "1 Demo Road, Exampleville, Freedonia",
     "school": "Initech University, 100 Campus Way, Boulder, CO 80000, phone on file",
     "director": "Pat Sample, Office of International Students, same address, phone on file",
-    "days_present": {"2026": 300, "2025": 150, "2024": 60}, "first_exempt_year": 2024,
+    "days_present": {"2026": 300, "2025": 150, "2024": 60}, "first_exempt_year": 2024, "teacher_before": "no",
 }
 
 
@@ -94,6 +94,21 @@ def test_line_1b_keeps_the_current_status_after_a_change():
     assert v["f1_10[0]"] == "F-1; changed 08/20/2025 from B-2"
 
 
+def test_line_1a_has_the_visa_entered_on_and_1b_the_status_now():
+    """Entered on H-4 on 5 January 2024, F-1 from 20 August 2026 without leaving (the form's own B-2 to F-1 example)."""
+    a = answers(entry_visa="H-4", entry_date="2024-01-05", status_note="changed 08/20/2026 from H-4",
+                not_student={"2026": 231})
+    v = filled(f8843.make_pdf(a))
+    assert (v["f1_9[0]"], v["f1_10[0]"]) == ("H-4, entered 01/05/2024", "F-1; changed 08/20/2026 from H-4")
+
+
+def test_a_student_with_researcher_years_is_sent_to_a_professional():
+    r = f8843.build(answers(first_exempt_year=2019, teacher_before="yes"))
+    assert r.unsure and any("2 of the 6 years" in n for n in r.notes)
+    with pytest.raises(f8843.Invalid, match="teacher, trainee or researcher"):
+        f8843.build(answers(teacher_before=""))
+
+
 def test_addresses_only_when_filed_alone_and_a_q_visa_skips_line_9():
     alone = filled(f8843.make_pdf(answers(us_address="2 Sample Street, Boulder, CO 80000")))
     assert alone["f1_7[0]"].startswith("1 Demo Road") and alone["f1_8[0]"].startswith("2 Sample")
@@ -131,10 +146,12 @@ def test_with_a_1040nr_the_first_lines_point_to_it():
     ({"first_exempt_year": 2030}, "first year"),
     ({"entry_date": ""}, "last entered"),
     ({"entry_date": "15/08/2025"}, "real date"),
+    ({"days_present": {"2026": "SECRET12", "2025": 1, "2024": 1}}, "whole number"),
 ])
 def test_an_impossible_answer_is_named_without_echoing_it(change, said):
-    with pytest.raises(f8843.Invalid, match=said):
+    with pytest.raises(f8843.Invalid, match=said) as e:
         f8843.build(answers(**change))
+    assert "SECRET" not in str(e.value)
 
 
 def test_filing_dates_follow_the_6th_month_rule_and_roll_off_weekends():

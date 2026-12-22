@@ -18,7 +18,7 @@ from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 
-from . import redact, text, todo, workspace
+from . import redact, saved_forms, text, todo, workspace
 
 FORMS = ("1042-S", "1098", "1098-T", "1099", "k1")
 YEAR_FOLDER = re.compile(r"(?:19|20)\d\d")
@@ -61,7 +61,7 @@ def _read_stems() -> set[str]:
     stems: set[str] = set()
     for folder in READ_IN:
         for saved in (workspace.home() / folder).glob("*.json"):
-            stem = saved.stem
+            stem = saved_forms.stem(saved)  # a second same-named document's file has a path tag
             stems.add(stem)
             stems.update(stem[len(p):] for p in READ_PREFIXES if stem.startswith(p))
     return stems

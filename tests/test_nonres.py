@@ -165,12 +165,13 @@ def test_readers_of_one_pdf_keep_each_others_forms(tmp_path: Path, workspace_hom
 
 
 def test_a_file_saved_before_forms_were_named_is_replaced_not_doubled(tmp_path: Path):
-    path = tmp_path / "old.json"
+    path = tmp_path / "forms" / "old.json"
+    path.parent.mkdir()
     path.write_text(json.dumps([{"employer": "Initech", "amounts": {}}, {"form": "1098-T"}]))
-    saved_forms.save(tmp_path, "old", [{"form": "W-2"}], {"W-2"})
+    saved_forms.save(tmp_path / "forms", tmp_path / "old.pdf", [{"form": "W-2"}], {"W-2"})
     assert [r["form"] for r in json.loads(path.read_text())] == ["1098-T", "W-2"]
-    saved_forms.save_one(tmp_path, "stub", {"form": "paystub"})
-    assert json.loads((tmp_path / "stub.json").read_text()) == {"form": "paystub"}  # alone, as it always was
+    saved_forms.save_one(tmp_path / "forms", tmp_path / "stub.pdf", {"form": "paystub"})
+    assert json.loads((tmp_path / "forms" / "stub.json").read_text()) == {"form": "paystub", "source": "stub.pdf"}
 
 
 def test_each_amount_lands_on_its_line():

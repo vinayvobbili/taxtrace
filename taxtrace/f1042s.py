@@ -5,7 +5,9 @@ A student gets one for a scholarship or fellowship (box 1 income code 16) or for
 17 to 20). Like the W-2 (`w2`), each box is found by its number and the first words of its label, and its value is the
 first word of the right shape under the label, or beside it on its row, before the next label. Read: the income code
 (1), gross income (2), the chapter 3 exemption code and tax rate (3a, 3b), federal tax withheld (7a), the total
-withholding credit (10), the withholding agent's EIN and name (12a, 12d) and the recipient's country code (13b).
+withholding credit (10), the withholding agent's EIN and name (12a, 12d) and the recipient's country code (13b); and
+from the band above box 1, the unique form identifier, the AMENDED box and the amendment number, so an amended form
+replaces its original on the hand-off sheet (nonres_dupes). Box 4a's chapter 4 code, beside 3a, is never taken for it.
 
 The recipient's name, address, taxpayer ID, date of birth and account number (13a to 13p) are never read. Copies on a
 page are the same form: the first is read.
@@ -18,7 +20,7 @@ from dataclasses import asdict, dataclass, field
 from decimal import Decimal
 
 from . import codes1042s
-from .k1 import Value
+from .k1 import MARKS, Value
 from .prior import YEAR, Check, Question, _rows, amount
 from .w2 import DOWN, LEFT, MONEY, NAME_GAP, NEAR_ROW, ROW, Place, _squeezed
 
@@ -40,6 +42,10 @@ LABEL_START = re.compile(r"^\d{1,2}[a-z]?$")
 GLUED = re.compile(r"^(\d{1,2}[a-z]?)([A-Z].*)$")
 CHAR = 3.9  # points: about a digit's width at the form's size
 GLUE = 6.0 # points: a label's first word starts this close after its box number
+TOP = 72.0  # points: the band above box 1 with the title, the unique form identifier and the AMENDED box
+BAND = 13.0  # points: how far above or under its label in that band a value can sit
+UFI = re.compile(r"\d{10}")  # the unique form identifier: "numeric and exactly 10 digits long"
+AMENDMENT = re.compile(r"(?:AMENDMENT)?(?:NO\.)?(\d)")  # its one-digit number, alone or run into its label
 
 
 @dataclass
@@ -48,6 +54,9 @@ class F1042S:
     page: int
     year: int | None = None
     agent: str = ""  # the withholding agent's name, box 12d
+    unique_id: str = ""  # the unique form identifier: an amended form keeps its original's
+    amended: bool = False  # the AMENDED box is checked
+    amendment: int = 0  # the amendment number, 1 for the first
     amounts: dict[str, Value] = field(default_factory=dict)
     codes: dict[str, Value] = field(default_factory=dict)  # the income code, exemption code, rate, EIN and country
     copy_of: int | None = None
@@ -190,8 +199,37 @@ def form(name: str, page: int, words: list[dict]) -> F1042S | None:
     if title:
         near = [w for w in words if abs(w["top"] - title["top"]) <= 30 and YEAR.fullmatch(w["text"])]
         f.year = int(near[0]["text"]) if near else None
+    _amended(f, words)
     _checks(f)
     return f
+
+
+def _word(words: list[dict], text: str, after: dict | None = None) -> dict | None:
+    """The first word starting `text` in the form's top band (a reader can run "UNIQUE FORM" together), right after
+    `after` on its row if given."""
+    return next((w for w in sorted(words, key=lambda w: (w["top"], w["x0"])) if w["text"].startswith(text)
+                 and w["top"] < TOP
+                 and (after is None or (abs(w["top"] - after["top"]) <= 2 and 0 < w["x0"] - after["x1"] < GLUE))),
+                None)
+
+
+def _amended(f: F1042S, words: list[dict]) -> None:
+    """The top band: UNIQUE FORM IDENTIFIER (10 digits by its label), the AMENDED box and AMENDMENT NO. A value sits
+    on the label's row or just above or under it, before the next label."""
+    unique, amended, number = _word(words, "UNIQUE"), _word(words, "AMENDED"), _word(words, "AMENDMENT")
+    near = lambda w, label: abs(w["top"] - label["top"]) <= BAND  # noqa: E731
+    if unique is not None:
+        end = amended["x0"] if amended is not None else unique["x0"] + 120
+        f.unique_id = next((w["text"] for w in words if UFI.fullmatch(w["text"]) and near(w, unique)
+                            and unique["x0"] - LEFT <= w["x0"] < end), "")
+    if amended is not None:
+        end = number["x0"] if number is not None else amended["x1"] + 40
+        f.amended = any(w["text"] in MARKS and near(w, amended) and amended["x1"] <= w["x0"] < end for w in words)
+    if number is not None:
+        no = _word(words, "NO.", number) or number
+        found = next((m.group(1) for w in words if (m := AMENDMENT.fullmatch(w["text"])) and near(w, number)
+                      and number["x0"] - LEFT <= w["x0"] < no["x1"] + 60), "")
+        f.amendment = int(found) if found else 0
 
 
 def _checks(f: F1042S) -> None:
@@ -201,6 +239,9 @@ def _checks(f: F1042S) -> None:
     if "7a" in f.amounts and "2" in f.amounts:
         f.check("box 7a is no more than box 2", f.amount("7a") <= f.amount("2"),
                 f"{f.amounts['7a'].quote} against {f.amounts['2'].quote}")
+    if f.amended or f.amendment:
+        f.ask("an amended 1042-S" + (f" (amendment {f.amendment})" if f.amendment else "") + ": it replaces the form "
+              "it amends in full, so the hand-off sheet uses only this one")
     code = f.code("1")
     if code and code != codes1042s.SCHOLARSHIP and code not in codes1042s.PAY:
         f.ask(f"box 1 income code {codes1042s.income(code)} isn't a scholarship or pay for study: the hand-off sheet "
