@@ -1,4 +1,4 @@
-"""What a brokerage charged, read off Edward Jones monthly statements.
+"""What a brokerage charged, read off Globex Brokerage monthly statements.
 
 Two figures, kept apart so nothing counts twice. "Fees and Charges" in the Value Summary has a "This Year" column:
 on a December statement that is the year's total, so it is taken from December statements only. A "Reinvestment Fee
@@ -6,7 +6,7 @@ $1.25" line on a statement's activity is charged on its own, month by month: eve
 summed, so that column covers only the months handed in.
 
 A statement's file name carries what the text leaves out: the last four digits of the account, the month and the
-year, as in XXXX4321-12_2025-edj-statement.pdf. Nothing but those digits, the year and amounts is ever kept.
+year, as in XXXX4321-12_2025-gbx-statement.pdf. Nothing but those digits, the year and amounts is ever kept.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 
-NAME = re.compile(r"(\d{4})-(\d{1,2})_(\d{4})-edj-statement", re.IGNORECASE)
+NAME = re.compile(r"(\d{4})-(\d{1,2})_(\d{4})-[a-z]{2,8}-statement", re.IGNORECASE)  # any brokerage's short tag
 AMOUNT = r"\(?-?\$?\s*\d[\d,]*\.\d{2}\)?"
 FEES = re.compile(rf"Fees and Charges\s+({AMOUNT})\s+({AMOUNT})")  # This Period, then This Year
 REINVESTMENT = re.compile(rf"Reinvestment Fee\s+({AMOUNT})", re.IGNORECASE)

@@ -40,7 +40,7 @@ Early. What works today:
   [India's return](https://github.com/vinayvobbili/taxtrace/blob/main/docs/foreign.md#indias-return)).
 - `taxtrace bank`: reads a foreign bank's statement of account: interest, a tax refund, balances (see
   [Bank statements](https://github.com/vinayvobbili/taxtrace/blob/main/docs/foreign.md#bank-statements)).
-- `taxtrace fees`: what a brokerage charged, from Edward Jones monthly statements: per account (last four digits) and
+- `taxtrace fees`: what a brokerage charged, from Globex Brokerage monthly statements: per account (last four digits) and
   year, "Fees and Charges" from the December statement and, apart from it, the reinvestment fees on the statements
   given. A year without a December statement is named. With no paths it reads the workspace's `EJ-history` folder.
 - `taxtrace costs`: totals a brokerage's annual "Summary of Your Costs Paid to ..." reports (`cost-summary-2023.pdf`,

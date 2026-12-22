@@ -827,7 +827,7 @@ def cmd_1098t(args: argparse.Namespace) -> int:
 
 
 def cmd_fees(args: argparse.Namespace) -> int:
-    """Total what a brokerage charged, from Edward Jones monthly statements (XXXX4321-12_2025-edj-statement.pdf).
+    """Total what a brokerage charged, from Globex Brokerage monthly statements (XXXX4321-12_2025-gbx-statement.pdf).
 
     With no paths, the workspace's EJ-history folder. Per account (its last four digits) and year: "Fees and Charges"
     from the December statement's This Year column, and, apart from it, every "Reinvestment Fee" on the statements
@@ -853,7 +853,7 @@ def cmd_fees(args: argparse.Namespace) -> int:
         if statement := fees.read(doc.name, pages):
             found.append(statement)
     if not found:
-        print("no Edward Jones statements found")
+        print("no Globex Brokerage statements found")
         return 1
     print("\n".join(fees.lines(fees.total(found))))
     return 0
@@ -2867,7 +2867,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("paths", nargs="*", help=PATHS_HELP)
     p.add_argument("--layout", action="store_true", help="also print each value's text and place, masked")
     p.set_defaults(func=cmd_1098t)
-    p = sub.add_parser("fees", help="total the fees a brokerage charged, from Edward Jones monthly statements",
+    p = sub.add_parser("fees", help="total the fees a brokerage charged, from Globex Brokerage monthly statements",
                        description=cmd_fees.__doc__)
     p.add_argument("paths", nargs="*", help="statements or folders (default: the workspace's EJ-history folder)")
     p.set_defaults(func=cmd_fees)
