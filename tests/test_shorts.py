@@ -138,8 +138,7 @@ def test_every_pair_of_beds_differs_in_several_ways_and_no_two_share_a_seed():
 def test_bed_compare_calls_the_same_bed_identical_and_a_different_note_apart(tmp_path):
     import wave
 
-    import numpy as np
-
+    np = pytest.importorskip("numpy")  # the video tools' own dependency, not the package's
     compare = _load("bed_compare")
 
     def wav(name, hz, hits):
@@ -181,6 +180,7 @@ def test_a_first_frame_that_is_not_the_thumbnail_or_a_missing_cover_is_a_fault()
 
 
 def test_the_thumbnail_keeps_tuck_inside_the_grid_crop_and_its_words_inside_the_frame():
+    pytest.importorskip("slidecast")  # the video tools' own dependency, not the package's
     thumb = _load("short_thumb")
     assert thumb.mascot_bottom() <= thumb.SAFE_BOTTOM
     for name in short_spec.names():
@@ -201,6 +201,7 @@ def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():
 
 
 def test_the_page_is_held_still_for_the_opening_chime_before_the_first_action():
+    pytest.importorskip("slidecast")  # the video tools' own dependency, not the package's
     short_page = _load("short_page")
     chimes = sys.modules["chimes"]
 
