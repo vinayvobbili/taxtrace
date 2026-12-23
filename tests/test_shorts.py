@@ -117,6 +117,46 @@ def test_no_two_specs_share_a_music_bed():
     assert len(short_sound.BEDS) >= 4 and all(118 <= short_sound.BPM[b] <= 132 for b in short_sound.BEDS)
 
 
+def test_every_pair_of_beds_differs_in_several_ways_and_no_two_share_a_seed():
+    beds = sys.modules["beds"]
+    traits = list(beds.TRAITS.values())
+    assert set(beds.TRAITS) == set(short_sound.BEDS)
+    assert len({t.seed for t in traits}) == len(traits)
+    def kit(t):
+        return (t.kick_hz, t.kick_decay, t.kick_len, t.clap_len, t.shaker)
+
+    for i, a in enumerate(traits):
+        for b in traits[i + 1:]:
+            ways = [a.key != b.key, a.chords != b.chords, a.bpm != b.bpm, a.pattern != b.pattern,
+                    a.lead_voice != b.lead_voice]
+            assert sum(ways) >= 2, f"{a.name} and {b.name} are too alike"
+            assert kit(a) != kit(b) or a.name == "upbeat" or b.name == "upbeat"
+    # every chord is on the white keys, so the chimes (C) fit as a scale note
+    assert all(n % 12 in {0, 2, 4, 5, 7, 9, 11} for t in traits for c in t.chords for n in c)
+
+
+def test_bed_compare_calls_the_same_bed_identical_and_a_different_note_apart(tmp_path):
+    import wave
+
+    import numpy as np
+
+    compare = _load("bed_compare")
+
+    def wav(name, hz, hits):
+        t = np.arange(44100 * 6) / 44100
+        x = np.sin(2 * np.pi * hz * t) * (1 + hits * np.sin(2 * np.pi * 2 * t) ** 8)
+        path = tmp_path / name
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(44100)
+            w.writeframes((x * 8000).astype("<i2").tobytes())
+        return path
+
+    a, same, other = (compare.profile(wav(n, hz, h), bpm=120.0) for n, hz, h in
+                      (("a.wav", 440, 1), ("b.wav", 440, 1), ("c.wav", 587, 0)))
+    assert compare.near_identical(compare.similarity(a, same), 0.98)
+    assert not compare.near_identical(compare.similarity(a, other), 0.98)
+
+
 def test_a_spec_names_the_page_its_thumbnail_is_of_and_a_known_bed():
     for field in ("page", "crop"):
         data = raw()

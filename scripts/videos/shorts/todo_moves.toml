@@ -3,7 +3,7 @@ slug = "todo_moves"
 title = "To-do and moves: what is due, and the ranked tax-saving moves with their deadlines"
 workspace = "household"
 start = "home"
-music = "spark"
+music = "arp"
 
 [[beats]]
 key = "todo"

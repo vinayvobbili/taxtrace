@@ -28,8 +28,9 @@ Captions are never burned into the video: upload `NAME.vtt` in Studio, Subtitles
 - The end card: Tuck cheering, the name, the tagline big (spoken, ending "with taxtrace!"), a headline, the chips
   (Free, Open source, On your computer) and the GitHub address, then the closing chime rings out to silence.
 - An upbeat bed under it all, 9 dB down under the voice, a different one per Short (the spec's `music`: `upbeat`,
-  slidecast's own 124 BPM bed, or beds.py's `sunrise`, `pulse`, `bounce`, `anthem`, `spark`, 118 to 132 BPM, all in C
-  with a build every 8 bars, so the chimes, the same over every bed, fit them all). A test fails when two specs share
+  slidecast's own 124 BPM bed, or beds.py's `arp`, `groove`, `rally`, `lift`, `drive`, `swing`, 120 to 126 BPM, each
+  with its own key, chords, drum kit and seed, all on the white keys with a build every 8 bars, so the chimes (C), the
+  same over every bed, fit them all). A test fails when two beds share
   one. The build fails on a clipped peak, a chime louder than the voice, an end cut mid-ring, sound and picture
   ending apart, a length outside 30 to 40 s, a first frame that is not the thumbnail, a file without its cover
   picture, or a bad .vtt (a cue over 2 lines or 42 letters a line, two cues up

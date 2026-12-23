@@ -4,7 +4,7 @@ slug = "handoff"
 title = "Hand-off sheet: where each W-2 and 1042-S amount goes on Form 1040-NR, with its document and page"
 workspace = "student"
 start = "entry"
-music = "glow"
+music = "swing"
 
 [[beats]]
 key = "lines"

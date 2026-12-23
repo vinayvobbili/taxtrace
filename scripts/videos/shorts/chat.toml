@@ -5,7 +5,7 @@ slug = "chat"
 title = "Chat: ask a question in plain English, answered on your own computer"
 workspace = "household"
 start = "home"
-music = "pulse"
+music = "rally"
 
 [[beats]]
 key = "ask"

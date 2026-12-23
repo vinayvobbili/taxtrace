@@ -3,7 +3,7 @@ slug = "entry_sheet"
 title = "Entry sheet: every value your tax program asks for, with the document and page it came from"
 workspace = "household"
 start = "home"
-music = "sunrise"
+music = "groove"
 
 [[beats]]
 key = "open"

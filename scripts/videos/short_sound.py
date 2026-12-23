@@ -1,5 +1,5 @@
 """A Short's sound under its voice: an upbeat bed (the spec's `music`: slidecast's 124 BPM dance bed, or one of
-beds.py's 118 to 132 BPM, all in C with a build every 8 bars, a different one per Short) heard as a beat,
+beds.py's 120 to 126 BPM, each with its own key, chords and drum kit, one per Short) heard as a beat,
 9 dB down under the voice and back up in every pause, with chimes.py's opening and closing (the same over every bed).
 
 The bed is fitted to the Short (`fitted`): entered at the bar that makes the one under the closing chime's last chord a
@@ -20,7 +20,7 @@ import beds
 import chimes
 import music
 
-UPBEAT = "upbeat"  # slidecast's own bed, 124 BPM; the others are beds.py's, 118 to 132
+UPBEAT = "upbeat"  # slidecast's own bed, 124 BPM; the others are beds.py's, 120 to 126
 BPM = {UPBEAT: 124.0, **{name: style.bpm for name, style in beds.STYLES.items()}}
 BEDS = tuple(BPM)  # what a spec's `music` may name
 CACHE = Path.home() / ".cache" / "taxtrace-videos" / "beds"
@@ -29,7 +29,7 @@ PHRASE = 8  # bars from one build's landing to the next
 # voice once the mix was normalised (12/21), so the chimes measured louder than the voice; 0.3 keeps the beat heard
 LIMIT = 0.89  # the finished sound's peaks held under -1 dBFS
 VOLUME, DUCK_DB = 0.3, 9.0
-TRIM = {"sunrise": 1.3, "ember": 1.3}  # a bed too soft under the voice (sparse), so the voice window measured low
+TRIM: dict[str, float] = {}  # a bed too soft under the voice (sparse), so the voice window measured low
 FADE_IN = 0.5
 RING = 1.5  # seconds the fitted bed takes to fade out after it lands on the closing chord
 
