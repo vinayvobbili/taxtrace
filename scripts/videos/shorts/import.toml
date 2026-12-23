@@ -13,8 +13,6 @@ pose = "folder"
 seconds = 7.5
 stickers = [{ text = "📂 One folder", colour = "teal", at = 2.2 }]
 actions = [
-  { hold = 1.6 },
-  { go = "import" },
   { choose = "folder" },
   { scroll = "#import-stats" },
 ]

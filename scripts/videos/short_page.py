@@ -24,6 +24,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+import chimes
 import short_layout as layout
 import short_pdf
 import stories
@@ -33,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 ZOOM_SCRIPT = ("document.addEventListener('DOMContentLoaded', () => "
                f"{{ document.documentElement.style.zoom = {layout.ZOOM}; }});")
 SETTLE = 1.2
+LEAD_IN = chimes.INTRO_SECONDS  # the page's own still opening, before the first beat's first action
 
 
 @dataclass
@@ -183,6 +185,12 @@ def crop(src: Path, out: Path, start: float) -> None:
                     "-movflags", "+faststart", str(out)], check=True, timeout=600)
 
 
+def open_still(rec) -> None:
+    """The page held still while the thumbnail fades out and the opening chime sounds, so the first action lands as the
+    voice starts (the first beat's `seconds` floor already counts this time)."""
+    rec.hold(LEAD_IN)
+
+
 def record(spec, work: Path, seconds: dict, dry: bool = False) -> dict:
     """Record the spec's beats on its workspace: each beat's actions, then a rest until it has lasted `seconds[key]`.
     Returns what marks.json holds; dry: a still after each beat in WORK/stills, no video."""
@@ -207,10 +215,14 @@ def record(spec, work: Path, seconds: dict, dry: bool = False) -> dict:
         if not spec.uses_chat:
             stories.hide_fab(rec)
         page.wait_for_timeout(int(SETTLE * 1000))
+        if spec.thumb_page != spec.start:  # open on the page the Short is about, not the Overview
+            stories.go(rec, spec.thumb_page, quietly=True)
         rec.begin()
         try:
             for i, beat in enumerate(spec.beats, 1):
                 start, ringed = rec.elapsed, []
+                if i == 1:  # inside the first beat: its clip starts at the video's first frame
+                    open_still(rec)
                 for name, value in beat.actions:
                     act(rec, served, name, value, ringed)
                 rec.hold(start + seconds[beat.key] - rec.elapsed)

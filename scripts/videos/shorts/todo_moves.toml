@@ -13,7 +13,6 @@ pose = "clipboard"
 seconds = 7.5
 stickers = [{ text = "📅 By due date", colour = "teal", at = 2.4 }]
 actions = [
-  { hold = 1.4 },
   { scroll = "#todo" },
   { ring = "#todo-stats" },
   { point = "#todo-stats .stat >> nth=0" },

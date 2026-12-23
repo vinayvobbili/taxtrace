@@ -15,8 +15,6 @@ pose = "hello"
 seconds = 7.0
 stickers = [{ text = "🎓 Only for international students", colour = "teal", at = 3.4 }]
 actions = [
-  { hold = 0.4 },
-  { go = "form8843" },
   { wait = "document.querySelector('.f8-gate')" },
   { press = ".f8-gate .chip:has-text('student visa')" },
 ]

@@ -158,3 +158,18 @@ def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():
     wrong = " ".join(checks.level_faults(bad))
     for said in ("clipping", "opening chime", "abruptly", "apart"):
         assert said in wrong
+
+
+def test_the_page_is_held_still_for_the_opening_chime_before_the_first_action():
+    short_page = _load("short_page")
+    chimes = sys.modules["chimes"]
+
+    class Clock:
+        elapsed = 0.0
+
+        def hold(self, seconds):
+            self.elapsed += max(seconds, 0.0)
+
+    rec = Clock()
+    short_page.open_still(rec)
+    assert rec.elapsed == chimes.INTRO_SECONDS  # the voice starts here, so the first action does

@@ -13,8 +13,6 @@ pose = "clipboard"
 seconds = 7.0
 stickers = [{ text = "📋 In filing order", colour = "teal", at = 2.6 }]
 actions = [
-  { hold = 0.6 },
-  { go = "entry" },
   { wait = "document.querySelector('#entry-sections .sec')" },
   { scroll = "#entry-sections .sec:has-text('W-2')" },
   { point = "#entry-sections .sec:has-text('W-2') tbody tr .val" },
