@@ -53,7 +53,10 @@ Early. What works today:
   (see [Budget](https://github.com/vinayvobbili/taxtrace/blob/main/docs/budget.md#budget)).
 - `taxtrace ui`: the workspace in the browser, with an Import screen (drop files in, filed as `import` files them), the entry sheet as a table, the Budget tab, the Insights tab's charts and a chat (see [Chat](https://github.com/vinayvobbili/taxtrace/blob/main/docs/chat.md#chat)).
 
-- `taxtrace agi`: the year's federal adjusted gross income, against the filed return when there is one (see
+- `taxtrace agi`: the year's federal adjusted gross income, against the filed return when there is one. Until the
+  year's 1099-DIVs come, `--confirm ordinary_dividends=AMOUNT` (the broker's year-to-date total) fills line 3b and
+  `qualified_dividends=AMOUNT` the qualified part; a 1099-DIV read for the year wins and the confirmed figures are left
+  out (see
   [Adjusted gross income](https://github.com/vinayvobbili/taxtrace/blob/main/docs/return.md#adjusted-gross-income)).
 - `taxtrace d400`: North Carolina's Form D-400 with Schedules S and A (see [Form D-400](https://github.com/vinayvobbili/taxtrace/blob/main/docs/return.md#form-d-400)).
 - `taxtrace w2`: reads Form W-2s into the entry sheet, `agi` and `d400` (see [Form W-2](https://github.com/vinayvobbili/taxtrace/blob/main/docs/forms.md#form-w-2)).

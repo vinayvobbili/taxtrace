@@ -126,8 +126,9 @@ def build(year: int, *, stub: dict | None, returns: list[dict], confirmed: dict 
     if sales is None:
         plan.ask(f"stock sales aren't worked out yet (`taxtrace sales --year {year}`), so the losses aren't ranked")
     else:
-        add("losses", "Harvest stock losses", "sell at a loss, and buy nothing the same for 30 days in any account",
-            year_end, Decimal(sales["room"]))
+        add("losses", "Harvest stock losses", "sell at a loss, and buy nothing the same for 30 days in any account; "
+            "the amount is the year's room for more loss, not losses you hold and would sell", year_end,
+            Decimal(sales["room"]))
     add("rental_tax", "Pay the rental's property tax", "pay it by December 31 for this year's Schedule E", year_end,
         Decimal(confirmed.get("rental_tax", 0)))
     _iras(plan, year, stub, returns, confirmed, add, april)

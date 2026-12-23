@@ -2200,15 +2200,14 @@ def cmd_agi(args: argparse.Namespace) -> int:
 
     terms = workspace.redact_terms()
     home = workspace.outside_git(workspace.home())
+    kept = home / workspace.AGI / f"{args.year}-confirmed.json"
+    confirmed = json.loads(kept.read_text()) if kept.exists() else {}
     if args.confirm:
-        kept = home / workspace.AGI / f"{args.year}-confirmed.json"
-        confirmed = json.loads(kept.read_text()) if kept.exists() else {}
-        for spec in args.confirm:
-            key, _, value = spec.partition("=")
-            if key not in agi.CARE_KEYS or not value:
-                print(f"--confirm takes {'=AMOUNT or '.join(agi.CARE_KEYS)}=AMOUNT", file=sys.stderr)
-                return 2
-            confirmed[key] = value.replace(",", "")
+        try:
+            confirmed |= dict(map(agi.confirmation, args.confirm))
+        except ValueError as err:
+            print(err, file=sys.stderr)
+            return 2
         kept.parent.mkdir(parents=True, exist_ok=True)
         kept.write_text(json.dumps(confirmed, indent=2) + "\n")
     found = _federal_agi(home, args.year)
@@ -2216,6 +2215,10 @@ def cmd_agi(args: argparse.Namespace) -> int:
           + (found.status if found.total is not None else "not complete yet"))
     for part in found.parts:
         print(f"  line {part.line}, {part.what.lower()}: {part.status}")
+        if agi.YEAR_TO_DATE in part.sources:
+            print(f"    {agi.YEAR_TO_DATE}")
+    if confirmed:
+        print("  confirmed: " + ", ".join(k.replace("_", " ") for k in confirmed))
     bad = [c for c in found.checks if not c.ok]
     if found.checks:
         print(f"  against the filed {args.year} Form 1040: {len(found.checks) - len(bad)} of {len(found.checks)} match")
@@ -2976,7 +2979,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--year", type=int, required=True, help="the tax year")
     p.add_argument("--confirm", action="append", default=[], metavar="KEY=VALUE",
                    help="kept for later runs: realized_short=AMOUNT, realized_long=AMOUNT, distributions=AMOUNT, "
-                        "carry_short=AMOUNT, carry_long=AMOUNT, accounts_complete=yes, loss_SYMBOL_YYYY-MM-DD=yes")
+                        "carry_short=AMOUNT, carry_long=AMOUNT, accounts_complete=yes, loss_SYMBOL_YYYY-MM-DD=yes "
+                        "(ordinary dividends go to `taxtrace agi --confirm ordinary_dividends=AMOUNT`)")
     p.add_argument("--replace", action="store_true",
                    help="write the year even when it reads fewer accounts' realized files than the saved one has")
     p.set_defaults(func=cmd_sales)
@@ -3067,7 +3071,9 @@ def build_parser() -> argparse.ArgumentParser:
                        description=cmd_agi.__doc__)
     p.add_argument("--year", type=int, required=True, help="the tax year")
     p.add_argument("--confirm", action="append", default=[], metavar="KEY=AMOUNT",
-                   help="for box 10's dependent care benefits: care_expenses=AMOUNT, spouse_earned=AMOUNT")
+                   help="for box 10's dependent care benefits: care_expenses=AMOUNT, spouse_earned=AMOUNT; until the "
+                        "year's 1099-DIV is read, the broker's year-to-date ordinary_dividends=AMOUNT (line 3b) and "
+                        "qualified_dividends=AMOUNT (otherwise taxed at ordinary rates); a 1099-DIV read wins")
     p.set_defaults(func=cmd_agi)
     p = sub.add_parser("yoy", help="a year against the one before: documents that haven't come, lines that moved",
                        description=cmd_yoy.__doc__)

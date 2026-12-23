@@ -30,6 +30,13 @@ The terminal gets each section's counts, masked. The amounts are only in the fil
 interest (2b), dividends (3b), capital gain (7), Schedule 1 income (8) and adjustments (10), each marked ready, estimate
 or missing. It's what the state return starts from, and the sheet's check on what your filing site should come to.
 
+Before the 1099-DIVs come in February, line 3b has only what's been read. `taxtrace agi --year 2026 --confirm
+ordinary_dividends=4200` keeps the broker's year-to-date total of ordinary dividends, across the taxable accounts, and
+marks line 3b an estimate. `--confirm qualified_dividends=3000` says how much of it is qualified, for the lower rates
+in `taxtrace tax`; until then all of it is taxed at ordinary rates, so the estimate never understates the tax. Once a
+1099-DIV for the year is read, the 1099-DIVs are used and both confirmed figures are left out, never added on top: read
+every account's 1099-DIV then.
+
 For a year whose own return was filed and read with `prior`, each line is compared with it, which way and roughly how
 far ("line 7 is higher than the filed return's, by $1,000 or more"), never an amount. It exits 1 when a line differs. A
 K-1's section 1231 gain is on line 8 here where a preparer may use line 7, so "lines 7 and 8 together" and line 11 are the

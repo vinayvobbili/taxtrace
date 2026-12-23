@@ -6,7 +6,10 @@ what's read so far:
 - 1z, wages: the W-2s' box 1, or the latest pay stub projected to December 31. When a year's return is filed and no
   W-2 was read, the filed line stands in, so the other lines can still be compared.
 - 2b, taxable interest: the 1099-INTs' boxes 1 and 3, the foreign side's interest and the K-1s' box 5.
-- 3b, ordinary dividends: the 1099-DIVs' box 1a and the K-1s' box 6a.
+- 3b, ordinary dividends: the 1099-DIVs' box 1a and the K-1s' box 6a. Until a 1099-DIV for the year is read, the
+  broker's year-to-date total stands in (`--confirm ordinary_dividends=AMOUNT`), and `qualified_dividends=AMOUNT` says
+  how much of it is qualified; without it all of it is taxed at ordinary rates, so the tax is never understated. Once
+  a 1099-DIV for the year is read, the 1099-DIVs win and both confirmed figures are left out, never added to them.
 - 7, capital gain: the net of `sales`, sales abroad and the K-1s' boxes 8 and 9a, a net loss held to the year's limit.
 - 8, Schedule 1 income: what Form 8582 allowed of the rental and the K-1s (`passive`), and the K-1s' royalties (box 7).
   Before Form 8582 is worked out, it's the rental's net and the K-1s' passive income, with no limit taken.
@@ -20,7 +23,7 @@ compared with it: how close the build comes to what the preparer filed.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from itertools import combinations
 
 from . import estimates, paystub, qbi
@@ -36,6 +39,9 @@ EXPLAINS = Decimal(5)  # a few rounded pieces can add up to a few dollars
 FILED_STANDS_IN = "the filed return: no W-2 has been read"
 CARE_LIMIT = {2025: Decimal(5000), 2026: Decimal(7500)}  # dependent care benefits a joint return can exclude
 CARE_KEYS = ("care_expenses", "spouse_earned")
+DIVIDEND_KEYS = ("ordinary_dividends", "qualified_dividends")  # the broker's year-to-date totals, until a 1099-DIV
+CONFIRM_KEYS = CARE_KEYS + DIVIDEND_KEYS
+YEAR_TO_DATE = "confirmed by you: the broker's year-to-date ordinary dividends, until the 1099-DIV comes"
 
 
 @dataclass
@@ -57,6 +63,7 @@ class Agi:
     untested: list[str] = field(default_factory=list)  # lines of a filed return that nothing here could test
     details: list[str] = field(default_factory=list)  # the filed Schedules D and 1, part by part, in words
     questions: list[str] = field(default_factory=list)
+    qualified: Decimal = ZERO  # confirmed qualified dividends, standing in for 1099-DIV box 1b until one is read
 
     def line(self, line: str) -> Part:
         return next(p for p in self.parts if p.line == line)
@@ -130,6 +137,39 @@ def _taxable_care(w2s: list[dict], filing: str, year: int, confirmed: dict, agi:
     agi.questions.append("box 10: how much you paid for care this year decides how much of it is taxed "
                          "(`--confirm care_expenses=AMOUNT`)")
     return benefits - min(caps), False
+
+
+def confirmation(spec: str) -> tuple[str, str]:
+    """'care_expenses=6,000', 'ordinary_dividends=1,200'."""
+    key, sep, value = (s.strip() for s in spec.partition("="))
+    usage = ValueError(f"--confirm takes {'=AMOUNT, '.join(CONFIRM_KEYS)}=AMOUNT")
+    if not sep or key not in CONFIRM_KEYS:
+        raise usage
+    try:
+        number = Decimal(value.replace(",", "").replace("$", ""))
+    except InvalidOperation:
+        raise usage from None
+    if not number.is_finite() or number < 0:
+        raise usage
+    return key, str(number)
+
+
+def _dividends(year: int, divs: list[dict], faces: list[dict], confirmed: dict, agi: Agi) -> Part:
+    """Line 3b. A 1099-DIV read for the year wins over the confirmed year-to-date figures, which are then left out."""
+    from_k1s = sum((_k1_box(f, "6a") for f in faces), ZERO)
+    if divs or "ordinary_dividends" not in confirmed:
+        if divs and any(k in confirmed for k in DIVIDEND_KEYS):
+            agi.questions.append(f"a {year} 1099-DIV is read, so the 1099-DIVs are used and the year-to-date dividends "
+                                 "you confirmed aren't: read every account's 1099-DIV (`taxtrace 1099`)")
+        return Part("3b", "Ordinary dividends", sum((_box(f, "1a") for f in divs), ZERO) + from_k1s, READY,
+                    [f.get("file", "") for f in divs])
+    ordinary = Decimal(confirmed["ordinary_dividends"])
+    agi.qualified = min(ordinary, Decimal(confirmed.get("qualified_dividends", 0)))
+    if "qualified_dividends" not in confirmed:
+        agi.questions.append("line 3a: the confirmed dividends are all taxed at ordinary rates until "
+                             "`--confirm qualified_dividends=AMOUNT` says how much of them is qualified")
+    return Part("3b", "Ordinary dividends", ordinary + from_k1s, ESTIMATE, [YEAR_TO_DATE],
+                {"the broker's year-to-date ordinary dividends": ordinary, "the K-1s' box 6a": from_k1s})
 
 
 def _wages(year: int, forms: list[dict], filed: dict, filing: str, confirmed: dict, agi: Agi) -> Part:
@@ -212,8 +252,7 @@ def build(year: int, *, forms: list[dict], k1s: list[dict], returns: list[dict],
     agi.parts = [
         _wages(year, forms, filed, filing, confirmed or {}, agi),
         _interest(year, forms, faces, found),
-        Part("3b", "Ordinary dividends", sum((_box(f, "1a") for f in divs), ZERO)
-             + sum((_k1_box(f, "6a") for f in faces), ZERO), READY, [f.get("file", "") for f in divs]),
+        _dividends(year, divs, faces, confirmed or {}, agi),
         _capital(year, sales, found, faces, filing),
         _schedule_1(rental, passive, faces, agi, year_over),
     ]

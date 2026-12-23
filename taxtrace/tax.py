@@ -301,7 +301,7 @@ def build(year: int, *, agi: Agi, forms: list[dict], k1s: list[dict], filing: st
         form.questions.append("line 12e: the home's property tax and charity aren't confirmed, and Schedule A could "
                               "come out larger (`d400 --confirm property_tax= charity= medical=`)")
     long_net, short_net = _net_long(sales, found, faces)
-    qualified = _qualified_dividends(forms, faces, year)
+    qualified = _qualified_dividends(forms, faces, year) + agi.qualified  # agi's is zero once a 1099-DIV is read
     preferred = qualified + max(ZERO, min(long_net, long_net + short_net))
     before = federal - deduction
     qbi_deduction = _qbi(qbi, before, preferred)
