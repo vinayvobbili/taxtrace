@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "taxtrace",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Look over your US tax return preparation: what's in your tax folder, which forms read cleanly, what's due soon, the year's tax-saving moves, a job change and stock sales. Everything comes back masked. Read-only; files nothing.",
   "author": {
     "name": "Vinay Vobbilichetty",
