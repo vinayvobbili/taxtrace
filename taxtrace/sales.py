@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
-from .broker_realized import Realized
+from .broker_realized import Lot, Realized
 from .prior import Question
 
 WINDOW = 30  # days before and after a sale at a loss
@@ -96,6 +96,7 @@ class Totals:
     from_forms: bool = False  # 1099-Bs were read; otherwise `realized_*` stand in
     accounts: dict[str, dict[str, Decimal]] = field(default_factory=dict)  # last 4 -> short, long
     accounts_complete: bool = False  # confirmed: every taxable account was read
+    lots: list[tuple[str, str, Lot]] = field(default_factory=list)  # each sale in the realized files: account, term
     windows: list[Window] = field(default_factory=list)
     questions: list[Question] = field(default_factory=list)
 
@@ -192,6 +193,7 @@ def build(year: int, *, forms: list[dict], returns: list[dict], trades: list[Tra
     for r in realized:
         side = out.accounts.setdefault(r.account, {"short": Decimal(0), "long": Decimal(0)})
         side[r.term] += r.total
+        out.lots += [(r.account, r.term, lot) for lot in r.lots]
     if realized:  # the files' sums are the broker's own realized page: they win over what was typed
         if any(k in confirmed for k in ("realized_short", "realized_long")):
             out.ask("realized gain and loss files were read, so their totals are used and the realized_short and "
@@ -267,6 +269,9 @@ def to_json(t: Totals) -> dict:
     return {"year": t.year, "from_forms": t.from_forms, "accounts_complete": t.accounts_complete,
             "accounts_read": [{"account": a, "short": str(v["short"]), "long": str(v["long"])}
                               for a, v in sorted(t.accounts.items())],
+            "realized_lots": [{"account": a, "term": term, "symbol": lot.symbol, "sold": lot.sold.isoformat(),
+                               "gain": str(lot.gain)}
+                              for a, term, lot in sorted(t.lots, key=lambda x: (x[2].sold, x[0]))],
             "boxes": {b: {k: str(v) for k, v in row.items()} for b, row in sorted(t.boxes.items())},
             "short": str(t.short), "long": str(t.long), "distributions": str(t.distributions),
             "carry_short": str(t.carry_short), "carry_long": str(t.carry_long), "net": str(t.net),

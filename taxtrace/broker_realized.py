@@ -6,6 +6,10 @@ quoted, comma-grouped amount like "$26,880.36", a gain like "+$6,882.17" or " -$
 Date Acquired that can read "Unknown". Blank lines, the legal disclaimer and the "Date downloaded" line after the
 rows are ignored. The account's code sits in the file name (`Realized_Gain_Loss_Account_X00001234_shortTerm.csv`);
 only its last four characters are ever kept.
+
+The same page downloaded for all accounts at once is one file for both terms: an `Account` column first, then the
+same columns, then `Short Term Gain/Loss,Long Term Gain/Loss`, with each row's gain in one of the two. It is split
+into one `Realized` per account and term, the account again cut to its last four characters as each row is read.
 """
 
 from __future__ import annotations
@@ -68,6 +72,41 @@ def read(name: str, content: str) -> Realized | None:
             continue
         out.lots.append(Lot(row[0].partition("(")[0].strip().upper(), sold, gain))
     return out
+
+
+def read_all(name: str, content: str) -> list[Realized]:
+    """Every account and term in a file: one per-account, per-term export, or the combined one."""
+    if found := read(name, content):
+        return [found]
+    return read_combined(content) or []
+
+
+def read_combined(content: str) -> list[Realized] | None:
+    """The all-accounts export, one `Realized` per account and term (sorted), or None when the content isn't it."""
+    lines = content.lstrip("﻿").splitlines()
+    start = next((i for i, line in enumerate(lines) if line.strip()), None)
+    cells = [c.strip().lower() for c in next(csv.reader([lines[start]]), [])] if start is not None else []
+    if cells[:1] != ["account"] or tuple(cells[1:8]) != HEADER or not {"short term gain/loss",
+                                                                      "long term gain/loss"} <= set(cells):
+        return None
+    column = {"short": cells.index("short term gain/loss"), "long": cells.index("long term gain/loss")}
+    found: dict[tuple[str, str], Realized] = {}
+    for row in csv.reader(lines[start + 1:]):
+        sold = _day(row[5]) if len(row) > 5 else None
+        account = re.sub(r"[^A-Za-z0-9]", "", row[0])[-4:] if row else ""
+        for term, i in column.items():
+            gain = _amount(row[i]) if sold and account and i < len(row) else None
+            if gain is not None:
+                lots = found.setdefault((account, term), Realized(account, term)).lots
+                lots.append(Lot(row[1].partition("(")[0].strip().upper(), sold, gain))
+    return [found[key] for key in sorted(found)]
+
+
+def first_line(content: str) -> str:
+    """A file's first line with anything on it, every digit shown as #: enough to say why it wasn't read without
+    showing an account number or an amount."""
+    line = next((ln for ln in content.lstrip("﻿").splitlines() if ln.strip()), "")
+    return re.sub(r"\d", "#", line.strip())[:200]
 
 
 def _header(lines: list[str]) -> tuple[int, str] | None:

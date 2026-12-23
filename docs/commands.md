@@ -30,7 +30,7 @@ Early. What works today:
   [IRAs](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#iras)).
 - `taxtrace jobchange`: the year as the pay stub projects it, against leaving one job and starting another (see
   [A change of job](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#a-change-of-job)).
-- `taxtrace sales`: the year's stock sales for Schedule D, the wash-sale windows, and the room left for losses, read from each account's broker-exported Realized Gain/Loss CSV; the room isn't called settled until `--confirm accounts_complete=yes` (see
+- `taxtrace sales`: the year's stock sales for Schedule D, the wash-sale windows, and the room left for losses, read from each account's broker-exported Realized Gain/Loss CSV or the one all-accounts file; the room isn't called settled until `--confirm accounts_complete=yes`, and nothing is written when a file isn't understood or the run would drop accounts the saved year has (`--replace` overrides; see
   [Stock sales](https://github.com/vinayvobbili/taxtrace/blob/main/docs/planning.md#stock-sales)).
 - `taxtrace cash`: cash on hand per account (last 4 characters only) against set-asides, shown on the Budget tab; prints masked (see
   [Cash on hand](https://github.com/vinayvobbili/taxtrace/blob/main/docs/budget.md#cash-on-hand)).

@@ -90,7 +90,12 @@ amounts or accounts to the terminal.
 Before the 1099-B comes, `sales` also reads each account's Realized Gain/Loss export. In your broker's site: the
 account's gain/loss or tax information page, pick the account and the year, then download the short-term and the
 long-term CSVs (one file per account per term). Give them all as paths, next to the trade histories: they are told
-apart by their header, not their names.
+apart by their header, not their names. The same page downloaded for all accounts at once (one file, an `Account`
+column, both terms) works too: it is split by account and term.
+
+Nothing is written when a file given isn't understood (its first line is printed, digits masked), or when the saved
+year lists accounts whose realized files this run didn't get, so a run without the files can't replace a fuller year;
+`--replace` writes it anyway.
 
 ```bash
 taxtrace sales --year 2026 Realized_Gain_Loss_Account_*_shortTerm.csv Realized_Gain_Loss_Account_*_longTerm.csv

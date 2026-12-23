@@ -1814,9 +1814,12 @@ def cmd_sales(args: argparse.Namespace) -> int:
     a loss. What's printed is masked: symbols and amounts are in the file. Dates and whether a window is running show.
 
     Give each account's broker-exported Realized Gain/Loss CSV too (one file per account and term, found by its
-    header): their sums stand in for realized_short and realized_long, and each sale at a loss gets its window. The
-    room for more loss counts only the accounts read, until `--confirm accounts_complete=yes` says there are no
-    others.
+    header), or the one all-accounts file: their sums stand in for realized_short and realized_long, and each sale at
+    a loss gets its window. The room for more loss counts only the accounts read, until `--confirm
+    accounts_complete=yes` says there are no others.
+
+    Nothing is written when a file given isn't understood, or when the saved year holds accounts' realized files this
+    run didn't get (`--replace` writes it anyway).
     """
     from . import broker_realized, sales
 
@@ -1837,15 +1840,30 @@ def cmd_sales(args: argparse.Namespace) -> int:
     if args.confirm:
         out.mkdir(parents=True, exist_ok=True)
         kept.write_text(json.dumps(confirmed, indent=2) + "\n")
-    trades, realized = [], []
+    trades, realized, unread = [], [], []
     for path in map(Path, args.paths):
         content = path.read_text(errors="replace")
-        if found := broker_realized.read(path.name, content):
-            realized.append(found)
+        if found := broker_realized.read_all(path.name, content):
+            realized += found
+        elif found_trades := sales.read_trades(content):
+            trades += found_trades
         else:
-            trades += sales.read_trades(content)
+            unread.append(path)
+    if unread:  # a file given but not understood: writing now would replace a fuller saved year with a thinner one
+        for path in unread:
+            print(f"{re.sub(r'[0-9]', '#', path.name)}: not a realized gain and loss export or a trade history; "
+                  f"its first line: {broker_realized.first_line(path.read_text(errors='replace'))}", file=sys.stderr)
+        print(f"nothing written: {out / f'{year}.json'} is left as it was", file=sys.stderr)
+        return 2
     totals = sales.build(year, forms=_forms(home), returns=_returns(home), trades=trades, confirmed=confirmed,
                          filing=_filing(home, year), realized=realized)
+    saved = out / f"{year}.json"
+    before = {a["account"] for a in json.loads(saved.read_text()).get("accounts_read", [])} if saved.exists() else set()
+    if (missing := before - totals.accounts.keys()) and not args.replace:
+        print(f"the saved {year} has realized files read for " + ", ".join(f"...{a}" for a in sorted(missing))
+              + " that this run didn't get: give them again (or --replace to drop them). "
+              f"Nothing written: {saved} is left as it was", file=sys.stderr)
+        return 2
     print(f"{year} stock sales, from " + ("the 1099-Bs" if totals.from_forms else
                                           "the realized gain and loss files" if realized else "what's confirmed")
           + f": {'a net loss' if totals.net < 0 else 'a net gain'} of {money(abs(totals.net))}")
@@ -1871,8 +1889,8 @@ def cmd_sales(args: argparse.Namespace) -> int:
     for q in totals.questions:  # the rule's own words, never an amount read
         print(f"  question: {q.text}")
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{year}.json").write_text(json.dumps(sales.to_json(totals), indent=2) + "\n")
-    print(f"wrote to {out / f'{year}.json'}")
+    saved.write_text(json.dumps(sales.to_json(totals), indent=2) + "\n")
+    print(f"wrote to {saved}")
     return 0
 
 
@@ -2959,6 +2977,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="append", default=[], metavar="KEY=VALUE",
                    help="kept for later runs: realized_short=AMOUNT, realized_long=AMOUNT, distributions=AMOUNT, "
                         "carry_short=AMOUNT, carry_long=AMOUNT, accounts_complete=yes, loss_SYMBOL_YYYY-MM-DD=yes")
+    p.add_argument("--replace", action="store_true",
+                   help="write the year even when it reads fewer accounts' realized files than the saved one has")
     p.set_defaults(func=cmd_sales)
     p = sub.add_parser("jobchange", help="a year's return with a change of job against the year without one",
                        description=cmd_jobchange.__doc__)
