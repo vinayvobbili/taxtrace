@@ -21,8 +21,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import short_layout as layout
 import short_sound
+import short_thumb_heroes as heroes
 
 SHORTS = Path(__file__).resolve().parent / "shorts"
 BEATS = 3
@@ -80,13 +80,12 @@ class Spec:
     tagline: str
     end_headline: str
     thumb_lines: tuple[str, str]
-    thumb_page: str  # the tab the thumbnail's still is of: the page this Short is about
-    thumb_crop: tuple[int, int]  # the still's top and height, in its pixels (short_layout.PAGE_PX)
+    thumb_page: str  # the tab this Short is about: the video opens on it
+    thumb_hero: str  # the thumbnail's zoomed card of that page's one key piece (short_thumb_heroes.HEROES)
     youtube_title: str
     youtube_description: str
     music: str  # the bed under it (short_sound.BEDS); each Short has its own
-    thumb_under: tuple[str, ...] = ()  # two or three short words beside Tuck, the last in the accent
-    thumb_actions: list[tuple[str, object]] = field(default_factory=list)  # done on that page before the still
+    thumb_under: tuple[str, str] = ("", "")  # the two-line tagline beside Tuck, the second in the accent
     end_say: str = ""
     workspace: str = "household"
     start: str = "home"  # the tab the page opens on
@@ -170,14 +169,12 @@ def parse(data: dict, where: str = "spec") -> Spec:
     if len(lines) != 2 or not all(isinstance(x, str) and x.strip() for x in lines):
         raise SpecError(f"{where} [thumbnail]: `lines` is two short lines of words")
     page = _need(thumb, "page", str, f"{where} [thumbnail]")  # the page the Short is about, never a generic one
-    crop = _need(thumb, "crop", list, f"{where} [thumbnail]")
-    if len(crop) != 2 or not all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in crop) \
-            or not 0 < crop[1] <= layout.THUMB_PAGE_MAX_H:
-        raise SpecError(f"{where} [thumbnail]: `crop` is [top, height] of the page, the height up to "
-                        f"{layout.THUMB_PAGE_MAX_H} px")
-    under = thumb.get("under", [])
-    if not isinstance(under, list) or len(under) > 3 or not all(isinstance(x, str) and x.strip() for x in under):
-        raise SpecError(f"{where} [thumbnail]: `under` is up to three short lines of words")
+    hero = _need(thumb, "hero", str, f"{where} [thumbnail]")
+    if hero not in heroes.HEROES:
+        raise SpecError(f"{where} [thumbnail]: no hero `{hero}`; there are {', '.join(heroes.HEROES)}")
+    under = _need(thumb, "under", list, f"{where} [thumbnail]")
+    if len(under) != 2 or not all(isinstance(x, str) and x.strip() for x in under):
+        raise SpecError(f"{where} [thumbnail]: `under` is the tagline beside Tuck, two short lines of words")
     music = _need(data, "music", str, where)
     if music not in short_sound.BEDS:
         raise SpecError(f"{where}: no music `{music}`; there are {', '.join(short_sound.BEDS)}")
@@ -188,9 +185,8 @@ def parse(data: dict, where: str = "spec") -> Spec:
     spec = Spec(
         slug=_need(data, "slug", str, where), title=_need(data, "title", str, where), beats=beats, tagline=tagline,
         end_headline=_need(ending, "headline", str, f"{where} [ending]"), end_say=ending.get("say", ""),
-        thumb_lines=(lines[0], lines[1]), thumb_page=page, thumb_crop=(crop[0], crop[1]), music=music,
-        thumb_under=tuple(under), thumb_actions=_actions(thumb.get("actions", []), f"{where} [thumbnail]"),
-        thumb_pose=thumb.get("pose", "hello"),
+        thumb_lines=(lines[0], lines[1]), thumb_page=page, thumb_hero=hero, music=music,
+        thumb_under=(under[0], under[1]), thumb_pose=thumb.get("pose", "hello"),
         youtube_title=_need(youtube, "title", str, f"{where} [youtube]"),
         youtube_description=_need(youtube, "description", str, f"{where} [youtube]"),
         workspace=workspace, start=data.get("start", "home"),

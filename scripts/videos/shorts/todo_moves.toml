@@ -73,10 +73,9 @@ at = 2.0
 [thumbnail]
 lines = ["What to do", "next, ranked"]
 pose = "coin"
-under = ["Biggest", "saving first"]
+under = ["Due dates first,", "biggest saving next"]
 page = "home"
-crop = [215, 762]
-actions = [{ scroll = "#plan" }, { ring = "#plan-stats" }]
+hero = "todo_moves"
 
 [youtube]
 title = "Your tax to-do list and best money-saving moves, in taxtrace #shorts"

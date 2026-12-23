@@ -70,17 +70,11 @@ beat = "lines"
 at = 5.0
 
 [thumbnail]
-lines = ["Filing a 1040-NR?", "Where it goes"]
+lines = ["Filing a", "1040-NR?"]
 pose = "clipboard"
-under = ["Line by", "line"]
+under = ["Each amount,", "on its line"]
 page = "entry"
-crop = [215, 602]
-actions = [
-  { press = "#handoff-toggle" },
-  { wait = "document.querySelector('#handoff-body .ho-group tbody tr')" },
-  { scroll = "#handoff-body .ho-group:first-of-type" },
-  { ring = "#handoff-body .ho-group:first-of-type tbody tr .src" },
-]
+hero = "handoff"
 
 [youtube]
 title = "Which line of Form 1040-NR each amount goes on, with its document and page, taxtrace #shorts"

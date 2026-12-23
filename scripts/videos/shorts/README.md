@@ -14,8 +14,7 @@ scripts/videos/make-short build NAME --reuse-recording # redo the look and sound
 ```
 
 Output: `~/work/taxtrace-shorts/NAME/` (outside every repo): `NAME.mp4` (1080 x 1920, 30 to 40 s), `NAME.vtt` (the
-caption track to upload), `NAME_thumbnail.png` (and `NAME_thumbnail_page.png`, the capture it crops),
-`NAME_poster.jpg`, `title.txt` and `description.md` (to paste into YouTube Studio; nothing is uploaded from here),
+caption track to upload), `NAME_thumbnail.png`, `NAME_poster.jpg`, `title.txt` and `description.md` (to paste into YouTube Studio; nothing is uploaded from here),
 `notes.md` (the upload steps) and `work/` (the recording, the layers, the voice).
 
 Captions are never burned into the video: upload `NAME.vtt` in Studio, Subtitles tab, so the viewer turns CC on or off.
@@ -69,14 +68,14 @@ field. The fields:
 - `[ending]`: `tagline` (ends "... with taxtrace!"), `headline` (under it), `say` (an optional line before it).
 - `[poster]`: `beat` and `at` (seconds into it) for the still beside the video.
 - `music`: the bed (see above); give each Short its own.
-- `[thumbnail]`: built from a capture of THE page the Short is about, never a generic one, in jobwatch's layout
-  (the name small at the top left, a two-line left-aligned title, the page at its real size in a browser window
-  showing `taxtrace.localhost:8766`, Tuck bottom left with a green promise pill and an accent pill) on taxtrace's
-  teal; the bottom fifth stays empty. `page` (the tab to open: import, entry, home...) and `crop` (`[top, height]`
-  of the page the window shows, height up to 800; end it between two rows, never mid-row) are required; `actions`
-  are the same as a beat's (ring, scroll, choose, ask...) and set the page up first; `lines` (two short lines, the
-  second in the gradient), `under` (the words of the green pill) and `pose`. The capture is kept as
-  `NAME_thumbnail_page.png`: look at it to choose `crop`. Only the thumbnail again: `make-short thumbnail NAME`.
+- `[thumbnail]`: a quick preview of the topic in jobwatch's thumbnail layout, never the app's whole window: the
+  name small and centred near the top, `lines` (a huge two-line headline, the topic as a hook, the second line in
+  the gradient; keep each line short, about 8 to 13 letters, so it stays big), then `hero`, one tilted, zoomed card
+  of the ONE key piece of the feature's page (a few big figures and one row, drawn in short_thumb_heroes.py with
+  made-up data; a new Short adds its own there), Tuck in `pose` at the bottom left and `under` beside him (a
+  two-line tagline that ends the headline's thought). Everything sits in the middle 4:5 a grid crop keeps. `page`
+  (the tab this Short is about: import, entry, home...) is where the video opens. Only the thumbnail again:
+  `make-short thumbnail NAME`.
 - `[youtube]`: `title` (at most 100 letters) and `description` (Markdown; the link on its own line).
 
 Everything on screen is made up: invented people, employers (Initech, Globex, Umbrella), towns (Boulder, CO) and round
@@ -98,5 +97,5 @@ thumbnail at phone size and at the small feed size too: the headline readable, t
 | `short_sound.py`, `beds.py`, `chimes.py` | The spec's bed fitted to the Short, ducked under the voice, and the two chimes |
 | `short_checks.py` | Length, .vtt and sound rules (tests/test_shorts.py) |
 | `short_cover.py` | The thumbnail as the first half second and the attached cover picture of the mp4 |
-| `short_capture.py`, `short_thumb.py` | The still of the feature's page, and the designed thumbnail drawn from it |
+| `short_thumb.py`, `short_thumb_heroes.py` (and their `.css`) | The designed thumbnail and each Short's zoomed card |
 | `short_build.py`, `make-short` | The command |

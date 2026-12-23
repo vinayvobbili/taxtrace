@@ -19,7 +19,6 @@ SAFE = (40, 90, 960, 1600)  # left, top, right, bottom: clear of the player's bu
 ZOOM = 1.45  # the page lays out at PAGE_PX[0] / ZOOM CSS pixels: about 695, a narrow window
 PAGE_PX = (1008, 880)  # the page as the card shows it, in frame pixels
 CARD_X, CARD_Y = (W - PAGE_PX[0]) // 2, 352  # the card's left and top edge (its bar on top, the page under it)
-THUMB_PAGE_MAX_H = 800  # the tallest page crop a thumbnail's browser window holds (the bottom fifth stays free)
 BAR = 64  # the card's address bar
 RADIUS = 30  # the card's corners
 CARD = (PAGE_PX[0], BAR + PAGE_PX[1])

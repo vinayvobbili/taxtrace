@@ -71,16 +71,11 @@ beat = "make"
 at = 3.5
 
 [thumbnail]
-lines = ["Form 8843", "for students"]
+lines = ["Form 8843,", "filled in"]
 pose = "clipboard"
-under = ["Filled in,", "ready to", "sign"]
+under = ["From your answers,", "ready to sign"]
 page = "form8843"
-crop = [215, 592]
-actions = [
-  { wait = "document.querySelector('.f8-gate')" },
-  { press = ".f8-gate .chip:has-text('student visa')" },
-  { ring = ".f8-gate" },
-]
+hero = "form_8843"
 
 [youtube]
 title = "Form 8843 for international students: filled from your answers, taxtrace #shorts"

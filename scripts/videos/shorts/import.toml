@@ -70,10 +70,9 @@ at = 2.0
 [thumbnail]
 lines = ["Drop the", "whole folder"]
 pose = "folder"
-under = ["Each form", "read and filed"]
+under = ["Each form read,", "filed by year"]
 page = "import"
-crop = [215, 712]
-actions = [{ choose = "folder" }, { ring = "#import-stats" }, { scroll = "#import-stats" }]
+hero = "import"
 
 [youtube]
 title = "Drop a folder of tax forms, taxtrace sorts them #shorts"

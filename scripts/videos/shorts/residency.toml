@@ -70,10 +70,9 @@ at = 3.0
 [thumbnail]
 lines = ["Which return", "fits you?"]
 pose = "calculator"
-under = ["Your days,", "counted"]
+under = ["Your days,", "counted line by line"]
 page = "residency"
-crop = [215, 670]
-actions = []
+hero = "residency"
 
 [youtube]
 title = "Student visa tax residency check: which return fits you? taxtrace #shorts"

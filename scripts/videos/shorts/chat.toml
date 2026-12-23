@@ -63,10 +63,9 @@ at = 2.0
 [thumbnail]
 lines = ["Ask your", "tax papers"]
 pose = "hello"
-under = ["Answered on", "your computer"]
+under = ["Answered with", "the page it's on"]
 page = "home"
-crop = [0, 770]
-actions = [{ ask = "Which document shows my interest income?" }, { hold = 1.5 }]
+hero = "chat"
 
 [youtube]
 title = "Ask a tax question in plain English, answered on your computer #shorts"

@@ -63,16 +63,11 @@ beat = "source"
 at = 2.0
 
 [thumbnail]
-lines = ["Every value,", "with its source"]
+lines = ["Every number,", "with its page"]
 pose = "clipboard"
-under = ["Ready to", "type in"]
+under = ["Check it,", "then type it in"]
 page = "entry"
-crop = [215, 764]
-actions = [
-  { wait = "document.querySelector('#entry-sections .sec')" },
-  { scroll = "#entry-sections .sec:has-text('W-2')" },
-  { ring = "#entry-sections .sec:has-text('W-2') tbody tr .src" },
-]
+hero = "entry_sheet"
 
 [youtube]
 title = "Every tax value with the document and page it came from, taxtrace #shorts"

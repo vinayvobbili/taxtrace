@@ -27,7 +27,7 @@ def _load(name: str):
 
 short_spec = _load("short_spec")
 checks = _load("short_checks")
-layout = sys.modules["short_layout"]
+layout = _load("short_layout")
 short_sound = sys.modules["short_sound"]
 
 
@@ -158,11 +158,15 @@ def test_bed_compare_calls_the_same_bed_identical_and_a_different_note_apart(tmp
 
 
 def test_a_spec_names_the_page_its_thumbnail_is_of_and_a_known_bed():
-    for field in ("page", "crop"):
+    for field in ("page", "hero"):
         data = raw()
         data["thumbnail"].pop(field)
         with pytest.raises(short_spec.SpecError, match=f"`{field}` is missing"):
             short_spec.parse(data, "import.toml")
+    data = raw()
+    data["thumbnail"]["hero"] = "overview"
+    with pytest.raises(short_spec.SpecError, match="no hero"):
+        short_spec.parse(data, "import.toml")
     data = raw()
     data["music"] = "polka"
     with pytest.raises(short_spec.SpecError, match="no music"):
@@ -176,19 +180,15 @@ def test_a_first_frame_that_is_not_the_thumbnail_or_a_missing_cover_is_a_fault()
     assert "needs exactly one" in checks.cover_fault(0)
 
 
-def test_the_thumbnail_keeps_its_window_and_mascot_out_of_the_bottom_fifth_and_its_titles_inside_the_frame():
+def test_the_thumbnail_keeps_tuck_inside_the_grid_crop_and_its_words_inside_the_frame():
     thumb = _load("short_thumb")
-    at = thumb.positions(short_layout_max := thumb.layout.THUMB_PAGE_MAX_H)
-    assert at["mascot_bottom"] <= thumb.FREE_FROM
-    assert at["window_top"] < at["window_bottom"] < at["mascot_top"]
-    assert thumb.positions(short_layout_max - 100)["mascot_top"] < at["mascot_top"]
+    assert thumb.mascot_bottom() <= thumb.SAFE_BOTTOM
     for name in short_spec.names():
         spec = short_spec.load(name)
-        assert spec.thumb_crop[1] <= short_layout_max
         for line in spec.thumb_lines:
-            assert len(line) * 0.53 * thumb.line_size(line) <= thumb.LINE_WIDTH + 1
-        promise = thumb.pill_text(spec.thumb_under)
-        assert len(promise) * 0.5 * thumb.pill_size(promise) <= thumb.PILL_WIDTH + 1
+            assert thumb.ems(line) * thumb.line_size(line) <= thumb.LINE_WIDTH + 1
+        size = thumb.under_size(spec.thumb_under)
+        assert all(len(line) * 0.5 * size <= thumb.UNDER_WIDTH + 1 for line in spec.thumb_under)
 
 
 def test_levels_fault_clipping_loud_chimes_an_abrupt_end_and_drift():

@@ -1,0 +1,27 @@
+/* A Short's thumbnail (short_thumb.py), 1080 x 1920 over short_art.css's teal and indigo background, in jobwatch's
+   thumbnail layout. All of it sits in the middle 4:5 (y 285 to 1635), what a grid crop keeps. Positions are inside
+   .thumb, which starts at y 300. */
+.thumb { position: absolute; left: 0; right: 0; top: 300px; height: 1320px; text-align: center;
+         --acc: #14b8a6; --lite: #5eead4; }
+.thumb::before { content: ""; position: absolute; left: -100px; right: -100px; top: 400px; height: 740px;
+                 background: radial-gradient(closest-side, var(--acc), transparent); opacity: .45; filter: blur(30px); }
+.thumb .who { position: relative; display: flex; align-items: center; justify-content: center; gap: 20px;
+              font-size: 64px; font-weight: 800; letter-spacing: -.03em; height: 90px; }
+.thumb .who img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 0 60px rgb(45 212 191 / .7); }
+.thumb .who b { background: var(--s-grad); -webkit-background-clip: text; color: transparent; }
+
+/* the headline: two huge lines, the second in the accent gradient; the padding holds the descenders */
+.thumb h1 { position: relative; left: auto; top: auto; width: auto; margin: 24px 0 0; line-height: .98;
+            letter-spacing: -.05em; text-align: center; filter: drop-shadow(0 12px 34px rgb(3 20 30 / .75)); }
+.thumb h1 > span { display: block; white-space: nowrap; font-weight: 900; }
+.thumb h1 b { display: inline-block; padding: 0 .06em .12em; margin-bottom: -.1em; background: var(--s-grad);
+              -webkit-background-clip: text; color: transparent; }
+
+/* Tuck stands low on the left, over the card's corner; the tagline sits beside him */
+.thumb .mascotbox { position: absolute; left: 40px; top: 990px; z-index: 3; }
+.thumb .mascotbox .tk { display: block; filter: drop-shadow(0 30px 50px rgb(0 0 0 / .5)); }
+.thumb .under { position: absolute; left: 420px; right: 30px; top: 1090px; margin: 0; font-size: 70px; line-height: 1.12;
+                font-weight: 800; letter-spacing: -.03em; text-align: left; z-index: 3;
+                filter: drop-shadow(0 8px 22px rgb(3 20 30 / .7)); }
+.thumb .under span { display: block; white-space: nowrap; }
+.thumb .under span:last-child { color: var(--lite); }
