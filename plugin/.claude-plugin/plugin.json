@@ -1,0 +1,26 @@
+{
+  "name": "taxtrace",
+  "displayName": "taxtrace",
+  "version": "0.6.0",
+  "description": "Look over your US tax return preparation from Claude: what's in your tax folder, which forms read cleanly, what's due soon, the year's tax-saving moves, a job change and stock sales. Everything comes back masked, so no amount or account number is shown to Claude. Read-only; files nothing.",
+  "author": {
+    "name": "Vinay Vobbilichetty",
+    "url": "https://github.com/vinayvobbili"
+  },
+  "homepage": "https://github.com/vinayvobbili/taxtrace",
+  "repository": "https://github.com/vinayvobbili/taxtrace",
+  "license": "MIT",
+  "keywords": [
+    "taxes",
+    "tax-return",
+    "tax-preparation",
+    "form-1099",
+    "schedule-k1",
+    "wash-sale",
+    "privacy"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/vinayvobbili/taxtrace/blob/main/docs/README.md",
+  "supportUrl": "https://github.com/vinayvobbili/taxtrace/issues",
+  "privacyPolicyUrl": "https://github.com/vinayvobbili/taxtrace/blob/main/plugin-skill/README.md#your-data"
+}
